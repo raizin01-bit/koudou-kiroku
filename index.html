@@ -5,74 +5,64 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3a3a3c">
 <meta name="apple-mobile-web-app-title" content="行動記録">
 <link rel="apple-touch-icon" href="icon.png">
 <title>行動記録</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#f2f2f7;color:#000;
+html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:6px}
-header h1{font-size:22px;font-weight:900;margin:0}
+header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 #send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
-#bar{margin-top:10px;height:54px;border-radius:12px;background:#d1d1d6;color:#fff;
+#bar{margin-top:10px;height:54px;border-radius:12px;background:#636366;color:#fff;
  display:flex;align-items:center;justify-content:space-between;padding:0 12px}
 #bar.on{background:#ff9500}
 #bar .l1{font-size:18px;font-weight:900;line-height:22px}
 #bar .l2{font-size:14px;line-height:18px}
 #bar .t{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
-#lockStop{display:none;margin-top:8px;width:100%;height:36px;border:1px solid #ff9500;border-radius:10px;background:#fff;color:#ff9500;font-size:15px;font-weight:700}
-#lockStop.show{display:block}
-#pastePanel{display:none;margin-top:8px;background:#fff;border:1px solid #ff9500;border-radius:10px;padding:10px}
-#pastePanel.show{display:block}
-#pasteBox{width:100%;height:44px;border:1px solid #c7c7cc;border-radius:8px;padding:0 10px;font-size:16px;
- -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-#pasteRow{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-#pasteInfo{font-size:13px;color:#8e8e93;flex:1;margin-right:8px;word-break:break-all}
-#pasteCancel{height:32px;padding:0 14px;border:0;border-radius:8px;background:#e5e5ea;font-size:15px;color:#000}
 #grid{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-.b{height:62px;border-radius:14px;border:1px solid #c7c7cc;background:#fff;color:#000;
+.b{height:62px;border-radius:14px;border:1px solid #fff;background:#fff;color:#000;
  display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
 .b .n{font-size:24px;font-weight:900;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92%}
 .b .e{font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
 .b.on{background:#ff9500;border-color:#ff9500;color:#fff}
 .b:active{filter:brightness(.9)}
-#hint{margin-top:10px;font-size:13px;color:#8e8e93}
-h2{font-size:17px;margin:22px 0 8px}
-.r{display:grid;grid-template-columns:1fr 64px 64px 52px 36px;align-items:center;
+#hint{margin-top:10px;font-size:13px;color:#c7c7cc}
+h2{font-size:17px;margin:22px 0 8px;color:#fff}
+.r{color:#000;display:grid;grid-template-columns:1fr 64px 64px 52px 36px;align-items:center;
  height:44px;background:#fff;border-bottom:1px solid #e5e5ea;padding:0 0 0 12px;font-size:16px;font-variant-numeric:tabular-nums}
 .r:first-child{border-radius:12px 12px 0 0}.r:last-child{border-radius:0 0 12px 12px;border-bottom:0}
 .r:only-child{border-radius:12px}
 .r .m{text-align:right}
 .r .x{height:44px;border:0;background:none;color:#ff3b30;font-size:20px}
 .r.on{color:#ff9500;font-weight:700}
-#empty{color:#8e8e93;font-size:15px;padding:4px 2px}
+#empty{color:#c7c7cc;font-size:15px;padding:4px 2px}
 #msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);
- background:rgba(0,0,0,.8);color:#fff;padding:10px 18px;border-radius:20px;font-size:15px;display:none;white-space:nowrap}
+ background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;display:none;white-space:nowrap}
 </style>
 </head>
 <body>
 <header><h1>行動記録</h1><button id="send">送る</button></header>
 <div id="bar"><div><div class="l1" id="barName">記録していません</div><div class="l2" id="barStart"></div></div><div class="t" id="barTime"></div></div>
-<button id="lockStop">ロック画面で止めた時刻を入れる</button>
-<div id="pastePanel"><input id="pasteBox" type="text" inputmode="none" autocomplete="off" placeholder="ここを長押し →「ペースト」を押す">
-<div id="pasteRow"><div id="pasteInfo"></div><button id="pasteCancel">やめる</button></div></div>
 <div id="grid"></div>
 <div id="hint">▼ 下へスクロールで今日の記録（1件ずつ消せる）</div>
 <h2 id="listTitle">今日の記録</h2>
 <div id="list"></div>
 <div id="msg"></div>
 <script>
-const VER='v3';
-const DEF=['読書','食事','犬散歩','散歩','運動','瞑想','移動','通勤','病院','犬病院','遊び','その他','趣味','予備１','予備２','予備３'];
-const RENAMABLE=[13,14,15];
+const VER='v4';
+const DEF=['読書','食事','犬散歩','散歩','運動','瞑想','移動','通勤','病院','犬病院','遊び','その他','趣味','日常','予備１','予備２'];
+const RENAMABLE=[14,15];
+const NAMES_VER=2;
 const KEY='koudou_kiroku';
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.recs)return d}catch(e){}return{names:DEF.slice(),recs:[],run:null}}
 let D=load();
-if(!D.names||D.names.length!==DEF.length)D.names=DEF.slice();
+if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('保存できませんでした')}}
 const $=id=>document.getElementById(id);
 const p2=n=>String(n).padStart(2,'0');
@@ -121,7 +111,7 @@ function rename(i){
 function render(){
   D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=n;
     const on=D.run&&D.run.idx===i;b.classList.toggle('on',!!on);b.querySelector('.e').style.display=on?'':'none'});
-  $('bar').classList.toggle('on',!!D.run);$('lockStop').classList.toggle('show',!!D.run);if(!D.run)$('pastePanel').classList.remove('show');
+  $('bar').classList.toggle('on',!!D.run);
   if(D.run){$('barName').textContent='記録中：'+D.run.name;$('barStart').textContent='開始 '+hm(D.run.start)}
   else{$('barName').textContent='記録していません';$('barStart').textContent='';$('barTime').textContent=''}
   tick();
@@ -145,30 +135,8 @@ function tick(){
 }
 setInterval(tick,250);
 let lastDay=dayKey(Date.now());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();if(!D.names||D.names.length!==DEF.length)D.names=DEF.slice();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}render()}});
 setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}},60000);
-
-// ロック画面のショートカットで止めた時刻を、長押しペーストで入れる
-function parseStop(txt){
-  const z=String(txt||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
-  const m=/(\d{4})[-\/年](\d{1,2})[-\/月](\d{1,2})日?\s*(\d{1,2})[:：時](\d{1,2})[:：分](\d{1,2})/.exec(z);
-  if(!m)return null;
-  return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime();
-}
-function closePaste(){$('pastePanel').classList.remove('show');$('pasteBox').value='';$('pasteInfo').textContent='';$('pasteBox').blur()}
-$('lockStop').onclick=()=>{
-  if(!D.run)return;
-  $('pastePanel').classList.add('show');$('pasteInfo').textContent='';$('pasteBox').value='';$('pasteBox').focus();
-};
-$('pasteCancel').onclick=closePaste;
-$('pasteBox').addEventListener('input',()=>{
-  const v=$('pasteBox').value;if(!v.trim()||!D.run)return;
-  const t=parseStop(v);
-  if(t===null){$('pasteInfo').textContent='受け取った文字：'+v.slice(0,60);toast('止めた時刻が見つかりません');$('pasteBox').value='';return}
-  if(t<D.run.start-1000){$('pasteInfo').textContent='受け取った時刻：'+hm(t)+'（開始より前）';toast('記録の開始より前の時刻です');$('pasteBox').value='';return}
-  if(t>Date.now()+60000){$('pasteInfo').textContent='受け取った時刻：'+hm(t)+'（今より後）';toast('今より後の時刻です');$('pasteBox').value='';return}
-  const n=D.run.name;stopRun(t);save();closePaste();render();toast(n+' 終了 '+hm(t));
-});
 
 // 送る：記録をCSVファイルにする
 $('send').onclick=async()=>{
