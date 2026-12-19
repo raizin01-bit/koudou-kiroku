@@ -24,6 +24,8 @@ header h1{font-size:22px;font-weight:900;margin:0}
 #bar .l1{font-size:18px;font-weight:900;line-height:22px}
 #bar .l2{font-size:14px;line-height:18px}
 #bar .t{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+#lockStop{display:none;margin-top:8px;width:100%;height:36px;border:1px solid #ff9500;border-radius:10px;background:#fff;color:#ff9500;font-size:15px;font-weight:700}
+#lockStop.show{display:block}
 #grid{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
 .b{height:62px;border-radius:14px;border:1px solid #c7c7cc;background:#fff;color:#000;
  display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
@@ -48,13 +50,14 @@ h2{font-size:17px;margin:22px 0 8px}
 <body>
 <header><h1>行動記録</h1><button id="send">送る</button></header>
 <div id="bar"><div><div class="l1" id="barName">記録していません</div><div class="l2" id="barStart"></div></div><div class="t" id="barTime"></div></div>
+<button id="lockStop">ロック画面で止めた時刻を入れる</button>
 <div id="grid"></div>
 <div id="hint">▼ 下へスクロールで今日の記録（1件ずつ消せる）</div>
 <h2 id="listTitle">今日の記録</h2>
 <div id="list"></div>
 <div id="msg"></div>
 <script>
-const VER='v1';
+const VER='v2';
 const DEF=['読書','食事','犬散歩','散歩','運動','瞑想','移動','通勤','病院','犬病院','遊び','その他','趣味','予備１','予備２','予備３'];
 const RENAMABLE=[13,14,15];
 const KEY='koudou_kiroku';
@@ -109,7 +112,7 @@ function rename(i){
 function render(){
   D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=n;
     const on=D.run&&D.run.idx===i;b.classList.toggle('on',!!on);b.querySelector('.e').style.display=on?'':'none'});
-  $('bar').classList.toggle('on',!!D.run);
+  $('bar').classList.toggle('on',!!D.run);$('lockStop').classList.toggle('show',!!D.run);
   if(D.run){$('barName').textContent='記録中：'+D.run.name;$('barStart').textContent='開始 '+hm(D.run.start)}
   else{$('barName').textContent='記録していません';$('barStart').textContent='';$('barTime').textContent=''}
   tick();
@@ -133,16 +136,21 @@ function tick(){
 }
 setInterval(tick,250);
 let lastDay=dayKey(Date.now());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();if(!D.names||D.names.length!==DEF.length)D.names=DEF.slice();checkStop();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();if(!D.names||D.names.length!==DEF.length)D.names=DEF.slice();render()}});
 setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}},60000);
 
-// ロック画面のショートカット用：?stop=止めた時刻(ミリ秒)
-function checkStop(){
-  const q=new URLSearchParams(location.search);const v=q.get('stop');if(v===null)return;
-  history.replaceState(null,'',location.pathname);
-  const t=Number(v)||Date.now();
-  if(D.run){const n=D.run.name;stopRun(t);save();toast(n+' 終了 '+hm(t))}
-}
+// ロック画面のショートカットで止めた時刻（クリップボード）を入れる
+$('lockStop').onclick=async()=>{
+  if(!D.run)return;
+  let txt='';
+  try{txt=await navigator.clipboard.readText()}catch(e){toast('時刻を読めませんでした');return}
+  const m=/行動記録停止\s*(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})/.exec(txt||'');
+  if(!m){toast('止めた時刻が見つかりません');return}
+  const t=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime();
+  if(t<D.run.start-1000||t>Date.now()+60000){toast('記録の開始より前の時刻です');return}
+  const n=D.run.name;stopRun(t);save();render();toast(n+' 終了 '+hm(t));
+  try{await navigator.clipboard.writeText('')}catch(e){}
+};
 
 // 送る：記録をCSVファイルにする
 $('send').onclick=async()=>{
@@ -160,7 +168,7 @@ $('send').onclick=async()=>{
   }catch(e){if(e.name!=='AbortError')toast('送れませんでした')}
 };
 
-checkStop();render();
+render();
 </script>
 </body>
 </html>
