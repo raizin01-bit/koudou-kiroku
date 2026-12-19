@@ -25,6 +25,18 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 #bar .l1{font-size:18px;font-weight:900;line-height:22px}
 #bar .l2{font-size:14px;line-height:18px}
 #bar .t{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+/* 読書の本 */
+#bookPanel{display:none;margin-top:8px;background:#fff;color:#000;border-radius:12px;padding:10px 12px}
+#bookPanel.show{display:block}
+#bookTitle{font-size:16px;font-weight:700;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bookBtns{display:flex;gap:8px;margin-top:8px}
+#bookBtns button{flex:1;height:36px;border:0;border-radius:8px;background:#e5e5ea;color:#000;font-size:15px;font-weight:700}
+#bookBtns button:disabled{color:#aeaeb2}
+#bookList{margin-top:8px;display:none}
+#bookList.show{display:block}
+#bookList button{display:block;width:100%;height:40px;margin-top:6px;border:1px solid #c7c7cc;border-radius:8px;background:#fff;
+ color:#000;font-size:15px;text-align:left;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bookList button.cur{border-color:#ff9500;color:#ff9500;font-weight:700}
 #grid{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
 .b{height:62px;border-radius:14px;border:1px solid #fff;background:#fff;color:#000;
  display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
@@ -34,48 +46,84 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 .b:active{filter:brightness(.9)}
 #hint{margin-top:10px;font-size:13px;color:#c7c7cc}
 h2{font-size:17px;margin:22px 0 8px;color:#fff}
-.r{color:#000;display:grid;grid-template-columns:1fr 64px 64px 52px 36px;align-items:center;
+.r{color:#000;display:grid;grid-template-columns:1fr 46px 46px 50px 32px;column-gap:6px;align-items:center;
  height:44px;background:#fff;border-bottom:1px solid #e5e5ea;padding:0 0 0 12px;font-size:16px;font-variant-numeric:tabular-nums}
 .r:first-child{border-radius:12px 12px 0 0}.r:last-child{border-radius:0 0 12px 12px;border-bottom:0}
 .r:only-child{border-radius:12px}
-.r .m{text-align:right}
+.r .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.r .nm.edit{color:#007aff;text-decoration:underline}
+.r .m{text-align:right;white-space:nowrap}
 .r .x{height:44px;border:0;background:none;color:#ff3b30;font-size:20px}
 .r.on{color:#ff9500;font-weight:700}
 #empty{color:#c7c7cc;font-size:15px;padding:4px 2px}
 #msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);
- background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;display:none;white-space:nowrap}
+ background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;display:none;white-space:nowrap;z-index:30}
+/* バーコード読み取り */
+#scan{display:none;position:fixed;inset:0;background:#000;z-index:20;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#scan.show{display:flex;flex-direction:column}
+#scan h3{color:#fff;font-size:18px;margin:14px 0 8px}
+#scanVideo{width:100%;aspect-ratio:4/3;background:#222;border-radius:12px;object-fit:cover}
+#scanNote{color:#c7c7cc;font-size:14px;margin-top:8px;min-height:20px}
+#isbnBox{margin-top:10px;width:100%;height:44px;border-radius:8px;border:0;padding:0 10px;font-size:18px;
+ -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#scanBtns{display:flex;gap:10px;margin-top:10px}
+#scanBtns button{flex:1;height:44px;border:0;border-radius:10px;font-size:16px;font-weight:700}
+#isbnGo{background:#007aff;color:#fff}
+#scanClose{background:#636366;color:#fff}
 </style>
 </head>
 <body>
 <header><h1>行動記録</h1><button id="send">送る</button></header>
 <div id="bar"><div><div class="l1" id="barName">記録していません</div><div class="l2" id="barStart"></div></div><div class="t" id="barTime"></div></div>
+<div id="bookPanel">
+ <div id="bookTitle"></div>
+ <div id="bookBtns"><button id="bkChange">本の一覧</button><button id="bkNew">新しい本</button><button id="bkDone">読了</button></div>
+ <div id="bookList"></div>
+</div>
 <div id="grid"></div>
-<div id="hint">▼ 下へスクロールで今日の記録（1件ずつ消せる）</div>
+<div id="hint">▼ 下に今日の記録（青い名前は押すと変更）</div>
 <h2 id="listTitle">今日の記録</h2>
 <div id="list"></div>
+<div id="scan">
+ <h3>本のバーコードを写す</h3>
+ <video id="scanVideo" playsinline muted></video>
+ <div id="scanNote">978 で始まるバーコードを枠に入れてください</div>
+ <input id="isbnBox" type="text" inputmode="numeric" placeholder="写せない時は ISBN の13ケタを入力">
+ <div id="scanBtns"><button id="isbnGo">この番号で登録</button><button id="scanClose">やめる</button></div>
+</div>
 <div id="msg"></div>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v4';
-const DEF=['読書','食事','犬散歩','散歩','運動','瞑想','移動','通勤','病院','犬病院','遊び','その他','趣味','日常','予備１','予備２'];
-const RENAMABLE=[14,15];
-const NAMES_VER=2;
+const VER='v5';
+const DEF=['仕事','通勤','食事','日常','休憩','犬散歩','何もしない','読書','移動','散歩','買い物','仮眠','清掃','整理','運動','瞑想','趣味','遊び','病院','犬病院','献血','その他'];
+const NAMES_VER=3;
 const KEY='koudou_kiroku';
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.recs)return d}catch(e){}return{names:DEF.slice(),recs:[],run:null}}
-let D=load();
-if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
+function fix(){
+  if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
+  if(!D.books)D.books=[];
+  if(D.run){const i=D.names.indexOf(D.run.name);D.run.idx=i}
+}
+let D=load();fix();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('保存できませんでした')}}
 const $=id=>document.getElementById(id);
 const p2=n=>String(n).padStart(2,'0');
 const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)};
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
-function toast(s){const m=$('msg');m.textContent=s;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',1800)}
+function toast(s){const m=$('msg');m.textContent=s;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',2000)}
+
+// 本
+const reading=()=>D.books.filter(b=>!b.done);
+const curBook=()=>D.books.find(b=>b.isbn===D.curBook&&!b.done)||null;
 
 function stopRun(t){
   if(!D.run)return;
   const r=D.run;
   if(t<r.start)t=r.start;
-  D.recs.push({name:r.name,start:r.start,end:t,sent:false});
+  const rec={name:r.name,start:r.start,end:t,sent:false};
+  if(r.book)rec.book=r.book;
+  D.recs.push(rec);
   D.run=null;
 }
 function press(i){
@@ -83,8 +131,11 @@ function press(i){
   if(D.run&&D.run.idx===i){stopRun(now);toast(name+' 終了');}
   else{
     if(D.run)stopRun(now);
-    D.run={idx:i,name:name,start:now};toast(name+' 開始');
+    D.run={idx:i,name:name,start:now};
+    if(name==='読書'){const b=curBook();if(b)D.run.book=b.title}
+    toast(name+' 開始');
   }
+  $('bookList').classList.remove('show');
   save();render();
 }
 
@@ -93,20 +144,13 @@ const grid=$('grid');const btns=[];
 D.names.forEach((n,i)=>{
   const b=document.createElement('div');b.className='b';
   b.innerHTML='<div class="n"></div><div class="e" style="display:none"></div>';
-  let timer=null,long=false,moved=false,sx=0,sy=0;
-  b.addEventListener('touchstart',e=>{long=false;moved=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY;
-    if(RENAMABLE.includes(i))timer=setTimeout(()=>{long=true;rename(i)},600)},{passive:true});
-  b.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10){moved=true;clearTimeout(timer)}},{passive:true});
-  b.addEventListener('touchend',e=>{clearTimeout(timer);e.preventDefault();if(!long&&!moved)press(i)});
+  let moved=false,sx=0,sy=0;
+  b.addEventListener('touchstart',e=>{moved=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  b.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10)moved=true},{passive:true});
+  b.addEventListener('touchend',e=>{e.preventDefault();if(!moved)press(i)});
   b.addEventListener('click',()=>press(i)); // パソコンで試す時用
-  b.addEventListener('contextmenu',e=>{e.preventDefault();if(RENAMABLE.includes(i))rename(i)});
   grid.appendChild(b);btns.push(b);
 });
-function rename(i){
-  const v=prompt('ボタンの名前',D.names[i]);
-  if(v===null)return;const s=v.trim();if(!s)return;
-  D.names[i]=s;if(D.run&&D.run.idx===i)D.run.name=s;save();render();
-}
 
 function render(){
   D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=n;
@@ -114,20 +158,35 @@ function render(){
   $('bar').classList.toggle('on',!!D.run);
   if(D.run){$('barName').textContent='記録中：'+D.run.name;$('barStart').textContent='開始 '+hm(D.run.start)}
   else{$('barName').textContent='記録していません';$('barStart').textContent='';$('barTime').textContent=''}
+  renderBook();
   tick();
   // 今日の記録
   const today=dayKey(Date.now());const L=$('list');L.innerHTML='';
   const rows=D.recs.map((r,k)=>({r,k})).filter(o=>dayKey(o.r.start)===today||dayKey(o.r.end)===today);
-  if(D.run)rows.push({r:{name:D.run.name,start:D.run.start,end:null},k:-1});
+  if(D.run)rows.push({r:{name:D.run.name,start:D.run.start,end:null,book:D.run.book},k:-1});
   rows.sort((a,b)=>b.r.start-a.r.start);
   if(!rows.length){L.innerHTML='<div id="empty">まだありません</div>';return}
   rows.forEach(o=>{const d=document.createElement('div');d.className='r'+(o.k<0?' on':'');
     const min=o.r.end?Math.round((o.r.end-o.r.start)/60000)+'分':'記録中';
-    d.innerHTML='<span></span><span>'+hm(o.r.start)+'</span><span>'+(o.r.end?hm(o.r.end):'')+'</span><span class="m">'+min+'</span>';
-    d.firstChild.textContent=o.r.name;
+    d.innerHTML='<span class="nm"></span><span>'+hm(o.r.start)+'</span><span>'+(o.r.end?hm(o.r.end):'')+'</span><span class="m">'+min+'</span>';
+    const nm=d.firstChild;nm.textContent=o.r.name+(o.r.book?'：'+o.r.book:'');
+    // 「その他」で記録した物は、あとで名前を変えられる
+    if(o.k>=0&&(o.r.name==='その他'||o.r.orig==='その他')){
+      nm.classList.add('edit');
+      nm.onclick=()=>{const v=prompt('この記録の名前（開始・終了の時刻はそのまま）',o.r.name);if(v===null)return;const s=v.trim();if(!s)return;
+        const r=D.recs[o.k];r.orig='その他';r.name=s;save();render();toast('名前を「'+s+'」にしました')};
+    }
     const x=document.createElement('button');x.className='x';x.textContent=o.k<0?'':'✕';
     if(o.k>=0)x.onclick=()=>{if(confirm(o.r.name+' '+hm(o.r.start)+'〜'+hm(o.r.end)+' を消しますか？')){D.recs.splice(o.k,1);save();render()}};
     d.appendChild(x);L.appendChild(d)});
+}
+function renderBook(){
+  const on=D.run&&D.run.name==='読書';
+  $('bookPanel').classList.toggle('show',!!on);
+  if(!on){$('bookList').classList.remove('show');return}
+  $('bookTitle').textContent=D.run.book?'本：'+D.run.book:'本：まだ登録していません（「新しい本」で登録）';
+  $('bkChange').disabled=reading().length<2;
+  $('bkDone').disabled=!curBook();
 }
 function tick(){
   if(!D.run)return;const s=dur(Date.now()-D.run.start);
@@ -135,15 +194,76 @@ function tick(){
 }
 setInterval(tick,250);
 let lastDay=dayKey(Date.now());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();fix();render()}});
 setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}},60000);
+
+// 読んでる本の一覧（本を変える）
+$('bkChange').onclick=()=>{
+  const L=$('bookList');
+  if(L.classList.contains('show')){L.classList.remove('show');return}
+  L.innerHTML='';
+  reading().forEach(b=>{const x=document.createElement('button');x.textContent=b.title;if(b.isbn===D.curBook)x.className='cur';
+    x.onclick=()=>{D.curBook=b.isbn;if(D.run&&D.run.name==='読書')D.run.book=b.title;L.classList.remove('show');save();render();toast('『'+b.title+'』に変えました')};
+    L.appendChild(x)});
+  L.classList.add('show');
+};
+// 読了
+$('bkDone').onclick=()=>{
+  const b=curBook();if(!b)return;
+  if(!confirm('『'+b.title+'』を読了にしますか？（読んでる本の一覧から外れます）'))return;
+  b.done=true;b.doneAt=Date.now();
+  const rest=reading();D.curBook=rest.length?rest[rest.length-1].isbn:null;
+  save();render();toast('『'+b.title+'』読了');
+};
+// 新しい本：バーコードを写す
+let reader=null;
+$('bkNew').onclick=()=>openScan();
+function openScan(){
+  $('scan').classList.add('show');$('isbnBox').value='';$('scanNote').textContent='978 で始まるバーコードを枠に入れてください';
+  try{
+    if(!window.ZXing)throw 0;
+    const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13]);
+    reader=new ZXing.BrowserMultiFormatReader(hints);
+    reader.decodeFromConstraints({video:{facingMode:'environment'}},$('scanVideo'),(res)=>{
+      if(!res)return;const t=res.getText();
+      if(/^97[89]\d{10}$/.test(t)){closeScan();addBook(t)}
+      else $('scanNote').textContent='本の番号ではないバーコードです（下の段の 978… を写してください）';
+    }).catch(()=>{$('scanNote').textContent='カメラが使えません。下の欄に番号を入れてください'});
+  }catch(e){$('scanNote').textContent='カメラが使えません。下の欄に番号を入れてください'}
+}
+function closeScan(){try{reader&&reader.reset()}catch(e){}reader=null;$('scan').classList.remove('show')}
+$('scanClose').onclick=closeScan;
+$('isbnGo').onclick=()=>{const t=$('isbnBox').value.replace(/[^0-9]/g,'');
+  if(!/^97[89]\d{10}$/.test(t)){$('scanNote').textContent='978 か 979 で始まる13ケタの番号を入れてください';return}
+  closeScan();addBook(t)};
+async function lookup(isbn){
+  // 日本の本は openBD、なければ Google ブックス
+  try{const r=await fetch('https://api.openbd.jp/v1/get?isbn='+isbn);const j=await r.json();
+    if(j&&j[0]&&j[0].summary&&j[0].summary.title)return{title:j[0].summary.title,author:j[0].summary.author||''}}catch(e){}
+  try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:'+isbn);const j=await r.json();
+    if(j.items&&j.items[0]){const v=j.items[0].volumeInfo;return{title:v.title+(v.subtitle?' '+v.subtitle:''),author:(v.authors||[]).join('、')}}}catch(e){}
+  return null;
+}
+async function addBook(isbn){
+  const have=D.books.find(b=>b.isbn===isbn);
+  if(have&&!have.done){D.curBook=isbn;if(D.run&&D.run.name==='読書')D.run.book=have.title;save();render();toast('『'+have.title+'』は登録ずみです');return}
+  toast('本を調べています…');
+  let info=await lookup(isbn);
+  let title=info?info.title:'';
+  const v=prompt(info?'この本を登録します（書名は直せます）':'本が見つかりませんでした。書名を入れてください',title);
+  if(v===null)return;title=v.trim();if(!title)return;
+  if(have){have.done=false;have.title=title}else D.books.push({isbn,title,author:info?info.author:'',added:Date.now(),done:false});
+  D.curBook=isbn;if(D.run&&D.run.name==='読書')D.run.book=title;
+  save();render();toast('『'+title+'』を登録しました');
+}
 
 // 送る：記録をCSVファイルにする
 $('send').onclick=async()=>{
   if(!D.recs.length){toast('記録がありません');return}
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
-  let csv='\uFEFF項目,開始,終了,分\r\n';
-  D.recs.slice().sort((a,b)=>a.start-b.start).forEach(r=>{csv+='"'+r.name.replace(/"/g,'""')+'",'+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+'\r\n'});
+  const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
+  let csv='\uFEFF項目,開始,終了,分,本\r\n';
+  D.recs.slice().sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+'\r\n'});
   const n=new Date();
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
