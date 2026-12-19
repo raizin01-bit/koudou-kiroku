@@ -52,6 +52,9 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .r:only-child{border-radius:12px}
 .r .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
 .r .nm.edit{color:#007aff;text-decoration:underline}
+.r select.sub{-webkit-appearance:none;appearance:none;border:0;background:none;padding:0;margin:0;width:100%;
+ font-size:16px;font-family:inherit;color:#007aff;text-decoration:underline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r.on select.sub{color:#ff9500;font-weight:700}
 .r .m{text-align:right;white-space:nowrap}
 .r .x{height:44px;border:0;background:none;color:#ff3b30;font-size:20px}
 .r.on{color:#ff9500;font-weight:700}
@@ -94,7 +97,8 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v5';
+const VER='v6';
+const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
 const DEF=['仕事','通勤','食事','日常','休憩','犬散歩','何もしない','読書','移動','散歩','買い物','仮眠','清掃','整理','運動','瞑想','趣味','遊び','病院','犬病院','献血','その他'];
 const NAMES_VER=3;
 const KEY='koudou_kiroku';
@@ -102,6 +106,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.recs)r
 function fix(){
   if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
   if(!D.books)D.books=[];
+  if(!D.subs)D.subs=SUB_DEF.slice();
   if(D.run){const i=D.names.indexOf(D.run.name);D.run.idx=i}
 }
 let D=load();fix();
@@ -123,6 +128,7 @@ function stopRun(t){
   if(t<r.start)t=r.start;
   const rec={name:r.name,start:r.start,end:t,sent:false};
   if(r.book)rec.book=r.book;
+  if(r.sub)rec.sub=r.sub;
   D.recs.push(rec);
   D.run=null;
 }
@@ -163,13 +169,30 @@ function render(){
   // 今日の記録
   const today=dayKey(Date.now());const L=$('list');L.innerHTML='';
   const rows=D.recs.map((r,k)=>({r,k})).filter(o=>dayKey(o.r.start)===today||dayKey(o.r.end)===today);
-  if(D.run)rows.push({r:{name:D.run.name,start:D.run.start,end:null,book:D.run.book},k:-1});
+  if(D.run)rows.push({r:{name:D.run.name,start:D.run.start,end:null,book:D.run.book,sub:D.run.sub},k:-1});
   rows.sort((a,b)=>b.r.start-a.r.start);
   if(!rows.length){L.innerHTML='<div id="empty">まだありません</div>';return}
   rows.forEach(o=>{const d=document.createElement('div');d.className='r'+(o.k<0?' on':'');
     const min=o.r.end?Math.round((o.r.end-o.r.start)/60000)+'分':'記録中';
     d.innerHTML='<span class="nm"></span><span>'+hm(o.r.start)+'</span><span>'+(o.r.end?hm(o.r.end):'')+'</span><span class="m">'+min+'</span>';
     const nm=d.firstChild;nm.textContent=o.r.name+(o.r.book?'：'+o.r.book:'');
+    // 「日常」は、あとで一覧から中身を選べる（日常：風呂 の形）
+    if(o.r.name==='日常'){
+      const sel=document.createElement('select');sel.className='sub';
+      const add=(v,t)=>{const op=document.createElement('option');op.value=v;op.textContent=t;sel.appendChild(op)};
+      add('','日常'+(o.r.sub?'':'（選ぶ）'));
+      D.subs.forEach(x=>add(x,'日常：'+x));
+      add('__add','＋追加…');
+      sel.value=o.r.sub&&D.subs.includes(o.r.sub)?o.r.sub:'';
+      sel.onchange=()=>{
+        let v=sel.value;
+        if(v==='__add'){const t=prompt('日常の中身を足す（例：洗濯）','');if(t===null||!t.trim()){render();return}v=t.trim();if(!D.subs.includes(v))D.subs.push(v)}
+        const target=o.k<0?D.run:D.recs[o.k];
+        if(v)target.sub=v;else delete target.sub;
+        save();render();toast(v?'日常：'+v+' にしました':'日常に戻しました');
+      };
+      nm.textContent='';nm.appendChild(sel);
+    }
     // 「その他」で記録した物は、あとで名前を変えられる
     if(o.k>=0&&(o.r.name==='その他'||o.r.orig==='その他')){
       nm.classList.add('edit');
@@ -262,8 +285,8 @@ $('send').onclick=async()=>{
   if(!D.recs.length){toast('記録がありません');return}
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
   const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
-  let csv='\uFEFF項目,開始,終了,分,本\r\n';
-  D.recs.slice().sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+'\r\n'});
+  let csv='\uFEFF項目,詳細,開始,終了,分,本\r\n';
+  D.recs.slice().sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+q(r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+'\r\n'});
   const n=new Date();
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
