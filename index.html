@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="行動記録">
+<link rel="apple-touch-icon" href="icon.png">
+<title>行動記録</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#f2f2f7;color:#000;
+ font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px)}
+header{display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:6px}
+header h1{font-size:22px;font-weight:900;margin:0}
+#send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
+#bar{margin-top:10px;height:54px;border-radius:12px;background:#d1d1d6;color:#fff;
+ display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+#bar.on{background:#ff9500}
+#bar .l1{font-size:18px;font-weight:900;line-height:22px}
+#bar .l2{font-size:14px;line-height:18px}
+#bar .t{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+#grid{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.b{height:62px;border-radius:14px;border:1px solid #c7c7cc;background:#fff;color:#000;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
+.b .n{font-size:24px;font-weight:900;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92%}
+.b .e{font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
+.b.on{background:#ff9500;border-color:#ff9500;color:#fff}
+.b:active{filter:brightness(.9)}
+#hint{margin-top:10px;font-size:13px;color:#8e8e93}
+h2{font-size:17px;margin:22px 0 8px}
+.r{display:grid;grid-template-columns:1fr 64px 64px 52px 36px;align-items:center;
+ height:44px;background:#fff;border-bottom:1px solid #e5e5ea;padding:0 0 0 12px;font-size:16px;font-variant-numeric:tabular-nums}
+.r:first-child{border-radius:12px 12px 0 0}.r:last-child{border-radius:0 0 12px 12px;border-bottom:0}
+.r:only-child{border-radius:12px}
+.r .m{text-align:right}
+.r .x{height:44px;border:0;background:none;color:#ff3b30;font-size:20px}
+.r.on{color:#ff9500;font-weight:700}
+#empty{color:#8e8e93;font-size:15px;padding:4px 2px}
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);
+ background:rgba(0,0,0,.8);color:#fff;padding:10px 18px;border-radius:20px;font-size:15px;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<header><h1>行動記録</h1><button id="send">送る</button></header>
+<div id="bar"><div><div class="l1" id="barName">記録していません</div><div class="l2" id="barStart"></div></div><div class="t" id="barTime"></div></div>
+<div id="grid"></div>
+<div id="hint">▼ 下へスクロールで今日の記録（1件ずつ消せる）</div>
+<h2 id="listTitle">今日の記録</h2>
+<div id="list"></div>
+<div id="msg"></div>
+<script>
+const VER='v1';
+const DEF=['読書','食事','犬散歩','散歩','運動','瞑想','移動','通勤','病院','犬病院','遊び','その他','趣味','予備１','予備２','予備３'];
+const RENAMABLE=[13,14,15];
+const KEY='koudou_kiroku';
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.recs)return d}catch(e){}return{names:DEF.slice(),recs:[],run:null}}
+let D=load();
+if(!D.names||D.names.length!==DEF.length)D.names=DEF.slice();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('保存できませんでした')}}
+const $=id=>document.getElementById(id);
+const p2=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)};
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+function toast(s){const m=$('msg');m.textContent=s;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',1800)}
+
+function stopRun(t){
+  if(!D.run)return;
+  const r=D.run;
+  if(t<r.start)t=r.start;
+  D.recs.push({name:r.name,start:r.start,end:t,sent:false});
+  D.run=null;
+}
+function press(i){
+  const now=Date.now(),name=D.names[i];
+  if(D.run&&D.run.idx===i){stopRun(now);toast(name+' 終了');}
+  else{
+    if(D.run)stopRun(now);
+    D.run={idx:i,name:name,start:now};toast(name+' 開始');
+  }
+  save();render();
+}
+
+// ボタン
+const grid=$('grid');const btns=[];
+D.names.forEach((n,i)=>{
+  const b=document.createElement('div');b.className='b';
+  b.innerHTML='<div class="n"></div><div class="e" style="display:none"></div>';
+  let timer=null,long=false,moved=false,sx=0,sy=0;
+  b.addEventListener('touchstart',e=>{long=false;moved=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+    if(RENAMABLE.includes(i))timer=setTimeout(()=>{long=true;rename(i)},600)},{passive:true});
+  b.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10){moved=true;clearTimeout(timer)}},{passive:true});
+  b.addEventListener('touchend',e=>{clearTimeout(timer);e.preventDefault();if(!long&&!moved)press(i)});
+  b.addEventListener('click',()=>press(i)); // パソコンで試す時用
+  b.addEventListener('contextmenu',e=>{e.preventDefault();if(RENAMABLE.includes(i))rename(i)});
+  grid.appendChild(b);btns.push(b);
+});
+function rename(i){
+  const v=prompt('ボタンの名前',D.names[i]);
+  if(v===null)return;const s=v.trim();if(!s)return;
+  D.names[i]=s;if(D.run&&D.run.idx===i)D.run.name=s;save();render();
+}
+
+function render(){
+  D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=n;
+    const on=D.run&&D.run.idx===i;b.classList.toggle('on',!!on);b.querySelector('.e').style.display=on?'':'none'});
+  $('bar').classList.toggle('on',!!D.run);
+  if(D.run){$('barName').textContent='記録中：'+D.run.name;$('barStart').textContent='開始 '+hm(D.run.start)}
+  else{$('barName').textContent='記録していません';$('barStart').textContent='';$('barTime').textContent=''}
+  tick();
+  // 今日の記録
+  const today=dayKey(Date.now());const L=$('list');L.innerHTML='';
+  const rows=D.recs.map((r,k)=>({r,k})).filter(o=>dayKey(o.r.start)===today||dayKey(o.r.end)===today);
+  if(D.run)rows.push({r:{name:D.run.name,start:D.run.start,end:null},k:-1});
+  rows.sort((a,b)=>b.r.start-a.r.start);
+  if(!rows.length){L.innerHTML='<div id="empty">まだありません</div>';return}
+  rows.forEach(o=>{const d=document.createElement('div');d.className='r'+(o.k<0?' on':'');
+    const min=o.r.end?Math.round((o.r.end-o.r.start)/60000)+'分':'記録中';
+    d.innerHTML='<span></span><span>'+hm(o.r.start)+'</span><span>'+(o.r.end?hm(o.r.end):'')+'</span><span class="m">'+min+'</span>';
+    d.firstChild.textContent=o.r.name;
+    const x=document.createElement('button');x.className='x';x.textContent=o.k<0?'':'✕';
+    if(o.k>=0)x.onclick=()=>{if(confirm(o.r.name+' '+hm(o.r.start)+'〜'+hm(o.r.end)+' を消しますか？')){D.recs.splice(o.k,1);save();render()}};
+    d.appendChild(x);L.appendChild(d)});
+}
+function tick(){
+  if(!D.run)return;const s=dur(Date.now()-D.run.start);
+  $('barTime').textContent=s;const b=btns[D.run.idx];if(b)b.querySelector('.e').textContent=s;
+}
+setInterval(tick,250);
+let lastDay=dayKey(Date.now());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();if(!D.names||D.names.length!==DEF.length)D.names=DEF.slice();checkStop();render()}});
+setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}},60000);
+
+// ロック画面のショートカット用：?stop=止めた時刻(ミリ秒)
+function checkStop(){
+  const q=new URLSearchParams(location.search);const v=q.get('stop');if(v===null)return;
+  history.replaceState(null,'',location.pathname);
+  const t=Number(v)||Date.now();
+  if(D.run){const n=D.run.name;stopRun(t);save();toast(n+' 終了 '+hm(t))}
+}
+
+// 送る：記録をCSVファイルにする
+$('send').onclick=async()=>{
+  if(!D.recs.length){toast('記録がありません');return}
+  const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
+  let csv='\uFEFF項目,開始,終了,分\r\n';
+  D.recs.slice().sort((a,b)=>a.start-b.start).forEach(r=>{csv+='"'+r.name.replace(/"/g,'""')+'",'+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+'\r\n'});
+  const n=new Date();
+  const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
+  const file=new File([csv],fn,{type:'text/csv'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn});}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=fn;a.click();}
+    D.recs.forEach(r=>r.sent=true);save();toast('ファイルを作りました');
+  }catch(e){if(e.name!=='AbortError')toast('送れませんでした')}
+};
+
+checkStop();render();
+</script>
+</body>
+</html>
