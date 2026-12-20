@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>振動の試し</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#3a3a3c;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{padding:calc(env(safe-area-inset-top) + 16px) 16px 40px}
+h1{font-size:22px;margin:6px 0 4px}
+p{font-size:14px;color:#c7c7cc;margin:0 0 14px;line-height:20px}
+.b{position:relative;overflow:hidden;height:72px;margin-top:12px;border-radius:14px;background:#d6f0d6;color:#1c1c1e;
+ display:flex;align-items:center;padding:0 16px;font-size:20px;font-weight:900;touch-action:manipulation}
+.b small{display:block;font-size:13px;font-weight:400;color:#3a3a3c}
+.b.hold{filter:brightness(.88)}
+.b::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
+.b.hold::after{width:100%;transition:width .5s linear}
+.b.ok{background:#ff9500;color:#fff}.b.ok small{color:#fff}
+#sw{display:flex;align-items:center;justify-content:space-between;margin-top:12px;height:72px;border-radius:14px;background:#e3e3e8;color:#1c1c1e;padding:0 16px;font-size:20px;font-weight:900}
+#sw small{display:block;font-size:13px;font-weight:400;color:#3a3a3c}
+#hk{position:absolute;left:-9999px;top:0;opacity:0}
+#ua{margin-top:18px;font-size:12px;color:#aeaeb2;word-break:break-all}
+</style></head><body>
+<h1>振動の試し</h1>
+<p>ア〜エを順に押して、どれで「コツッ」と振動したか教えてください。</p>
+<div class="b" id="a"><div>ア. 指を置いた瞬間<small>軽く触るだけ</small></div></div>
+<div class="b" id="i"><div>イ. 0.5秒長押しした時点<small>押したまま待つ</small></div></div>
+<div class="b" id="u"><div>ウ. 長押し後、指を離した時<small>0.5秒以上押してから離す</small></div></div>
+<label id="sw"><div>エ. 本物のスイッチ<small>切り替えて振動するか（確認用）</small></div><input type="checkbox" switch></label>
+<input type="checkbox" switch id="hkIn"><label for="hkIn" id="hk">h</label>
+<div id="ua"></div>
+<script>
+const hk=document.getElementById('hk');
+const buzz=()=>{try{hk.click()}catch(e){}};
+const mark=b=>{b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),600)};
+// ア
+const A=document.getElementById('a');
+A.addEventListener('pointerdown',()=>{buzz();mark(A)});
+// イ・ウ
+function lp(b,atRelease){
+  let tm=null,done=false,sx=0,sy=0;
+  const cancel=()=>{if(tm){clearTimeout(tm);tm=null}b.classList.remove('hold')};
+  b.addEventListener('pointerdown',e=>{done=false;sx=e.clientX;sy=e.clientY;b.classList.add('hold');
+    tm=setTimeout(()=>{tm=null;done=true;b.classList.remove('hold');if(!atRelease){buzz();mark(b)}},500)});
+  b.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))cancel()});
+  b.addEventListener('pointerup',()=>{cancel();if(atRelease&&done){buzz();mark(b)}done=false});
+  ['pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{cancel();done=false}));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+lp(document.getElementById('i'),false);
+lp(document.getElementById('u'),true);
+document.getElementById('ua').textContent=navigator.userAgent;
+</script></body></html>
