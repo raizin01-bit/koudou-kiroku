@@ -46,7 +46,7 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 .b .e{font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
 .c1{background:#d6f0d6}.c2{background:#d6e6fb}.c3{background:#e6dcf5}.c4{background:#faf0c2}.c5{background:#d2f0f5}.c6{background:#f8d8d8}.c7{background:#e3e3e8}
 .b.on{background:#ff9500;color:#fff}
-.b .cover{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:.02;z-index:2}
+.b .cover{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:.02;z-index:2;pointer-events:none}
 .b:active{filter:brightness(.9)}
 #undo{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);height:52px;display:none;align-items:center;justify-content:space-between;
  background:#1c1c1e;border:1px solid #8e8e93;border-radius:14px;padding:0 8px 0 16px;z-index:31}
@@ -107,7 +107,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="undo"><span id="undoTxt"></span><button id="undoBtn">取り消し</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v8';
+const VER='v9';
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
 const GROUPS=[['日常','c1',['ごはん','トイレ','風呂','歯磨き','着替え','料理','家事','洗濯','買い物','そうじ','整理整頓']],
  ['仕事','c2',['仕事','通勤','休憩']],['休む','c3',['何もしない','仮眠','瞑想']],
