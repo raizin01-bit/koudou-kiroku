@@ -46,9 +46,13 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 .b .e{font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
 .c1{background:#d6f0d6}.c2{background:#d6e6fb}.c3{background:#e6dcf5}.c4{background:#faf0c2}.c5{background:#d2f0f5}.c6{background:#f8d8d8}.c7{background:#e3e3e8}
 .b.on{background:#ff9500;color:#fff}
-.b::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
-.b.hold{filter:brightness(.88)}
-.b.hold::after{width:100%;transition:width .5s linear}
+.b .cover{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:.02;z-index:2}
+.b:active{filter:brightness(.9)}
+#undo{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);height:52px;display:none;align-items:center;justify-content:space-between;
+ background:#1c1c1e;border:1px solid #8e8e93;border-radius:14px;padding:0 8px 0 16px;z-index:31}
+#undo.show{display:flex}
+#undoTxt{font-size:16px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#undoBtn{flex:none;height:38px;padding:0 14px;border:0;border-radius:10px;background:#ff3b30;color:#fff;font-size:16px;font-weight:900}
 #hint{margin-top:10px;font-size:13px;line-height:20px;color:#c7c7cc;white-space:nowrap}
 h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .r{color:#000;display:grid;grid-template-columns:1fr 46px 46px 50px 32px;column-gap:6px;align-items:center;
@@ -89,7 +93,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="bookList"></div>
 </div>
 <div id="grid"></div>
-<div id="hint"><div>ボタンは長押しで開始・終了</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
+<div id="hint"><div>押し間違いは5秒以内に「取り消し」</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <h2 id="listTitle">今日の記録</h2>
 <div id="list"></div>
 <div id="scan">
@@ -100,9 +104,10 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="scanBtns"><button id="isbnGo">この番号で登録</button><button id="scanClose">やめる</button></div>
 </div>
 <div id="msg"></div>
+<div id="undo"><span id="undoTxt"></span><button id="undoBtn">取り消し</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v7';
+const VER='v8';
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
 const GROUPS=[['日常','c1',['ごはん','トイレ','風呂','歯磨き','着替え','料理','家事','洗濯','買い物','そうじ','整理整頓']],
  ['仕事','c2',['仕事','通勤','休憩']],['休む','c3',['何もしない','仮眠','瞑想']],
@@ -148,14 +153,19 @@ function stopRun(t){
   D.recs.push(rec);
   D.run=null;
 }
+let undoSnap=null,undoTm=null;
+function showUndo(t){$('undoTxt').textContent=t;$('undo').classList.add('show');$('msg').style.display='none';
+  clearTimeout(undoTm);undoTm=setTimeout(hideUndo,5000)}
+function hideUndo(){clearTimeout(undoTm);undoSnap=null;$('undo').classList.remove('show')}
 function press(i){
   const now=Date.now(),name=D.names[i];
-  if(D.run&&D.run.idx===i){stopRun(now);toast(name+' 終了');}
+  undoSnap=JSON.stringify(D);
+  if(D.run&&D.run.idx===i){stopRun(now);showUndo(name+' 終了');}
   else{
     if(D.run)stopRun(now);
     D.run={idx:i,name:name,start:now};
     if(isRead(name)){const b=curOf(name);if(b)D.run.book=b.title}
-    toast(name+' 開始');
+    showUndo(name+' 開始');
   }
   $('bookList').classList.remove('show');
   save();render();
@@ -166,18 +176,14 @@ const grid=$('grid');const btns=[];const gEls=[];
 GROUPS.forEach(g=>{const h=document.createElement('div');h.className='gh';h.textContent=g[0];grid.appendChild(h);
   const w=document.createElement('div');w.className='gg';grid.appendChild(w);gEls.push(w)});
 D.names.forEach((n,i)=>{
-  const b=document.createElement('div');b.className='b '+GROUPS[GRP[i]][1];
-  b.innerHTML='<div class="n"></div><div class="e" style="display:none"></div>';
-  // 長押し（0.5秒）で反応。動いたら（スクロール）取り消し
-  let tm=null,sx=0,sy=0;
-  const cancel=()=>{if(tm){clearTimeout(tm);tm=null}b.classList.remove('hold')};
-  b.addEventListener('pointerdown',e=>{cancel();sx=e.clientX;sy=e.clientY;b.classList.add('hold');
-    tm=setTimeout(()=>{tm=null;b.classList.remove('hold');press(i)},500)});
-  b.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))cancel()});
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,cancel));
+  // ボタン全体に透明のスイッチをかぶせる（押すと iPhone が「コツッ」と振動する）
+  const b=document.createElement('label');b.className='b '+GROUPS[GRP[i]][1];
+  b.innerHTML='<input type="checkbox" switch class="cover"><div class="n"></div><div class="e" style="display:none"></div>';
+  b.querySelector('input').addEventListener('change',e=>{e.target.checked=false;press(i)});
   b.addEventListener('contextmenu',e=>e.preventDefault());
   gEls[GRP[i]].appendChild(b);btns.push(b);
 });
+$('undoBtn').onclick=()=>{if(!undoSnap)return;D=JSON.parse(undoSnap);fix();save();hideUndo();render();toast('取り消しました')};
 
 function render(){
   D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=n;
