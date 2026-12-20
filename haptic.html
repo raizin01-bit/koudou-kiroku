@@ -18,14 +18,17 @@ p{font-size:14px;color:#c7c7cc;margin:0 0 14px;line-height:20px}
 #sw{display:flex;align-items:center;justify-content:space-between;margin-top:12px;height:72px;border-radius:14px;background:#e3e3e8;color:#1c1c1e;padding:0 16px;font-size:20px;font-weight:900}
 #sw small{display:block;font-size:13px;font-weight:400;color:#3a3a3c}
 #hk{position:absolute;left:-9999px;top:0;opacity:0}
+.hid{position:absolute;left:-9999px;opacity:0}
 #ua{margin-top:18px;font-size:12px;color:#aeaeb2;word-break:break-all}
 </style></head><body>
 <h1>振動の試し</h1>
-<p>ア〜エを順に押して、どれで「コツッ」と振動したか教えてください。</p>
+<p>ア〜カを順に押して、どれで「コツッ」と振動したか教えてください。</p>
 <div class="b" id="a"><div>ア. 指を置いた瞬間<small>軽く触るだけ</small></div></div>
 <div class="b" id="i"><div>イ. 0.5秒長押しした時点<small>押したまま待つ</small></div></div>
 <div class="b" id="u"><div>ウ. 長押し後、指を離した時<small>0.5秒以上押してから離す</small></div></div>
 <label id="sw"><div>エ. 本物のスイッチ<small>切り替えて振動するか（確認用）</small></div><input type="checkbox" switch></label>
+<label class="b" id="o"><input type="checkbox" switch class="hid"><div>オ. 長押しで成功→離した時<small>0.5秒以上押してから離す（短い時は振動しない）</small></div></label>
+<label class="b" id="ka"><input type="checkbox" switch class="hid"><div>カ. 普通に軽く押すだけ<small>確認用（オの仕組みが効くか）</small></div></label>
 <input type="checkbox" switch id="hkIn"><label for="hkIn" id="hk">h</label>
 <div id="ua"></div>
 <script>
@@ -48,5 +51,16 @@ function lp(b,atRelease){
 }
 lp(document.getElementById('i'),false);
 lp(document.getElementById('u'),true);
+// オ：ボタン自体が見えないスイッチ。長押し成功の時だけ切り替えを通す
+(function(){const b=document.getElementById('o');let tm=null,done=false,sx=0,sy=0;
+  const cancel=()=>{if(tm){clearTimeout(tm);tm=null}b.classList.remove('hold')};
+  b.addEventListener('pointerdown',e=>{done=false;sx=e.clientX;sy=e.clientY;b.classList.add('hold');
+    tm=setTimeout(()=>{tm=null;done=true;b.classList.remove('hold')},500)});
+  b.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)){cancel();done=false}});
+  b.addEventListener('pointerup',cancel);['pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{cancel();done=false}));
+  b.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;if(!done){e.preventDefault();return}done=false;mark(b)});
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+document.getElementById('ka').addEventListener('click',e=>{if(e.target.tagName!=='INPUT')mark(document.getElementById('ka'))});
 document.getElementById('ua').textContent=navigator.userAgent;
 </script></body></html>
