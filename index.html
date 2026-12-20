@@ -51,6 +51,19 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 .b.hold::after{width:100%;transition:width .5s linear}
 #hint{margin-top:10px;font-size:13px;line-height:20px;color:#c7c7cc;white-space:nowrap}
 h2{font-size:17px;margin:22px 0 8px;color:#fff}
+#listHead{display:flex;align-items:center;justify-content:space-between;margin:22px 0 8px}
+#listHead h2{margin:0}
+#addBtn{height:32px;padding:0 12px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:15px;font-weight:700}
+#addPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#addPanel.show{display:block}
+#addPanel h3{color:#fff;font-size:20px;margin:14px 0 6px}
+#addPanel label{display:block;color:#d1d1d6;font-size:15px;font-weight:700;margin-top:16px}
+#addPanel select,#addPanel input{display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:10px;background:#fff;color:#000;
+ font-size:18px;font-family:inherit;padding:0 12px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+#addNote{color:#ff9f0a;font-size:15px;min-height:22px;margin-top:12px}
+#addBtns{display:flex;gap:10px;margin-top:14px}
+#addBtns button{flex:1;height:48px;border:0;border-radius:10px;font-size:17px;font-weight:700}
+#addOk{background:#007aff;color:#fff}#addCancel{background:#636366;color:#fff}
 .r{color:#000;display:grid;grid-template-columns:1fr 46px 46px 50px 32px;column-gap:6px;align-items:center;
  height:44px;background:#fff;border-bottom:1px solid #e5e5ea;padding:0 0 0 12px;font-size:16px;font-variant-numeric:tabular-nums}
 .r:first-child{border-radius:12px 12px 0 0}.r:last-child{border-radius:0 0 12px 12px;border-bottom:0}
@@ -90,8 +103,16 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 </div>
 <div id="grid"></div>
 <div id="hint"><div>ボタンは長押しで開始・終了</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
-<h2 id="listTitle">今日の記録</h2>
+<div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
+<div id="addPanel">
+ <h3>あとから追加</h3>
+ <label>項目<select id="addName"></select></label>
+ <label>開始<input id="addStart" type="datetime-local"></label>
+ <label>終了<input id="addEnd" type="datetime-local"></label>
+ <div id="addNote"></div>
+ <div id="addBtns"><button id="addOk">追加する</button><button id="addCancel">やめる</button></div>
+</div>
 <div id="scan">
  <h3>本のバーコードを写す</h3>
  <video id="scanVideo" playsinline muted></video>
@@ -102,7 +123,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v7';
+const VER='v10';
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
 const GROUPS=[['日常','c1',['ごはん','トイレ','風呂','歯磨き','着替え','料理','家事','洗濯','買い物','そうじ','整理整頓']],
  ['仕事','c2',['仕事','通勤','休憩']],['休む','c3',['何もしない','仮眠','瞑想']],
@@ -306,6 +327,23 @@ async function addBook(isbn){
 }
 
 // 送る：記録をCSVファイルにする
+// あとから追加（寝落ち・押し忘れ用）
+const dtv=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
+(function(){const sel=$('addName');GROUPS.forEach(g=>{const og=document.createElement('optgroup');og.label=g[0];
+  g[2].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;og.appendChild(o)});sel.appendChild(og)});sel.value='仮眠'})();
+$('addBtn').onclick=()=>{const now=Date.now();$('addStart').value=dtv(now-30*60000);$('addEnd').value=dtv(now);$('addNote').textContent='';$('addPanel').classList.add('show')};
+$('addCancel').onclick=()=>$('addPanel').classList.remove('show');
+$('addOk').onclick=()=>{
+  const st=new Date($('addStart').value).getTime(),en=new Date($('addEnd').value).getTime(),name=$('addName').value;
+  if(!st||!en){$('addNote').textContent='開始と終了の時刻を入れてください';return}
+  if(en<=st){$('addNote').textContent='終了は開始より後にしてください';return}
+  if(en>Date.now()+60000){$('addNote').textContent='まだ来ていない時刻は入れられません';return}
+  if(D.run&&en>D.run.start&&st<Date.now()){$('addNote').textContent='記録中の「'+D.run.name+'」と時間が重なっています';return}
+  const dup=D.recs.find(r=>st<r.end&&en>r.start);
+  if(dup&&!confirm('「'+dup.name+' '+hm(dup.start)+'〜'+hm(dup.end)+'」と時間が重なります。このまま追加しますか？'))return;
+  D.recs.push({name,start:st,end:en,sent:false,added:true});save();$('addPanel').classList.remove('show');render();
+  toast(name+' '+hm(st)+'〜'+hm(en)+' を追加しました')};
+
 $('send').onclick=async()=>{
   if(!D.recs.length){toast('記録がありません');return}
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
