@@ -37,14 +37,19 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 #bookList button{display:block;width:100%;height:40px;margin-top:6px;border:1px solid #c7c7cc;border-radius:8px;background:#fff;
  color:#000;font-size:15px;text-align:left;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bookList button.cur{border-color:#ff9500;color:#ff9500;font-weight:700}
-#grid{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-.b{height:62px;border-radius:14px;border:1px solid #fff;background:#fff;color:#000;
+#grid{margin-top:4px}
+.gh{font-size:14px;font-weight:700;color:#d1d1d6;margin:14px 2px 6px}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.b{position:relative;overflow:hidden;height:56px;border-radius:14px;border:0;background:#fff;color:#1c1c1e;
  display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
 .b .n{font-size:24px;font-weight:900;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92%}
 .b .e{font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
-.b.on{background:#ff9500;border-color:#ff9500;color:#fff}
-.b:active{filter:brightness(.9)}
-#hint{margin-top:10px;font-size:13px;color:#c7c7cc}
+.c1{background:#d6f0d6}.c2{background:#d6e6fb}.c3{background:#e6dcf5}.c4{background:#faf0c2}.c5{background:#d2f0f5}.c6{background:#f8d8d8}.c7{background:#e3e3e8}
+.b.on{background:#ff9500;color:#fff}
+.b::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
+.b.hold{filter:brightness(.88)}
+.b.hold::after{width:100%;transition:width .5s linear}
+#hint{margin-top:10px;font-size:13px;line-height:20px;color:#c7c7cc;white-space:nowrap}
 h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .r{color:#000;display:grid;grid-template-columns:1fr 46px 46px 50px 32px;column-gap:6px;align-items:center;
  height:44px;background:#fff;border-bottom:1px solid #e5e5ea;padding:0 0 0 12px;font-size:16px;font-variant-numeric:tabular-nums}
@@ -84,7 +89,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="bookList"></div>
 </div>
 <div id="grid"></div>
-<div id="hint">▼ 下に今日の記録（青い名前は押すと変更）</div>
+<div id="hint"><div>ボタンは長押しで開始・終了</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <h2 id="listTitle">今日の記録</h2>
 <div id="list"></div>
 <div id="scan">
@@ -97,16 +102,24 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v6';
+const VER='v7';
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
-const DEF=['仕事','通勤','食事','日常','休憩','犬散歩','何もしない','読書','移動','散歩','買い物','仮眠','清掃','整理','運動','瞑想','趣味','遊び','病院','犬病院','献血','その他'];
-const NAMES_VER=3;
+const GROUPS=[['日常','c1',['ごはん','トイレ','風呂','歯磨き','着替え','料理','家事','洗濯','買い物','そうじ','整理整頓']],
+ ['仕事','c2',['仕事','通勤','休憩']],['休む','c3',['何もしない','仮眠','瞑想']],
+ ['外・体','c4',['マック散歩','散歩','運動','移動']],['楽しみ','c5',['読書１','読書２','趣味','遊び']],
+ ['通院','c6',['病院','マック病院','献血']],['その他','c7',['e.t.c']]];
+const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
+const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
+const isRead=n=>n==='読書１'||n==='読書２';
+const NAMES_VER=4;
 const KEY='koudou_kiroku';
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.recs)return d}catch(e){}return{names:DEF.slice(),recs:[],run:null}}
 function fix(){
   if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
   if(!D.books)D.books=[];
   if(!D.subs)D.subs=SUB_DEF.slice();
+  if(!D.cur){D.cur={'読書１':D.curBook||null,'読書２':null};delete D.curBook}
+  if(D.run&&RENAME[D.run.name])D.run.name=RENAME[D.run.name];
   if(D.run){const i=D.names.indexOf(D.run.name);D.run.idx=i}
 }
 let D=load();fix();
@@ -120,7 +133,10 @@ function toast(s){const m=$('msg');m.textContent=s;m.style.display='block';clear
 
 // 本
 const reading=()=>D.books.filter(b=>!b.done);
-const curBook=()=>D.books.find(b=>b.isbn===D.curBook&&!b.done)||null;
+const rn=()=>D.run&&isRead(D.run.name)?D.run.name:null;
+const curOf=n=>n?D.books.find(b=>b.isbn===D.cur[n]&&!b.done)||null:null;
+const curBook=()=>curOf(rn());
+function setCur(isbn,title){const n=rn();if(!n)return;D.cur[n]=isbn;D.run.book=title||undefined;if(!title)delete D.run.book}
 
 function stopRun(t){
   if(!D.run)return;
@@ -138,7 +154,7 @@ function press(i){
   else{
     if(D.run)stopRun(now);
     D.run={idx:i,name:name,start:now};
-    if(name==='読書'){const b=curBook();if(b)D.run.book=b.title}
+    if(isRead(name)){const b=curOf(name);if(b)D.run.book=b.title}
     toast(name+' 開始');
   }
   $('bookList').classList.remove('show');
@@ -146,16 +162,21 @@ function press(i){
 }
 
 // ボタン
-const grid=$('grid');const btns=[];
+const grid=$('grid');const btns=[];const gEls=[];
+GROUPS.forEach(g=>{const h=document.createElement('div');h.className='gh';h.textContent=g[0];grid.appendChild(h);
+  const w=document.createElement('div');w.className='gg';grid.appendChild(w);gEls.push(w)});
 D.names.forEach((n,i)=>{
-  const b=document.createElement('div');b.className='b';
+  const b=document.createElement('div');b.className='b '+GROUPS[GRP[i]][1];
   b.innerHTML='<div class="n"></div><div class="e" style="display:none"></div>';
-  let moved=false,sx=0,sy=0;
-  b.addEventListener('touchstart',e=>{moved=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-  b.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10)moved=true},{passive:true});
-  b.addEventListener('touchend',e=>{e.preventDefault();if(!moved)press(i)});
-  b.addEventListener('click',()=>press(i)); // パソコンで試す時用
-  grid.appendChild(b);btns.push(b);
+  // 長押し（0.5秒）で反応。動いたら（スクロール）取り消し
+  let tm=null,sx=0,sy=0;
+  const cancel=()=>{if(tm){clearTimeout(tm);tm=null}b.classList.remove('hold')};
+  b.addEventListener('pointerdown',e=>{cancel();sx=e.clientX;sy=e.clientY;b.classList.add('hold');
+    tm=setTimeout(()=>{tm=null;b.classList.remove('hold');press(i)},500)});
+  b.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))cancel()});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,cancel));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  gEls[GRP[i]].appendChild(b);btns.push(b);
 });
 
 function render(){
@@ -194,21 +215,21 @@ function render(){
       nm.textContent='';nm.appendChild(sel);
     }
     // 「その他」で記録した物は、あとで名前を変えられる
-    if(o.k>=0&&(o.r.name==='その他'||o.r.orig==='その他')){
+    if(o.k>=0&&(o.r.name==='e.t.c'||o.r.name==='その他'||o.r.orig==='e.t.c'||o.r.orig==='その他')){
       nm.classList.add('edit');
       nm.onclick=()=>{const v=prompt('この記録の名前（開始・終了の時刻はそのまま）',o.r.name);if(v===null)return;const s=v.trim();if(!s)return;
-        const r=D.recs[o.k];r.orig='その他';r.name=s;save();render();toast('名前を「'+s+'」にしました')};
+        const r=D.recs[o.k];r.orig='e.t.c';r.name=s;save();render();toast('名前を「'+s+'」にしました')};
     }
     const x=document.createElement('button');x.className='x';x.textContent=o.k<0?'':'✕';
     if(o.k>=0)x.onclick=()=>{if(confirm(o.r.name+' '+hm(o.r.start)+'〜'+hm(o.r.end)+' を消しますか？')){D.recs.splice(o.k,1);save();render()}};
     d.appendChild(x);L.appendChild(d)});
 }
 function renderBook(){
-  const on=D.run&&D.run.name==='読書';
+  const on=!!rn();
   $('bookPanel').classList.toggle('show',!!on);
   if(!on){$('bookList').classList.remove('show');return}
-  $('bookTitle').textContent=D.run.book?'本：'+D.run.book:'本：まだ登録していません（「新しい本」で登録）';
-  $('bkChange').disabled=reading().length<2;
+  $('bookTitle').textContent=D.run.book?'本：'+D.run.book:'本：まだ選んでいません（本の一覧・新しい本）';
+  const cb=curBook();$('bkChange').disabled=!reading().length||(reading().length===1&&!!cb);
   $('bkDone').disabled=!curBook();
 }
 function tick(){
@@ -225,8 +246,9 @@ $('bkChange').onclick=()=>{
   const L=$('bookList');
   if(L.classList.contains('show')){L.classList.remove('show');return}
   L.innerHTML='';
-  reading().forEach(b=>{const x=document.createElement('button');x.textContent=b.title;if(b.isbn===D.curBook)x.className='cur';
-    x.onclick=()=>{D.curBook=b.isbn;if(D.run&&D.run.name==='読書')D.run.book=b.title;L.classList.remove('show');save();render();toast('『'+b.title+'』に変えました')};
+  const cb0=curBook();
+  reading().forEach(b=>{const x=document.createElement('button');x.textContent=b.title;if(cb0&&b.isbn===cb0.isbn)x.className='cur';
+    x.onclick=()=>{setCur(b.isbn,b.title);L.classList.remove('show');save();render();toast('『'+b.title+'』に変えました')};
     L.appendChild(x)});
   L.classList.add('show');
 };
@@ -235,7 +257,10 @@ $('bkDone').onclick=()=>{
   const b=curBook();if(!b)return;
   if(!confirm('『'+b.title+'』を読了にしますか？（読んでる本の一覧から外れます）'))return;
   b.done=true;b.doneAt=Date.now();
-  const rest=reading();D.curBook=rest.length?rest[rest.length-1].isbn:null;
+  const n=rn();Object.keys(D.cur).forEach(k=>{if(D.cur[k]===b.isbn)D.cur[k]=null});
+  const other=Object.keys(D.cur).filter(k=>k!==n).map(k=>D.cur[k]);
+  const rest=reading().filter(x=>!other.includes(x.isbn));const nx=rest.length?rest[rest.length-1]:null;
+  setCur(nx?nx.isbn:null,nx?nx.title:null);
   save();render();toast('『'+b.title+'』読了');
 };
 // 新しい本：バーコードを写す
@@ -269,14 +294,14 @@ async function lookup(isbn){
 }
 async function addBook(isbn){
   const have=D.books.find(b=>b.isbn===isbn);
-  if(have&&!have.done){D.curBook=isbn;if(D.run&&D.run.name==='読書')D.run.book=have.title;save();render();toast('『'+have.title+'』は登録ずみです');return}
+  if(have&&!have.done){setCur(isbn,have.title);save();render();toast('『'+have.title+'』は登録ずみです');return}
   toast('本を調べています…');
   let info=await lookup(isbn);
   let title=info?info.title:'';
   const v=prompt(info?'この本を登録します（書名は直せます）':'本が見つかりませんでした。書名を入れてください',title);
   if(v===null)return;title=v.trim();if(!title)return;
   if(have){have.done=false;have.title=title}else D.books.push({isbn,title,author:info?info.author:'',added:Date.now(),done:false});
-  D.curBook=isbn;if(D.run&&D.run.name==='読書')D.run.book=title;
+  setCur(isbn,title);
   save();render();toast('『'+title+'』を登録しました');
 }
 
