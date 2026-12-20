@@ -19,10 +19,17 @@ p{font-size:14px;color:#c7c7cc;margin:0 0 14px;line-height:20px}
 #sw small{display:block;font-size:13px;font-weight:400;color:#3a3a3c}
 #hk{position:absolute;left:-9999px;top:0;opacity:0}
 .hid{position:absolute;left:-9999px;opacity:0}
+.cover{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:.02;z-index:2}
+.b .mini{margin-left:auto;flex:none}
 #ua{margin-top:18px;font-size:12px;color:#aeaeb2;word-break:break-all}
 </style></head><body>
 <h1>振動の試し</h1>
-<p>ア〜カを順に押して、どれで「コツッ」と振動したか教えてください。</p>
+<p>キ〜コを順に押して、どれで「コツッ」と振動したか教えてください。（ア〜カは前回のまま下にあります）</p>
+<label class="b" id="ki"><input type="checkbox" switch class="cover"><div>キ. 透明スイッチ・普通に押す<small>軽く押すだけ</small></div></label>
+<label class="b" id="ku"><div>ク. 小さいスイッチ付き・普通に押す<small>ボタンのどこでも軽く押す</small></div><input type="checkbox" switch class="mini"></label>
+<label class="b" id="ke"><input type="checkbox" switch class="cover"><div>ケ. 透明スイッチ・長押し<small>0.5秒以上押して離す（短いと振動しない）</small></div></label>
+<label class="b" id="ko"><div>コ. 小さいスイッチ付き・長押し<small>0.5秒以上押して離す（短いと振動しない）</small></div><input type="checkbox" switch class="mini"></label>
+<div style="height:20px"></div>
 <div class="b" id="a"><div>ア. 指を置いた瞬間<small>軽く触るだけ</small></div></div>
 <div class="b" id="i"><div>イ. 0.5秒長押しした時点<small>押したまま待つ</small></div></div>
 <div class="b" id="u"><div>ウ. 長押し後、指を離した時<small>0.5秒以上押してから離す</small></div></div>
@@ -61,6 +68,16 @@ lp(document.getElementById('u'),true);
   b.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;if(!done){e.preventDefault();return}done=false;mark(b)});
   b.addEventListener('contextmenu',e=>e.preventDefault());
 })();
+function gate(id){const b=document.getElementById(id);let tm=null,done=false,sx=0,sy=0;
+  const cancel=()=>{if(tm){clearTimeout(tm);tm=null}b.classList.remove('hold')};
+  b.addEventListener('pointerdown',e=>{done=false;sx=e.clientX;sy=e.clientY;b.classList.add('hold');
+    tm=setTimeout(()=>{tm=null;done=true;b.classList.remove('hold')},500)});
+  b.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)){cancel();done=false}});
+  b.addEventListener('pointerup',cancel);['pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{cancel();done=false}));
+  b.addEventListener('click',e=>{if(!done){e.preventDefault();return}mark(b)},true);
+  b.addEventListener('contextmenu',e=>e.preventDefault());}
+gate('ke');gate('ko');
+['ki','ku'].forEach(id=>{const b=document.getElementById(id);b.addEventListener('click',()=>mark(b),true)});
 document.getElementById('ka').addEventListener('click',e=>{if(e.target.tagName!=='INPUT')mark(document.getElementById('ka'))});
 document.getElementById('ua').textContent=navigator.userAgent;
 </script></body></html>
