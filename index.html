@@ -20,12 +20,22 @@ header{display:flex;align-items:center;justify-content:space-between;height:44px
 header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 #ver{font-size:13px;font-weight:700;color:#aeaeb2;margin-left:8px}
 #send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
-#bar{margin-top:10px;border-radius:12px;background:#636366;color:#fff;overflow:hidden}
+/* 記録中の帯は画面の一番上に固定。高さはいつも同じ（増えたり減ったりでボタンが動かないように） */
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#3a3a3c;z-index:9}
+#top{position:sticky;top:env(safe-area-inset-top);z-index:8;margin:2px -16px 0;padding:8px 16px;background:#3a3a3c}
+#top.stuck{box-shadow:0 5px 10px rgba(0,0,0,.4)}
+#grid,#bookPanel{overflow-anchor:none}
+#bar{height:94px;display:flex;flex-direction:column;border-radius:12px;background:#636366;color:#fff;overflow:hidden}
 #bar.on{background:#ff9500}
-#bar .row{position:relative;min-height:54px;display:flex;align-items:center;padding:0 10px 0 12px;touch-action:manipulation}
+#bar .row{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;padding:0 10px 0 12px;touch-action:manipulation}
 #bar .row+.row{border-top:1px solid rgba(255,255,255,.55)}
 #bar .l1{font-size:22px;font-weight:900;line-height:26px;white-space:nowrap}
 #bar .l2{font-size:14px;line-height:18px}
+#bar .row:only-child .l1{font-size:30px;line-height:38px}
+#bar .row:only-child .l2{font-size:16px;line-height:22px}
+#bar .row:only-child .t{font-size:28px}
+#bar .row.long:only-child .l1{font-size:23px;line-height:30px}#bar .row.long:only-child .t{font-size:25px}
+#bar .row:only-child .stop{width:58px;height:50px;font-size:19px}
 #bar .t{margin-left:auto;font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}
 #bar .stop{margin-left:10px;width:52px;height:36px;border-radius:9px;background:#fff;color:#b35c00;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center}
 #bar .row::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
@@ -148,7 +158,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 </head>
 <body>
 <header><h1>行動記録<span id="ver"></span></h1><button id="send">送る</button></header>
-<div id="bar"></div>
+<div id="top"><div id="bar"></div></div>
 <div id="bookPanel">
  <div id="bookTitle"></div>
  <div id="bookBtns"><button id="bkChange">本の一覧</button><button id="bkNew">新しい本</button><button id="bkDone">読了</button></div>
@@ -194,7 +204,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v18';
+const VER='v19';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -351,6 +361,7 @@ const memoBtn=document.createElement('button');memoBtn.id='memoBtn';memoBtn.text
 gEls[0].appendChild(memoBtn);
 
 function render(){
+  const gy=$('grid').offsetTop;
   scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.textContent=l?l.score+'点（'+hm(l.start)+'）':'';
     if(!w.classList.contains('drag'))setKnob(w,l?l.score:0)});
   kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);
@@ -359,10 +370,12 @@ function render(){
   // 記録中の帯：記録中の数だけ段が増える。段を長押しすると、その記録が終わる
   const B=$('bar');B.innerHTML='';B.classList.toggle('on',D.runs.length>0);
   if(!D.runs.length)B.innerHTML='<div class="row idle"><div class="l1">記録していません</div></div>';
-  D.runs.slice().sort((a,b)=>b.start-a.start).forEach(r=>{const w=document.createElement('div');w.className='row';w.dataset.name=r.name;
+  D.runs.slice().sort((a,b)=>b.start-a.start).forEach(r=>{const w=document.createElement('div');w.className=lb(r.name).length>4?'row long':'row';w.dataset.name=r.name;
     w.innerHTML='<div><div class="l1"></div><div class="l2">開始 '+hm(r.start)+'<span class="kb"></span></div></div><div class="t"></div><div class="stop">終了</div>';
     w.querySelector('.l1').textContent=lb(r.name);if(r.kb)w.querySelector('.kb').textContent='　工番 '+r.kb;hold(w,()=>press(r.name));B.appendChild(w)});
   renderBook();
+  // 下へ動かしている時に本の欄が出入りしても、ボタンの位置が動かないようにする
+  const dy=$('grid').offsetTop-gy;if(dy&&window.scrollY>60&&lockY===null)window.scrollBy(0,dy);
   tick();
   // 今日の記録
   const today=dayKey(Date.now());const L=$('list');L.innerHTML='';
@@ -531,6 +544,7 @@ function tick(){
     const w=[...$('bar').children].find(x=>x.dataset.name===r.name);if(w)w.querySelector('.t').textContent=t});
 }
 setInterval(tick,250);
+const stuck=()=>$('top').classList.toggle('stuck',window.scrollY>50);window.addEventListener('scroll',stuck,{passive:true});
 let lastDay=dayKey(Date.now());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();fix();render()}});
 setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}},60000);
