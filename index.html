@@ -51,10 +51,10 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 .b.long .n{font-size:25px}
 /* 二重記録のボタン：内側に線を1本引き、ボタンのふちと合わせて二重に見せる（大きさは変えない） */
 .b.dbl::before{content:'';position:absolute;inset:4px;border:2px solid #1c1c1e;border-radius:10px;pointer-events:none}
-.b.dbl.on::before{border-color:#fff}
-.b.dbl.on .n{font-size:22px;line-height:24px}.b.dbl.on .e{font-size:13px;line-height:14px}
+.b.dbl.c9::before,.b.dbl.on::before{border-color:#fff}
+.b.dbl.long .n{font-size:22px}.b.dbl.on .n{font-size:22px;line-height:24px}.b.dbl.on .e{font-size:13px;line-height:14px}
 .b .e{font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
-.c1{background:#d6f0d6}.c2{background:#d6e6fb}.c3{background:#e6dcf5}.c4{background:#faf0c2}.c5{background:#d2f0f5}.c6{background:#f8d8d8}.c7{background:#e3e3e8}.c8{background:#4b2a86;color:#fff}.c9{background:#12606b;color:#fff}
+.c1{background:#d6f0d6}.c2{background:#d6e6fb}.c3{background:#e6dcf5}.c4{background:#faf0c2}.c5{background:#d2f0f5}.c6{background:#f8d8d8}.c7{background:#e3e3e8}.c8{background:#4b2a86;color:#fff}.c9{background:#12606b;color:#fff}.c10{background:#f3dcc4}
 .b.on{background:#ff9500;color:#fff}
 .b::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
 .b.hold{filter:brightness(.88)}
@@ -71,6 +71,17 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #addPanel select,#addPanel input{display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:10px;background:#fff;color:#000;
  font-size:18px;font-family:inherit;padding:0 12px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 #addNote{color:#ff9f0a;font-size:15px;min-height:22px;margin-top:12px}
+#symPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#symPanel.show{display:block}
+#symPanel h3{color:#fff;font-size:20px;margin:14px 0 4px}
+#symTime{color:#d1d1d6;font-size:15px}
+#symList{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+#symList button{height:52px;border:0;border-radius:12px;background:#fff;color:#1c1c1e;font-size:20px;font-weight:900;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#symList button.on{background:#ff9500;color:#fff}
+#symList button.plus{background:#636366;color:#fff}
+#symBtns{display:flex;gap:10px;margin-top:22px}
+#symBtns button{flex:1;height:48px;border:0;border-radius:10px;font-size:17px;font-weight:700;color:#fff}
+#symOk{background:#007aff}#symCancel{background:#636366}
 #addBtns{display:flex;gap:10px;margin-top:14px}
 #addBtns button{flex:1;height:48px;border:0;border-radius:10px;font-size:17px;font-weight:700}
 #addOk{background:#007aff;color:#fff}#addCancel{background:#636366;color:#fff}
@@ -123,6 +134,12 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="addNote"></div>
  <div id="addBtns"><button id="addOk">追加する</button><button id="addCancel">やめる</button></div>
 </div>
+<div id="symPanel">
+ <h3>不調就寝の症状</h3>
+ <div id="symTime"></div>
+ <div id="symList"></div>
+ <div id="symBtns"><button id="symOk">決める</button><button id="symCancel">やめる</button></div>
+</div>
 <div id="scan">
  <h3>本のバーコードを写す</h3>
  <video id="scanVideo" playsinline muted></video>
@@ -133,21 +150,24 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v12';
+const VER='v13';
+// 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
+const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
-const GROUPS=[['日常','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','e.t.c','風呂','家計簿']],
- ['仕事','c2',['仕事','通勤','休憩','通電','図面','繋ぎ込み','ラベル','仕事その他']],
+const GROUPS=[['日常','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記・メモ','マック投薬','e.t.c']],
+ ['仕事','c2',['仕事','通勤','休憩','通電','図面','繋ぎ込み','ラベル','外観','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
  ['楽しみ','c5',['読書１','読書２','趣味','遊び']],
  ['休む','c3',['何もしない','仮眠','瞑想']],
  ['外・体','c4',['マック散歩','散歩','運動','移動']],
- ['通院','c6',['病院','マック病院','献血']]];
+ ['通院','c6',['病院','マック病院','献血']],
+ ['たまに','c10',['不調就寝','散髪','図書館']]];
 const BCLS={'e.t.c':'c7'};
 // 二重記録のボタン（下地になれる物）
-const DBL=new Set(['仕事','通勤','移動','準備','お茶','休憩','趣味','献血']);
+const DBL=new Set(['仕事','通勤','移動','準備','お茶','休憩','趣味','献血','YouTube','X','その他ネット']);
 // 画面の字だけひらがなにする（記録・CSV・カレンダーは元の名前のまま）
-const LABEL={'歯磨き':'はみがき','着替え':'きがえ','洗濯':'せんたく','買い物':'かいもの','整理整頓':'せいり','風呂':'ふろ',
+const LABEL={'歯磨き':'はみがき','着替え':'きがえ','買い物':'かいもの','整理整頓':'せいり',
  '遊び':'あそび','何もしない':'なにもしない','瞑想':'めいそう'};
 // ボタンの上だけ短く出す（帯と一覧では「仕事その他」）
 const BTXT={'仕事その他':'その他'};
@@ -155,13 +175,14 @@ const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=6;
+const NAMES_VER=7;
 const KEY='koudou_kiroku';
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.recs)return d}catch(e){}return{names:DEF.slice(),recs:[],runs:[]}}
 function fix(){
   if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
   if(!D.books)D.books=[];
   if(!D.subs)D.subs=SUB_DEF.slice();
+  if(!D.syms)D.syms=SYM_DEF.slice();
   if(!D.cur){D.cur={'読書１':D.curBook||null,'読書２':null};delete D.curBook}
   // v10 までの「記録中は1つ」から「いくつでも」へ
   if(!Array.isArray(D.runs))D.runs=D.run?[D.run]:[];
@@ -280,6 +301,8 @@ function render(){
       };
       nm.textContent='';nm.appendChild(sel);
     }
+    // 「不調就寝」は、記録中でも終わったあとでも症状を入れられる
+    if(o.r.name==='不調就寝'){nm.textContent=o.r.sub?'不調就寝：'+o.r.sub:'不調就寝＋症状';nm.classList.add('edit');nm.onclick=()=>openSym(o.r)}
     // 「その他」で記録した物は、あとで名前を変えられる
     if(o.k>=0&&(o.r.name==='e.t.c'||o.r.name==='その他'||o.r.orig==='e.t.c'||o.r.orig==='その他')){
       nm.classList.add('edit');
@@ -290,6 +313,24 @@ function render(){
     if(o.k>=0)x.onclick=()=>{if(confirm(lb(o.r.name)+' '+hm(o.r.start)+'〜'+hm(o.r.end)+' を消しますか？')){D.recs.splice(o.k,1);save();render()}};
     d.appendChild(x);L.appendChild(d)});
 }
+// 症状を選ぶ画面
+let symKey=null,symSel=[];
+function openSym(r){symKey=r.start;symSel=r.sub?r.sub.split('・'):[];
+  $('symTime').textContent=hm(r.start)+'〜'+(r.end?hm(r.end):'記録中');drawSym();$('symPanel').classList.add('show')}
+function drawSym(){
+  const L=$('symList');L.innerHTML='';
+  D.syms.concat(symSel.filter(x=>!D.syms.includes(x))).forEach(x=>{const b=document.createElement('button');b.textContent=x;b.classList.toggle('on',symSel.includes(x));
+    b.onclick=()=>{symSel=symSel.includes(x)?symSel.filter(y=>y!==x):symSel.concat(x);drawSym()};L.appendChild(b)});
+  const p=document.createElement('button');p.className='plus';p.textContent='＋追加';
+  p.onclick=()=>{const t=prompt('症状を足す（次からボタンに出ます）','');if(t===null)return;const v=t.trim().replace(/・/g,' ');if(!v)return;
+    if(!D.syms.includes(v)){D.syms.push(v);save()}if(!symSel.includes(v))symSel.push(v);drawSym()};
+  L.appendChild(p);
+}
+$('symCancel').onclick=()=>$('symPanel').classList.remove('show');
+$('symOk').onclick=()=>{
+  const r=D.runs.concat(D.recs).find(x=>x.name==='不調就寝'&&x.start===symKey);
+  if(r){if(symSel.length)r.sub=symSel.join('・');else delete r.sub;save();render();toast('症状を入れました')}
+  $('symPanel').classList.remove('show')};
 function renderBook(){
   const on=!!rn();
   $('bookPanel').classList.toggle('show',!!on);
