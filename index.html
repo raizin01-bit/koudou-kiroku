@@ -84,7 +84,11 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .two{display:flex;gap:10px;margin:18px 0 10px}
 .two button{flex:1;height:52px;border:0;border-radius:12px;font-size:18px;font-weight:900;font-family:inherit;background:#636366;color:#fff;white-space:nowrap}
 #memoMic{flex:1.4;background:#fff;color:#1c1c1e}#memoMic.on{background:#ff3b30;color:#fff}#memoOk{background:#007aff}
-#memoText{display:block;width:100%;height:230px;margin-top:8px;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
+#memoPanel{overflow:hidden;overscroll-behavior:none;bottom:auto;height:100%}
+#memoPanel.show{display:flex;flex-direction:column}
+#memoPanel .two{margin:10px 0 6px}
+#memoPanel>*{flex:none}
+#memoText{display:block;width:100%;flex:1 1 0!important;min-height:60px;overflow-y:auto;overscroll-behavior:contain;margin-top:4px;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
 .r.memo{grid-template-columns:1fr 46px 32px}
 .r.memo .nm{color:#000;text-decoration:none}
 #symPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
@@ -178,7 +182,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v14';
+const VER='v15';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -253,8 +257,11 @@ function stopRun(name,t){
 // 同時に記録するのは「下地＋他のこと1つ」の最大2つまで。
 // 下地＝先に始めた二重線の物。下地が無い時は、前の記録を止めて切り替える
 const NOT_WITH_WORK=['休憩','通勤'];
+const baseRun=()=>D.runs.filter(r=>DBL.has(r.name)).sort((a,b)=>a.start-b.start)[0];
 function clearFor(name,now){
-  const base=D.runs.filter(r=>DBL.has(r.name)).sort((a,b)=>a.start-b.start)[0];
+  const base=baseRun();
+  // 2つ記録中に次の二重線を押した時は、2つとも終わらせてから始める
+  if(D.runs.length>1&&DBL.has(name)){D.runs.slice().forEach(r=>stopRun(r.name,now));return}
   // 仕事と、休憩・通勤は重ならない
   const clash=base&&((base.name==='仕事'&&NOT_WITH_WORK.includes(name))||(name==='仕事'&&NOT_WITH_WORK.includes(base.name)));
   D.runs.filter(r=>clash||r!==base).forEach(r=>stopRun(r.name,now));
@@ -262,7 +269,10 @@ function clearFor(name,now){
 // 押したボタンの開始・終了
 function press(name){
   const now=Date.now();
-  if(runOf(name)){stopRun(name,now);toast(lb(name)+' 終了')}
+  if(runOf(name)){
+    // 下地を終わらせたら、上の記録も一緒に終わる
+    const all=D.runs.length>1&&runOf(name)===baseRun()?D.runs.slice():[runOf(name)];
+    all.forEach(r=>stopRun(r.name,now));toast(all.map(r=>lb(r.name)).join('・')+' 終了')}
   else{
     clearFor(name,now);
     const r={name,start:now};
@@ -423,8 +433,18 @@ function openMemo(start){
   mStart=m?m.start:Date.now();const d=new Date(mStart);
   $('memoWhen').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'('+wd[d.getDay()]+') '+hm(mStart);
   $('memoText').value=m?m.text:'';$('memoNote').textContent=!mEdit&&m?'書きかけの続きです':'';
-  $('memoPanel').classList.add('show');$('memoText').focus();
+  lockPage();$('memoPanel').classList.add('show');fitMemo();$('memoText').focus();
 }
+// 後ろの画面を止める。閉じたら元の位置に戻す
+let lockY=null;
+function lockPage(){if(lockY!==null)return;lockY=window.scrollY;const b=document.body.style;b.position='fixed';b.top=-lockY+'px';b.left='0';b.width='100%'}
+function unlockPage(){if(lockY===null)return;const b=document.body.style;b.position=b.top=b.left=b.width='';window.scrollTo(0,lockY);lockY=null}
+// キーボードが出ても、画面を見えている範囲に合わせ続ける
+function fitMemo(){const p=$('memoPanel');if(!p.classList.contains('show'))return;const v=window.visualViewport;if(!v)return;
+  p.style.top=v.offsetTop+'px';p.style.height=v.height+'px';
+  p.style.paddingBottom=v.height<window.innerHeight-100||v.height<screen.height-200?'10px':''}
+if(window.visualViewport)['resize','scroll'].forEach(e=>visualViewport.addEventListener(e,fitMemo));
+$('memoPanel').addEventListener('touchmove',e=>{const t=$('memoText');if(e.target!==t||t.scrollHeight<=t.clientHeight)e.preventDefault()},{passive:false});
 // 書きかけを残す（途中でアプリが閉じても消えない）
 function draft(){if(mEdit)return;const t=$('memoText').value;if(t.trim())D.draft={start:mStart,text:t};else delete D.draft;save()}
 $('memoText').addEventListener('input',draft);
@@ -432,6 +452,8 @@ function micOff(){srOn=false;$('memoMic').classList.remove('on');$('memoMic').te
 function micNo(){micOff();$('memoNote').textContent='キーボードの右下のマイクを押して話してください';$('memoText').focus()}
 $('memoMic').onclick=()=>{
   if(srOn){micOff();return}
+  // iPhone のホーム画面のアプリでは音声認識が使えないので、キーボードのマイクを案内する
+  if(navigator.standalone){micNo();return}
   const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){micNo();return}
   try{
     const me=new S();sr=me;me.lang='ja-JP';me.continuous=true;me.interimResults=true;srBase=$('memoText').value;
@@ -441,7 +463,7 @@ $('memoMic').onclick=()=>{
     me.start();srOn=true;$('memoMic').classList.add('on');$('memoMic').textContent='聞いています';$('memoNote').textContent='話してください。もう一度押すと止まります';
   }catch(e){micNo()}
 };
-function closeMemo(){micOff();$('memoText').blur();$('memoPanel').classList.remove('show')}
+function closeMemo(){micOff();$('memoText').blur();$('memoPanel').classList.remove('show');unlockPage()}
 $('memoOk').onclick=()=>{
   const t=$('memoText').value.trim();
   if(!t){$('memoNote').textContent='まだ何も書かれていません';return}
