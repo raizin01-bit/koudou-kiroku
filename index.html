@@ -71,6 +71,22 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #addPanel select,#addPanel input{display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:10px;background:#fff;color:#000;
  font-size:18px;font-family:inherit;padding:0 12px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 #addNote{color:#ff9f0a;font-size:15px;min-height:22px;margin-top:12px}
+#kbBar{grid-column:1/-1;height:48px;border:2px dashed #8e8e93;border-radius:14px;background:none;color:#fff;font-size:20px;font-weight:900;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
+#kbBar.set{border:2px solid #d6e6fb;color:#d6e6fb;font-size:24px}
+#memoBtn{grid-column:1/-1;height:56px;border:0;border-radius:14px;background:#fff3a8;color:#1c1c1e;font-size:29px;font-weight:900;font-family:inherit}
+.pick{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.pick.show{display:block}
+.pick h3{color:#fff;font-size:22px;margin:14px 0 4px}
+.note{color:#d1d1d6;font-size:15px;min-height:22px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.chips button{height:56px;border:0;border-radius:12px;background:#fff;color:#1c1c1e;font-size:22px;font-weight:900;font-family:inherit;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips .on{background:#ff9500;color:#fff}.chips .plus{background:#007aff;color:#fff}.chips .del{background:#ff3b30;color:#fff}
+.two{display:flex;gap:10px;margin:18px 0 10px}
+.two button{flex:1;height:52px;border:0;border-radius:12px;font-size:18px;font-weight:900;font-family:inherit;background:#636366;color:#fff;white-space:nowrap}
+#memoMic{flex:1.4;background:#fff;color:#1c1c1e}#memoMic.on{background:#ff3b30;color:#fff}#memoOk{background:#007aff}
+#memoText{display:block;width:100%;height:230px;margin-top:8px;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
+.r.memo{grid-template-columns:1fr 46px 32px}
+.r.memo .nm{color:#000;text-decoration:none}
 #symPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #symPanel.show{display:block}
 #symPanel h3{color:#fff;font-size:20px;margin:14px 0 4px}
@@ -140,6 +156,18 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="symList"></div>
  <div id="symBtns"><button id="symOk">決める</button><button id="symCancel">やめる</button></div>
 </div>
+<div id="kbPanel" class="pick">
+ <h3 id="kbTitle"></h3>
+ <div id="kbNote" class="note"></div>
+ <div id="kbList" class="chips"></div>
+ <div class="two"><button id="kbDelBtn">一覧から消す</button><button id="kbClose">閉じる</button></div>
+</div>
+<div id="memoPanel" class="pick">
+ <h3 id="memoWhen"></h3>
+ <div class="two"><button id="memoMic">マイク</button><button id="memoOk">保存</button><button id="memoCancel">やめる</button></div>
+ <div id="memoNote" class="note"></div>
+ <textarea id="memoText" placeholder="今の思いを書く"></textarea>
+</div>
 <div id="scan">
  <h3>本のバーコードを写す</h3>
  <video id="scanVideo" playsinline muted></video>
@@ -150,7 +178,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v13';
+const VER='v14';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -165,7 +193,9 @@ const GROUPS=[['日常','c1',['トイレ','マックしっこ','ごはん','お�
  ['たまに','c10',['不調就寝','散髪','図書館']]];
 const BCLS={'e.t.c':'c7'};
 // 二重記録のボタン（下地になれる物）
-const DBL=new Set(['仕事','通勤','移動','準備','お茶','休憩','趣味','献血','YouTube','X','その他ネット']);
+const DBL=new Set(['仕事','通勤','移動','準備','お茶','休憩','趣味','献血','YouTube','X','その他ネット','e.t.c']);
+// 工番を付けられる仕事内容
+const KB=new Set(['通電','図面','繋ぎ込み','ラベル','外観','仕事その他']);
 // 画面の字だけひらがなにする（記録・CSV・カレンダーは元の名前のまま）
 const LABEL={'歯磨き':'はみがき','着替え':'きがえ','買い物':'かいもの','整理整頓':'せいり',
  '遊び':'あそび','何もしない':'なにもしない','瞑想':'めいそう'};
@@ -182,6 +212,9 @@ function fix(){
   if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
   if(!D.books)D.books=[];
   if(!D.subs)D.subs=SUB_DEF.slice();
+  if(!D.kbs)D.kbs=[];      // 工番の一覧（この iPhone の中だけ）
+  if(D.kb===undefined)D.kb='';  // 今の工番
+  if(!D.memos)D.memos=[];  // プチメモ
   if(!D.syms)D.syms=SYM_DEF.slice();
   if(!D.cur){D.cur={'読書１':D.curBook||null,'読書２':null};delete D.curBook}
   // v10 までの「記録中は1つ」から「いくつでも」へ
@@ -213,6 +246,7 @@ function stopRun(name,t){
   const rec={name:r.name,start:r.start,end:t,sent:false};
   if(r.book)rec.book=r.book;
   if(r.sub)rec.sub=r.sub;
+  if(r.kb)rec.kb=r.kb;
   D.recs.push(rec);
   D.runs=D.runs.filter(x=>x!==r);
 }
@@ -233,8 +267,10 @@ function press(name){
     clearFor(name,now);
     const r={name,start:now};
     if(isRead(name)){const b=curOf(name);if(b)r.book=b.title}
+    if(KB.has(name)&&D.kb)r.kb=D.kb;
     D.runs.push(r);
-    toast(lb(name)+' 開始');
+    toast(lb(name)+' 開始'+(r.kb?'（'+r.kb+'）':''));
+    if(KB.has(name)&&!r.kb)setTimeout(()=>openKb(),0);
   }
   $('bookList').classList.remove('show');
   save();render();
@@ -262,25 +298,38 @@ D.names.forEach((n,i)=>{
   hold(b,()=>press(n));
   gEls[GRP[i]].appendChild(b);btns.push(b);
 });
+// 今の工番（仕事の一番上）。押すと一覧
+const kbBar=document.createElement('button');kbBar.id='kbBar';kbBar.onclick=()=>openKb();
+gEls[1].insertBefore(kbBar,gEls[1].firstChild);
+// プチメモ（日常の最後、ボタン2つ分）。1回押すだけで開く。記録中の物は止めない
+const memoBtn=document.createElement('button');memoBtn.id='memoBtn';memoBtn.textContent='プチメモ';memoBtn.onclick=()=>openMemo();
+gEls[0].appendChild(memoBtn);
 
 function render(){
+  kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);
   D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=BTXT[n]||lb(n);
     const on=!!runOf(n);b.classList.toggle('on',on);b.querySelector('.e').style.display=on?'':'none'});
   // 記録中の帯：記録中の数だけ段が増える。段を長押しすると、その記録が終わる
   const B=$('bar');B.innerHTML='';B.classList.toggle('on',D.runs.length>0);
   if(!D.runs.length)B.innerHTML='<div class="row idle"><div class="l1">記録していません</div></div>';
   D.runs.slice().sort((a,b)=>b.start-a.start).forEach(r=>{const w=document.createElement('div');w.className='row';w.dataset.name=r.name;
-    w.innerHTML='<div><div class="l1"></div><div class="l2">開始 '+hm(r.start)+'</div></div><div class="t"></div><div class="stop">終了</div>';
-    w.querySelector('.l1').textContent=lb(r.name);hold(w,()=>press(r.name));B.appendChild(w)});
+    w.innerHTML='<div><div class="l1"></div><div class="l2">開始 '+hm(r.start)+'<span class="kb"></span></div></div><div class="t"></div><div class="stop">終了</div>';
+    w.querySelector('.l1').textContent=lb(r.name);if(r.kb)w.querySelector('.kb').textContent='　工番 '+r.kb;hold(w,()=>press(r.name));B.appendChild(w)});
   renderBook();
   tick();
   // 今日の記録
   const today=dayKey(Date.now());const L=$('list');L.innerHTML='';
   const rows=D.recs.map((r,k)=>({r,k})).filter(o=>dayKey(o.r.start)===today||dayKey(o.r.end)===today);
   D.runs.forEach(r=>rows.push({r,k:-1}));
+  D.memos.forEach(m=>{if(dayKey(m.start)===today)rows.push({r:m,memo:true})});
   rows.sort((a,b)=>b.r.start-a.r.start);
   if(!rows.length){L.innerHTML='<div id="empty">まだありません</div>';return}
-  rows.forEach(o=>{const d=document.createElement('div');d.className='r'+(o.k<0?' on':'');
+  rows.forEach(o=>{const d=document.createElement('div');
+    if(o.memo){d.className='r memo';d.innerHTML='<span class="nm edit"></span><span>'+hm(o.r.start)+'</span><button class="x">✕</button>';
+      d.firstChild.textContent='メモ：'+o.r.text;d.firstChild.onclick=()=>openMemo(o.r.start);
+      d.lastChild.onclick=()=>{if(confirm('このメモを消しますか？\n'+o.r.text.slice(0,40))){D.memos=D.memos.filter(m=>m.start!==o.r.start);save();render()}};
+      L.appendChild(d);return}
+    d.className='r'+(o.k<0?' on':'');
     const min=o.r.end?Math.round((o.r.end-o.r.start)/60000)+'分':'記録中';
     d.innerHTML='<span class="nm"></span><span>'+hm(o.r.start)+'</span><span>'+(o.r.end?hm(o.r.end):'')+'</span><span class="m">'+min+'</span>';
     const nm=d.firstChild;nm.textContent=lb(o.r.name)+(o.r.book?'：'+o.r.book:'');
@@ -303,6 +352,8 @@ function render(){
     }
     // 「不調就寝」は、記録中でも終わったあとでも症状を入れられる
     if(o.r.name==='不調就寝'){nm.textContent=o.r.sub?'不調就寝：'+o.r.sub:'不調就寝＋症状';nm.classList.add('edit');nm.onclick=()=>openSym(o.r)}
+    // 仕事内容は、あとから工番を変えられる
+    if(KB.has(o.r.name)){nm.textContent=lb(o.r.name)+(o.r.kb?'：'+o.r.kb:'＋工番');nm.classList.add('edit');nm.onclick=()=>openKb(o.r)}
     // 「その他」で記録した物は、あとで名前を変えられる
     if(o.k>=0&&(o.r.name==='e.t.c'||o.r.name==='その他'||o.r.orig==='e.t.c'||o.r.orig==='その他')){
       nm.classList.add('edit');
@@ -331,6 +382,76 @@ $('symOk').onclick=()=>{
   const r=D.runs.concat(D.recs).find(x=>x.name==='不調就寝'&&x.start===symKey);
   if(r){if(symSel.length)r.sub=symSel.join('・');else delete r.sub;save();render();toast('症状を入れました')}
   $('symPanel').classList.remove('show')};
+// 工番を選ぶ画面。target＝一覧で押した記録（無ければ「今の工番」を選ぶ）
+let kbKey=null,kbDel=false;
+function openKb(target){kbKey=target?{name:target.name,start:target.start}:null;kbDel=false;
+  $('kbTitle').textContent=target?lb(target.name)+' '+hm(target.start)+' の工番':'今の工番';
+  $('kbNote').textContent=target?'この記録だけを変えます':'次に変えるまで、自動で付きます';
+  drawKb();$('kbPanel').classList.add('show')}
+function kbRec(){return kbKey?D.runs.concat(D.recs).find(x=>x.name===kbKey.name&&x.start===kbKey.start):null}
+function drawKb(){
+  const L=$('kbList');L.innerHTML='';const r=kbRec(),now=kbKey?(r&&r.kb)||'':D.kb;
+  const add=(t,cls,fn)=>{const b=document.createElement('button');b.textContent=t;b.className=cls;b.onclick=fn;L.appendChild(b)};
+  D.kbs.forEach(k=>add(kbDel?'✕ '+k:k,kbDel?'del':(k===now?'on':''),()=>{
+    if(!kbDel){pickKb(k);return}
+    if(confirm('「'+k+'」を一覧から消しますか？（今までの記録には残ります）')){D.kbs=D.kbs.filter(x=>x!==k);if(D.kb===k)D.kb='';save();render();drawKb()}}));
+  if(!kbDel){add('なし',now?'':'on',()=>pickKb(''));
+    add('＋追加','plus',()=>{const t=prompt('工番を足す（次から一覧に出ます）','');if(t===null)return;const v=t.trim();if(!v)return;
+      if(!D.kbs.includes(v))D.kbs.unshift(v);pickKb(v)})}
+  $('kbDelBtn').textContent=kbDel?'消すのをやめる':'一覧から消す';$('kbDelBtn').style.visibility=D.kbs.length?'':'hidden';
+}
+function pickKb(v){
+  if(kbKey){const r=kbRec();if(r){if(v)r.kb=v;else delete r.kb}}
+  else{
+    D.kb=v;const now=Date.now(),r=D.runs.find(x=>KB.has(x.name));
+    if(r&&(r.kb||'')!==v){
+      // 工番なし・押してすぐ（1分以内）は付け直す。別の工番に変えた時は、そこで記録を分ける
+      if(!r.kb||now-r.start<60000||!v){if(v)r.kb=v;else if(now-r.start<60000)delete r.kb}
+      else{const nr={name:r.name,start:now,kb:v};stopRun(r.name,now);D.runs.push(nr)}
+    }
+  }
+  save();render();$('kbPanel').classList.remove('show');toast(v?'工番 '+v+' にしました':'工番なしにしました');
+}
+$('kbDelBtn').onclick=()=>{kbDel=!kbDel;drawKb()};
+$('kbClose').onclick=()=>$('kbPanel').classList.remove('show');
+
+// プチメモ
+let mStart=0,mEdit=false,sr=null,srOn=false,srBase='';
+const wd=['日','月','火','水','木','金','土'];
+function openMemo(start){
+  mEdit=!!start;const m=mEdit?D.memos.find(x=>x.start===start):D.draft;
+  mStart=m?m.start:Date.now();const d=new Date(mStart);
+  $('memoWhen').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'('+wd[d.getDay()]+') '+hm(mStart);
+  $('memoText').value=m?m.text:'';$('memoNote').textContent=!mEdit&&m?'書きかけの続きです':'';
+  $('memoPanel').classList.add('show');$('memoText').focus();
+}
+// 書きかけを残す（途中でアプリが閉じても消えない）
+function draft(){if(mEdit)return;const t=$('memoText').value;if(t.trim())D.draft={start:mStart,text:t};else delete D.draft;save()}
+$('memoText').addEventListener('input',draft);
+function micOff(){srOn=false;$('memoMic').classList.remove('on');$('memoMic').textContent='マイク';if(sr){const x=sr;sr=null;try{x.stop()}catch(e){}}}
+function micNo(){micOff();$('memoNote').textContent='キーボードの右下のマイクを押して話してください';$('memoText').focus()}
+$('memoMic').onclick=()=>{
+  if(srOn){micOff();return}
+  const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){micNo();return}
+  try{
+    const me=new S();sr=me;me.lang='ja-JP';me.continuous=true;me.interimResults=true;srBase=$('memoText').value;
+    me.onresult=e=>{if(sr!==me)return;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('memoText').value=srBase+t;draft()};
+    me.onerror=e=>{if(sr!==me)return;if(e.error==='no-speech'||e.error==='aborted'){micOff();return}micNo()};
+    me.onend=()=>{if(sr===me)micOff()};
+    me.start();srOn=true;$('memoMic').classList.add('on');$('memoMic').textContent='聞いています';$('memoNote').textContent='話してください。もう一度押すと止まります';
+  }catch(e){micNo()}
+};
+function closeMemo(){micOff();$('memoText').blur();$('memoPanel').classList.remove('show')}
+$('memoOk').onclick=()=>{
+  const t=$('memoText').value.trim();
+  if(!t){$('memoNote').textContent='まだ何も書かれていません';return}
+  closeMemo();
+  if(mEdit){const m=D.memos.find(x=>x.start===mStart);if(m)m.text=t}
+  else{D.memos.push({start:mStart,end:Date.now(),text:t});delete D.draft}
+  save();render();toast('メモを保存しました')};
+$('memoCancel').onclick=()=>{
+  if(!mEdit&&$('memoText').value.trim()&&!confirm('書いたメモを捨てますか？'))return;
+  closeMemo();if(!mEdit){delete D.draft;save()}};
 function renderBook(){
   const on=!!rn();
   $('bookPanel').classList.toggle('show',!!on);
@@ -436,11 +557,11 @@ $('addOk').onclick=()=>{
   toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました')};
 
 $('send').onclick=async()=>{
-  if(!D.recs.length){toast('記録がありません');return}
+  if(!D.recs.length&&!D.memos.length){toast('記録がありません');return}
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
   const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
-  let csv='\uFEFF項目,詳細,開始,終了,分,本\r\n';
-  D.recs.slice().sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+q(r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+'\r\n'});
+  let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ\r\n';
+  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+q(r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+'\r\n'});
   const n=new Date();
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
