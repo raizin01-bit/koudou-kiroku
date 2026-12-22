@@ -77,6 +77,10 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .sl .kn{position:absolute;top:0;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#33b679;color:#fff;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 .sl .kn.none{background:#8e8e93}
 .sl.drag .kn{transform:scale(1.15)}
+/* 動かしている間だけ、指の上に出る吹き出し */
+.sl .bb{display:none;position:absolute;bottom:calc(100% + 30px);width:68px;height:56px;margin-left:-34px;border-radius:14px;background:#fff;color:#1c1c1e;font-size:34px;font-weight:900;align-items:center;justify-content:center;z-index:12;box-shadow:0 3px 12px rgba(0,0,0,.55);pointer-events:none}
+.sl .bb::after{content:'';position:absolute;top:100%;left:50%;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.sl.drag .bb{display:flex}
 .sl i{position:absolute;top:43px;width:24px;margin-left:-12px;text-align:center;font-style:normal;font-size:14px;font-weight:700;color:#c7c7cc}
 #kbBar{grid-column:1/-1;height:48px;border:2px dashed #8e8e93;border-radius:14px;background:none;color:#fff;font-size:20px;font-weight:900;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
 #kbBar.set{border:2px solid #d6e6fb;color:#d6e6fb;font-size:24px}
@@ -189,7 +193,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v16';
+const VER='v17';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -312,7 +316,7 @@ const SC=['体調','精神状態'];const scEls=[];
 const pos=n=>'calc(20px + (100% - 40px) * '+(n-1)/9+')';
 SC.forEach(k=>{
   const h=document.createElement('div');h.className='sh';h.innerHTML='<b></b><span></span>';h.firstChild.textContent=k;grid.appendChild(h);
-  const w=document.createElement('div');w.className='sl';w.innerHTML='<div class="tr"></div><div class="kn"></div>';
+  const w=document.createElement('div');w.className='sl';w.innerHTML='<div class="tr"></div><div class="kn"></div><div class="bb"></div>';
   for(let i=1;i<=10;i++){const t=document.createElement('i');t.textContent=i;t.style.left=pos(i);w.appendChild(t)}
   let v=0;const at=e=>{const r=w.getBoundingClientRect();v=Math.min(10,Math.max(1,Math.round((1+9*(e.clientX-r.left-20)/(r.width-40))*2)/2));setKnob(w,v)};
   w.addEventListener('pointerdown',e=>{try{w.setPointerCapture(e.pointerId)}catch(_){}w.classList.add('drag');at(e)});
@@ -320,7 +324,8 @@ SC.forEach(k=>{
   w.addEventListener('pointerup',()=>{if(!w.classList.contains('drag'))return;w.classList.remove('drag');score(k,v)});
   w.addEventListener('pointercancel',()=>{w.classList.remove('drag');render()});
   grid.appendChild(w);scEls.push([k,h.lastChild,w])});
-function setKnob(w,v){const n=w.querySelector('.kn');n.classList.toggle('none',!v);n.textContent=v||'－';n.style.left=pos(v||5.5)}
+function setKnob(w,v){const n=w.querySelector('.kn');n.classList.toggle('none',!v);n.textContent=v||'－';n.style.left=pos(v||5.5);
+  const b=w.querySelector('.bb');b.textContent=v||'';b.style.left=pos(v||5.5)}
 const lastScore=k=>D.scores.filter(x=>x.kind===k&&dayKey(x.start)===dayKey(Date.now())).sort((a,b)=>b.start-a.start)[0];
 // 5分以内にもう一度押した時は、押し直しとして点だけ入れ替える
 function score(k,n){
