@@ -15,17 +15,16 @@
 html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px)}
-header{display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:6px}
+body{padding:calc(env(safe-area-inset-top) + 158px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 #ver{font-size:13px;font-weight:700;color:#aeaeb2;margin-left:8px}
 #send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
-/* 記録中の帯は画面の一番上に固定。高さはいつも同じ（増えたり減ったりでボタンが動かないように） */
-body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#3a3a3c;z-index:9}
-#top{position:sticky;top:env(safe-area-inset-top);z-index:8;margin:2px -16px 0;padding:8px 16px;background:#3a3a3c}
+/* 題名・送る・記録中の帯は画面の一番上に固定（引っぱっても動かない）。帯の高さはいつも同じ（増えたり減ったりでボタンが動かないように） */
+#top{position:fixed;left:0;right:0;top:0;z-index:8;padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;background:#3a3a3c}
 #top.stuck{box-shadow:0 5px 10px rgba(0,0,0,.4)}
 #grid,#bookPanel{overflow-anchor:none}
-#bar{height:94px;display:flex;flex-direction:column;border-radius:12px;background:#636366;color:#fff;overflow:hidden}
+#bar{margin-top:6px;height:94px;display:flex;flex-direction:column;border-radius:12px;background:#636366;color:#fff;overflow:hidden}
 #bar.on{background:#ff9500}
 #bar .row{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;padding:0 10px 0 12px;touch-action:manipulation}
 #bar .row+.row{border-top:1px solid rgba(255,255,255,.55)}
@@ -157,8 +156,9 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 </style>
 </head>
 <body>
+<div id="top">
 <header><h1>行動記録<span id="ver"></span></h1><button id="send">送る</button></header>
-<div id="top"><div id="bar"></div></div>
+<div id="bar"></div></div>
 <div id="bookPanel">
  <div id="bookTitle"></div>
  <div id="bookBtns"><button id="bkChange">本の一覧</button><button id="bkNew">新しい本</button><button id="bkDone">読了</button></div>
@@ -204,7 +204,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v19';
+const VER='v20';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -544,7 +544,7 @@ function tick(){
     const w=[...$('bar').children].find(x=>x.dataset.name===r.name);if(w)w.querySelector('.t').textContent=t});
 }
 setInterval(tick,250);
-const stuck=()=>$('top').classList.toggle('stuck',window.scrollY>50);window.addEventListener('scroll',stuck,{passive:true});
+const stuck=()=>$('top').classList.toggle('stuck',window.scrollY>4);window.addEventListener('scroll',stuck,{passive:true});
 let lastDay=dayKey(Date.now());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();fix();render()}});
 setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}},60000);
