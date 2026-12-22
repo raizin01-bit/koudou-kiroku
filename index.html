@@ -49,6 +49,10 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
  display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
 .b .n{font-size:29px;font-weight:900;line-height:33px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
 .b.long .n{font-size:25px}
+/* 二重記録のボタン：内側に線を1本引き、ボタンのふちと合わせて二重に見せる（大きさは変えない） */
+.b.dbl::before{content:'';position:absolute;inset:4px;border:2px solid #1c1c1e;border-radius:10px;pointer-events:none}
+.b.dbl.on::before{border-color:#fff}
+.b.dbl.on .n{font-size:22px;line-height:24px}.b.dbl.on .e{font-size:13px;line-height:14px}
 .b .e{font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
 .c1{background:#d6f0d6}.c2{background:#d6e6fb}.c3{background:#e6dcf5}.c4{background:#faf0c2}.c5{background:#d2f0f5}.c6{background:#f8d8d8}.c7{background:#e3e3e8}.c8{background:#4b2a86;color:#fff}.c9{background:#12606b;color:#fff}
 .b.on{background:#ff9500;color:#fff}
@@ -108,7 +112,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="bookList"></div>
 </div>
 <div id="grid"></div>
-<div id="hint"><div>長押しで開始・終了（いくつでも同時に記録できます）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
+<div id="hint"><div>長押しで開始・終了（二重線は、上にもう1つ）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
 <div id="addPanel">
@@ -129,10 +133,10 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v11';
+const VER='v12';
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
 const GROUPS=[['日常','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','e.t.c','風呂','家計簿']],
- ['仕事','c2',['仕事','通勤','休憩']],
+ ['仕事','c2',['仕事','通勤','休憩','通電','図面','繋ぎ込み','ラベル','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
  ['楽しみ','c5',['読書１','読書２','趣味','遊び']],
@@ -140,14 +144,18 @@ const GROUPS=[['日常','c1',['トイレ','マックしっこ','ごはん','お�
  ['外・体','c4',['マック散歩','散歩','運動','移動']],
  ['通院','c6',['病院','マック病院','献血']]];
 const BCLS={'e.t.c':'c7'};
+// 二重記録のボタン（下地になれる物）
+const DBL=new Set(['仕事','通勤','移動','準備','お茶','休憩','趣味','献血']);
 // 画面の字だけひらがなにする（記録・CSV・カレンダーは元の名前のまま）
-const LABEL={'準備':'じゅんび','歯磨き':'はみがき','着替え':'きがえ','料理':'りょうり','洗濯':'せんたく','買い物':'かいもの','整理整頓':'せいり','風呂':'ふろ','家計簿':'かけいぼ',
- '通勤':'つうきん','休憩':'きゅうけい','趣味':'しゅみ','遊び':'あそび','何もしない':'なにもしない','瞑想':'めいそう','移動':'いどう'};
+const LABEL={'歯磨き':'はみがき','着替え':'きがえ','洗濯':'せんたく','買い物':'かいもの','整理整頓':'せいり','風呂':'ふろ',
+ '遊び':'あそび','何もしない':'なにもしない','瞑想':'めいそう'};
+// ボタンの上だけ短く出す（帯と一覧では「仕事その他」）
+const BTXT={'仕事その他':'その他'};
 const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=5;
+const NAMES_VER=6;
 const KEY='koudou_kiroku';
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.recs)return d}catch(e){}return{names:DEF.slice(),recs:[],runs:[]}}
 function fix(){
@@ -187,11 +195,21 @@ function stopRun(name,t){
   D.recs.push(rec);
   D.runs=D.runs.filter(x=>x!==r);
 }
-// 押したボタンだけを開始・終了する。ほかの記録中の物は止めない
+// 同時に記録するのは「下地＋他のこと1つ」の最大2つまで。
+// 下地＝先に始めた二重線の物。下地が無い時は、前の記録を止めて切り替える
+const NOT_WITH_WORK=['休憩','通勤'];
+function clearFor(name,now){
+  const base=D.runs.filter(r=>DBL.has(r.name)).sort((a,b)=>a.start-b.start)[0];
+  // 仕事と、休憩・通勤は重ならない
+  const clash=base&&((base.name==='仕事'&&NOT_WITH_WORK.includes(name))||(name==='仕事'&&NOT_WITH_WORK.includes(base.name)));
+  D.runs.filter(r=>clash||r!==base).forEach(r=>stopRun(r.name,now));
+}
+// 押したボタンの開始・終了
 function press(name){
   const now=Date.now();
   if(runOf(name)){stopRun(name,now);toast(lb(name)+' 終了')}
   else{
+    clearFor(name,now);
     const r={name,start:now};
     if(isRead(name)){const b=curOf(name);if(b)r.book=b.title}
     D.runs.push(r);
@@ -219,12 +237,13 @@ D.names.forEach((n,i)=>{
   const b=document.createElement('div');b.className='b '+(BCLS[n]||GROUPS[GRP[i]][1]);
   b.innerHTML='<div class="n"></div><div class="e" style="display:none"></div>';
   if(lb(n).length>=6)b.classList.add('long');
+  if(DBL.has(n))b.classList.add('dbl');
   hold(b,()=>press(n));
   gEls[GRP[i]].appendChild(b);btns.push(b);
 });
 
 function render(){
-  D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=lb(n);
+  D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=BTXT[n]||lb(n);
     const on=!!runOf(n);b.classList.toggle('on',on);b.querySelector('.e').style.display=on?'':'none'});
   // 記録中の帯：記録中の数だけ段が増える。段を長押しすると、その記録が終わる
   const B=$('bar');B.innerHTML='';B.classList.toggle('on',D.runs.length>0);
@@ -366,10 +385,11 @@ $('addOk').onclick=()=>{
   if(!st||!en){$('addNote').textContent='開始と終了の時刻を入れてください';return}
   if(en<=st){$('addNote').textContent='終了は開始より後にしてください';return}
   if(en>Date.now()+60000){$('addNote').textContent='まだ来ていない時刻は入れられません';return}
-  // 重ねて記録できるので、同じ項目どうしが重なる時だけ確かめる
-  const cur=runOf(name);
-  if(cur&&en>cur.start){$('addNote').textContent='記録中の「'+lb(name)+'」と時間が重なっています';return}
-  const dup=D.recs.find(r=>r.name===name&&st<r.end&&en>r.start);
+  // 同じ項目どうし・二重記録でない物どうしが重なる時だけ確かめる
+  const hit=n=>n===name||(!DBL.has(n)&&!DBL.has(name));
+  const cur=D.runs.find(r=>hit(r.name)&&en>r.start);
+  if(cur){$('addNote').textContent='記録中の「'+lb(cur.name)+'」と時間が重なっています';return}
+  const dup=D.recs.find(r=>hit(r.name)&&st<r.end&&en>r.start);
   if(dup&&!confirm('「'+lb(dup.name)+' '+hm(dup.start)+'〜'+hm(dup.end)+'」と時間が重なります。このまま追加しますか？'))return;
   D.recs.push({name,start:st,end:en,sent:false,added:true});save();$('addPanel').classList.remove('show');render();
   toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました')};
