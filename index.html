@@ -18,6 +18,7 @@ html,body{margin:0;background:#3a3a3c;color:#fff;
 body{padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:6px}
 header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
+#ver{font-size:13px;font-weight:700;color:#aeaeb2;margin-left:8px}
 #send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
 #bar{margin-top:10px;border-radius:12px;background:#636366;color:#fff;overflow:hidden}
 #bar.on{background:#ff9500}
@@ -146,7 +147,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 </style>
 </head>
 <body>
-<header><h1>行動記録</h1><button id="send">送る</button></header>
+<header><h1>行動記録<span id="ver"></span></h1><button id="send">送る</button></header>
 <div id="bar"></div>
 <div id="bookPanel">
  <div id="bookTitle"></div>
@@ -193,7 +194,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v17';
+const VER='v18';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -636,6 +637,25 @@ $('send').onclick=async()=>{
 };
 
 render();
+
+// 版の番号と、自動の切り替え：開いた時・戻ってきた時に、新しい版が出ていれば読み直す
+$('ver').textContent=VER;
+let upAt=0;
+async function checkNew(){
+  if(!location.protocol.startsWith('http')||Date.now()-upAt<20000)return;upAt=Date.now();
+  try{
+    const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text();
+    const m=t.match(/const VER='v(\d+)'/);if(!m||+m[1]<=+VER.slice(1))return;
+    // 何か書いている・選んでいる途中は切り替えない（次に開いた時にまた確かめる）
+    if(document.querySelector('.show,.sl.drag,.hold')){upAt=0;return}
+    const n=+(sessionStorage.getItem('up'+m[1])||0);if(n>=2)return;sessionStorage.setItem('up'+m[1],n+1);
+    save();
+    if(n===0){await fetch(location.href,{cache:'reload'});location.reload()}
+    else location.replace(location.pathname+'?v='+m[1]);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
+checkNew();
 </script>
 </body>
 </html>
