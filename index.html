@@ -71,6 +71,13 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #addPanel select,#addPanel input{display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:10px;background:#fff;color:#000;
  font-size:18px;font-family:inherit;padding:0 12px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 #addNote{color:#ff9f0a;font-size:15px;min-height:22px;margin-top:12px}
+.sh{display:flex;align-items:baseline;gap:10px;margin:12px 2px 5px;font-size:14px;color:#d1d1d6}.sh span{color:#5fd39a;font-weight:900;font-size:15px}
+.sl{position:relative;height:62px;touch-action:pan-y;cursor:pointer}
+.sl .tr{position:absolute;left:0;right:0;top:5px;height:32px;border-radius:16px;background:#636366}
+.sl .kn{position:absolute;top:0;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#33b679;color:#fff;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.sl .kn.none{background:#8e8e93}
+.sl.drag .kn{transform:scale(1.15)}
+.sl i{position:absolute;top:43px;width:24px;margin-left:-12px;text-align:center;font-style:normal;font-size:14px;font-weight:700;color:#c7c7cc}
 #kbBar{grid-column:1/-1;height:48px;border:2px dashed #8e8e93;border-radius:14px;background:none;color:#fff;font-size:20px;font-weight:900;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
 #kbBar.set{border:2px solid #d6e6fb;color:#d6e6fb;font-size:24px}
 #memoBtn{grid-column:1/-1;height:56px;border:0;border-radius:14px;background:#fff3a8;color:#1c1c1e;font-size:29px;font-weight:900;font-family:inherit}
@@ -182,12 +189,12 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v15';
+const VER='v16';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
 const GROUPS=[['日常','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記・メモ','マック投薬','e.t.c']],
- ['仕事','c2',['仕事','通勤','休憩','通電','図面','繋ぎ込み','ラベル','外観','仕事その他']],
+ ['仕事','c2',['仕事','通勤','休憩','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
  ['楽しみ','c5',['読書１','読書２','趣味','遊び']],
@@ -199,7 +206,7 @@ const BCLS={'e.t.c':'c7'};
 // 二重記録のボタン（下地になれる物）
 const DBL=new Set(['仕事','通勤','移動','準備','お茶','休憩','趣味','献血','YouTube','X','その他ネット','e.t.c']);
 // 工番を付けられる仕事内容
-const KB=new Set(['通電','図面','繋ぎ込み','ラベル','外観','仕事その他']);
+const KB=new Set(['通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','仕事その他']);
 // 画面の字だけひらがなにする（記録・CSV・カレンダーは元の名前のまま）
 const LABEL={'歯磨き':'はみがき','着替え':'きがえ','買い物':'かいもの','整理整頓':'せいり',
  '遊び':'あそび','何もしない':'なにもしない','瞑想':'めいそう'};
@@ -209,7 +216,7 @@ const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=7;
+const NAMES_VER=8;
 const KEY='koudou_kiroku';
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.recs)return d}catch(e){}return{names:DEF.slice(),recs:[],runs:[]}}
 function fix(){
@@ -218,6 +225,7 @@ function fix(){
   if(!D.subs)D.subs=SUB_DEF.slice();
   if(!D.kbs)D.kbs=[];      // 工番の一覧（この iPhone の中だけ）
   if(D.kb===undefined)D.kb='';  // 今の工番
+  if(!D.scores)D.scores=[]; // 体調・精神状態の点数
   if(!D.memos)D.memos=[];  // プチメモ
   if(!D.syms)D.syms=SYM_DEF.slice();
   if(!D.cur){D.cur={'読書１':D.curBook||null,'読書２':null};delete D.curBook}
@@ -298,6 +306,27 @@ function hold(b,fn){
 
 // ボタン
 const grid=$('grid');const btns=[];const gEls=[];
+// 体調・精神状態（1〜10点）。1回押すだけ。記録中の物は止めない
+// 帯を押すか、丸を横に動かして選ぶ（0.5刻み）。指を離した時に決まる
+const SC=['体調','精神状態'];const scEls=[];
+const pos=n=>'calc(20px + (100% - 40px) * '+(n-1)/9+')';
+SC.forEach(k=>{
+  const h=document.createElement('div');h.className='sh';h.innerHTML='<b></b><span></span>';h.firstChild.textContent=k;grid.appendChild(h);
+  const w=document.createElement('div');w.className='sl';w.innerHTML='<div class="tr"></div><div class="kn"></div>';
+  for(let i=1;i<=10;i++){const t=document.createElement('i');t.textContent=i;t.style.left=pos(i);w.appendChild(t)}
+  let v=0;const at=e=>{const r=w.getBoundingClientRect();v=Math.min(10,Math.max(1,Math.round((1+9*(e.clientX-r.left-20)/(r.width-40))*2)/2));setKnob(w,v)};
+  w.addEventListener('pointerdown',e=>{try{w.setPointerCapture(e.pointerId)}catch(_){}w.classList.add('drag');at(e)});
+  w.addEventListener('pointermove',e=>{if(w.classList.contains('drag'))at(e)});
+  w.addEventListener('pointerup',()=>{if(!w.classList.contains('drag'))return;w.classList.remove('drag');score(k,v)});
+  w.addEventListener('pointercancel',()=>{w.classList.remove('drag');render()});
+  grid.appendChild(w);scEls.push([k,h.lastChild,w])});
+function setKnob(w,v){const n=w.querySelector('.kn');n.classList.toggle('none',!v);n.textContent=v||'－';n.style.left=pos(v||5.5)}
+const lastScore=k=>D.scores.filter(x=>x.kind===k&&dayKey(x.start)===dayKey(Date.now())).sort((a,b)=>b.start-a.start)[0];
+// 5分以内にもう一度押した時は、押し直しとして点だけ入れ替える
+function score(k,n){
+  const now=Date.now(),l=lastScore(k);
+  if(l&&now-l.start<300000)l.score=n;else D.scores.push({kind:k,start:now,score:n});
+  save();render();toast(k+' '+n+'点')}
 GROUPS.forEach(g=>{const h=document.createElement('div');h.className='gh';h.textContent=g[0];grid.appendChild(h);
   const w=document.createElement('div');w.className='gg';grid.appendChild(w);gEls.push(w)});
 D.names.forEach((n,i)=>{
@@ -316,6 +345,8 @@ const memoBtn=document.createElement('button');memoBtn.id='memoBtn';memoBtn.text
 gEls[0].appendChild(memoBtn);
 
 function render(){
+  scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.textContent=l?l.score+'点（'+hm(l.start)+'）':'';
+    if(!w.classList.contains('drag'))setKnob(w,l?l.score:0)});
   kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);
   D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=BTXT[n]||lb(n);
     const on=!!runOf(n);b.classList.toggle('on',on);b.querySelector('.e').style.display=on?'':'none'});
@@ -331,10 +362,15 @@ function render(){
   const today=dayKey(Date.now());const L=$('list');L.innerHTML='';
   const rows=D.recs.map((r,k)=>({r,k})).filter(o=>dayKey(o.r.start)===today||dayKey(o.r.end)===today);
   D.runs.forEach(r=>rows.push({r,k:-1}));
+  D.scores.forEach(m=>{if(dayKey(m.start)===today)rows.push({r:m,sc:true})});
   D.memos.forEach(m=>{if(dayKey(m.start)===today)rows.push({r:m,memo:true})});
   rows.sort((a,b)=>b.r.start-a.r.start);
   if(!rows.length){L.innerHTML='<div id="empty">まだありません</div>';return}
   rows.forEach(o=>{const d=document.createElement('div');
+    if(o.sc){d.className='r memo';d.innerHTML='<span class="nm"></span><span>'+hm(o.r.start)+'</span><button class="x">✕</button>';
+      d.firstChild.textContent=o.r.kind+' '+o.r.score+'点';
+      d.lastChild.onclick=()=>{if(confirm(o.r.kind+' '+o.r.score+'点（'+hm(o.r.start)+'）を消しますか？')){D.scores=D.scores.filter(m=>!(m.start===o.r.start&&m.kind===o.r.kind));save();render()}};
+      L.appendChild(d);return}
     if(o.memo){d.className='r memo';d.innerHTML='<span class="nm edit"></span><span>'+hm(o.r.start)+'</span><button class="x">✕</button>';
       d.firstChild.textContent='メモ：'+o.r.text;d.firstChild.onclick=()=>openMemo(o.r.start);
       d.lastChild.onclick=()=>{if(confirm('このメモを消しますか？\n'+o.r.text.slice(0,40))){D.memos=D.memos.filter(m=>m.start!==o.r.start);save();render()}};
@@ -579,11 +615,11 @@ $('addOk').onclick=()=>{
   toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました')};
 
 $('send').onclick=async()=>{
-  if(!D.recs.length&&!D.memos.length){toast('記録がありません');return}
+  if(!D.recs.length&&!D.memos.length&&!D.scores.length){toast('記録がありません');return}
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
   const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
-  let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ\r\n';
-  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+q(r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+'\r\n'});
+  let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ,点\r\n';
+  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+q(r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+'\r\n'});
   const n=new Date();
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
