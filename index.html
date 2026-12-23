@@ -25,17 +25,17 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 #top.stuck{box-shadow:0 5px 10px rgba(0,0,0,.4)}
 #grid,#bookPanel{overflow-anchor:none}
 #bar{margin-top:6px;height:94px;display:flex;flex-direction:column;border-radius:12px;background:#636366;color:#fff;overflow:hidden}
-#bar.on{background:#ff9500}
 #bar .row{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;padding:0 10px 0 12px;touch-action:manipulation}
 #bar .row+.row{border-top:1px solid rgba(255,255,255,.55)}
 #bar .l1{font-size:22px;font-weight:900;line-height:26px;white-space:nowrap}
 #bar .l2{font-size:14px;line-height:18px}
-#bar .row:only-child .l1{font-size:30px;line-height:38px}
-#bar .row:only-child .l2{font-size:16px;line-height:22px}
-#bar .row:only-child .t{font-size:28px}
-#bar .row.long:only-child .l1{font-size:23px;line-height:30px}#bar .row.long:only-child .t{font-size:25px}
-#bar .row:only-child .stop{width:58px;height:50px;font-size:19px}
-#bar .t{margin-left:auto;font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}
+#bar .k{flex:none;width:34px;font-size:13px;font-weight:700;opacity:.9}
+#bar .base.on{background:#1c5fb0}#bar .act.on{background:#ff9500}
+#bar .base .stop{color:#1c5fb0}
+#bar .row .l1{font-size:24px;line-height:30px}#bar .row.long .l1{font-size:19px}
+#bar .l2{white-space:nowrap}
+#bar .row.kbn .l1{font-size:21px;line-height:25px}#bar .row.kbn.long .l1{font-size:19px}
+#bar .t{margin-left:auto;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
 #bar .stop{margin-left:10px;width:52px;height:36px;border-radius:9px;background:#fff;color:#b35c00;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center}
 #bar .row::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
 #bar .row.hold{background:rgba(0,0,0,.12)}
@@ -63,6 +63,14 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 .b.dbl::before{content:'';position:absolute;inset:4px;border:2px solid #1c1c1e;border-radius:10px;pointer-events:none}
 .b.dbl.c9::before,.b.dbl.on::before{border-color:#fff}
 .b.dbl.long .n{font-size:22px}.b.dbl.on .n{font-size:22px;line-height:24px}.b.dbl.on .e{font-size:13px;line-height:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 10px}
+/* 下地：二重線は下地だけの印。選んでいる物は青 */
+.bs{position:relative;overflow:hidden;height:52px;border:0;border-radius:14px;background:#fff;color:#1c1c1e;font-size:24px;font-weight:900;font-family:inherit;white-space:nowrap;padding:0;touch-action:manipulation}
+.bs.s{font-size:20px}
+.bs::before{content:'';position:absolute;inset:4px;border:2px solid #1c1c1e;border-radius:10px;pointer-events:none}
+.bs.on{background:#1c5fb0;color:#fff}.bs.on::before{border-color:#fff}
+.bs::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
+.bs.hold{filter:brightness(.88)}.bs.hold::after{width:100%;transition:width .5s linear}
 .b .e{font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
 .c1{background:#d6f0d6}.c2{background:#d6e6fb}.c3{background:#e6dcf5}.c4{background:#faf0c2}.c5{background:#d2f0f5}.c6{background:#f8d8d8}.c7{background:#e3e3e8}.c8{background:#4b2a86;color:#fff}.c9{background:#12606b;color:#fff}.c10{background:#f3dcc4}
 .b.on{background:#ff9500;color:#fff}
@@ -138,6 +146,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .r .m{text-align:right;white-space:nowrap}
 .r .x{height:44px;border:0;background:none;color:#ff3b30;font-size:20px}
 .r.on{color:#ff9500;font-weight:700}
+.r.bs1{color:#1c5fb0;font-weight:700}
 #empty{color:#c7c7cc;font-size:15px;padding:4px 2px}
 #msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);
  background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
@@ -165,7 +174,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="bookList"></div>
 </div>
 <div id="grid"></div>
-<div id="hint"><div>長押しで開始・終了（二重線は、上にもう1つ）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
+<div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
 <div id="addPanel">
@@ -204,22 +213,22 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v22';
+const VER='v23';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
-const GROUPS=[['日常','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記・メモ','マック投薬','e.t.c']],
- ['仕事','c2',['仕事','通勤','休憩','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','仕事その他']],
+const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記・メモ','休憩','待機','雑談','マック投薬','e.t.c']],
+ ['仕事','c2',['通勤','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
- ['楽しみ','c5',['読書１','読書２','趣味','遊び']],
+ ['楽しみ','c5',['読書１','読書２','趣味','遊び','テレビ','映画']],
  ['休む','c3',['何もしない','仮眠','瞑想']],
  ['外・体','c4',['マック散歩','散歩','運動','移動']],
  ['通院','c6',['病院','マック病院','献血']],
  ['たまに','c10',['不調就寝','散髪','図書館']]];
 const BCLS={'e.t.c':'c7'};
-// 二重記録のボタン（下地になれる物）
-const DBL=new Set(['仕事','通勤','移動','準備','お茶','休憩','趣味','献血','YouTube','X','その他ネット','e.t.c']);
+// 下地（何のために）。変えるか終わらせるまで続く。行動（何をしている）は、その上に1つだけ
+const BASES=['仕事','日常','健康','勉強','調べもの','楽しみ','休む'];
 // 工番を付けられる仕事内容
 const KB=new Set(['通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','仕事その他']);
 // 画面の字だけひらがなにする（記録・CSV・カレンダーは元の名前のまま）
@@ -231,7 +240,7 @@ const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=8;
+const NAMES_VER=9;
 const KEY='koudou_kiroku';
 let badLoad='';
 function load(){let raw=null;try{raw=localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.recs)return d}catch(e){}
@@ -252,12 +261,19 @@ function fix(){
   if(!Array.isArray(D.runs))D.runs=D.run?[D.run]:[];
   delete D.run;
   D.runs.forEach(r=>{if(RENAME[r.name])r.name=RENAME[r.name];delete r.idx});
+  // v22 まで（行動を2つまで）から、下地＋行動1つへ。記録中の「仕事」は下地にする
+  if(D.base===undefined){
+    D.base=null;const w=D.runs.find(r=>r.name==='仕事');
+    if(w){D.base={name:'仕事',start:w.start};if(w.how)D.base.how=w.how;D.runs=D.runs.filter(r=>r!==w)}
+    D.runs.sort((a,b)=>b.start-a.start).splice(1).forEach(r=>{const q={name:r.name,start:r.start,end:Date.now(),sent:false,why:'新しい版への切り替え'};['how','hf','book','sub','kb'].forEach(k=>{if(r[k])q[k]=r[k]});D.recs.push(q)});
+    if(D.base&&D.runs[0])D.runs[0].bs=D.base.name;
+  }
 }
 let D=load();fix();
 // 控え：記録中の物と件数だけを別の場所にも書き、開いた時に本体と見比べる
-const MARK=KEY+'_mark';
-const markOf=d=>JSON.stringify([(d.runs||[]).map(r=>[r.name,r.start]),(d.recs||[]).length]);
-const runsTxt=d=>(d.runs||[]).map(r=>r.name+' '+hm(r.start)).join('・')||'なし';
+const MARK=KEY+'_mark2';
+const markOf=d=>JSON.stringify([d.base?[d.base.name,d.base.start]:0,(d.runs||[]).map(r=>[r.name,r.start]),(d.recs||[]).length]);
+const runsTxt=d=>(d.base?'下地 '+d.base.name+' '+hm(d.base.start)+'・':'')+((d.runs||[]).map(r=>r.name+' '+hm(r.start)).join('・')||'なし');
 function note(k,x){D.log.push({t:Date.now(),k,x});if(D.log.length>400)D.log=D.log.slice(-400)}
 function save(){
   try{const j=JSON.stringify(D);localStorage.setItem(KEY,j);localStorage.setItem(MARK,markOf(D));
@@ -270,8 +286,8 @@ function check(k,mem){
   if(badLoad){note('矛盾',badLoad);badLoad=''}
   if(m&&m!==now)note('矛盾','控えと違う。控え '+m+' ／ 今 '+now);
   if(mem&&mem!==now)note('矛盾','戻る前と違う。前 '+mem+' ／ 今 '+now);
-  if(D.runs.length>2||new Set(D.runs.map(r=>r.name)).size!==D.runs.length)note('矛盾','記録中の数がおかしい。'+x);
-  if(D.runs.some(r=>r.start>Date.now()+1000))note('矛盾','始まりが今より先。'+x);
+  if(D.runs.length>1)note('矛盾','記録中の数がおかしい。'+x);
+  if(D.runs.concat(D.base||[]).some(r=>r.start>Date.now()+1000))note('矛盾','始まりが今より先。'+x);
   if(k)note(k,VER+' '+x);
   save();
 }
@@ -297,42 +313,49 @@ function stopRun(name,t,why,f){
   if(t<r.start)t=r.start;
   const rec={name:r.name,start:r.start,end:t,sent:false};
   if(r.how)rec.how=r.how;if(r.hf)rec.hf=r.hf;if(why)rec.why=why;if(f)rec.wf=f;
+  if(r.bs)rec.bs=r.bs;
   if(r.book)rec.book=r.book;
   if(r.sub)rec.sub=r.sub;
   if(r.kb)rec.kb=r.kb;
   D.recs.push(rec);
   D.runs=D.runs.filter(x=>x!==r);
 }
-// 同時に記録するのは「下地＋他のこと1つ」の最大2つまで。
-// 下地＝先に始めた二重線の物。下地が無い時は、前の記録を止めて切り替える
-const NOT_WITH_WORK=['休憩','通勤'];
-const baseRun=()=>D.runs.filter(r=>DBL.has(r.name)).sort((a,b)=>a.start-b.start)[0];
-// 戻り値＝終わらせた物と理由
-function clearFor(name,now,f){
-  const base=baseRun();
-  // 2つ記録中に次の二重線を押した時は、2つとも終わらせてから始める
-  if(D.runs.length>1&&DBL.has(name)){const a=D.runs.slice();a.forEach(r=>stopRun(r.name,now,'決まり1：2つ記録中に別の二重線「'+name+'」',f));return[a,'二重線の3つ目なので、2つとも終了']}
-  // 仕事と、休憩・通勤は重ならない
-  const clash=base&&((base.name==='仕事'&&NOT_WITH_WORK.includes(name))||(name==='仕事'&&NOT_WITH_WORK.includes(base.name)));
-  const a=D.runs.filter(r=>clash||r!==base);
-  a.forEach(r=>stopRun(r.name,now,(clash?'決まり2：仕事と休憩・通勤は重ならない「':'切り替え「')+name+'」',f));
-  return[a,clash?'仕事と休憩・通勤は、重ならない':''];
+// 下地の開始・終了
+const bl=n=>'下地「'+n+'」';
+function stopBase(t,why,f){
+  const b=D.base;if(!b)return;
+  const rec={name:b.name,b:1,start:b.start,end:Math.max(t,b.start),sent:false,why};
+  if(b.how)rec.how=b.how;if(b.hf)rec.hf=b.hf;if(f)rec.wf=f;
+  D.recs.push(rec);D.base=null;
+}
+function pressBase(name,via,f){
+  via=via||'ボタン';const now=Date.now(),old=D.base,r=D.runs[0];
+  if(old&&old.name===name){stopBase(now,via,f);
+    toast(bl(name)+' 終了'+(r?'\n'+lb(r.name)+' は記録中':''),r?3000:0)}
+  else{
+    let end=[];
+    if(old){stopBase(now,'切り替え「'+name+'」',f);end.push(bl(old.name))}
+    // 前の下地で始めた行動は、一緒に終わる。始めて1分以内の行動と、下地なしで始めた行動は、続けて新しい下地に付ける
+    if(r){if(r.bs&&now-r.start>=60000){stopRun(r.name,now,'下地の切り替え「'+name+'」',f);end.push(lb(r.name))}else r.bs=name}
+    D.base={name,start:now,how:via};if(f)D.base.hf=f;
+    toast(bl(name)+' 開始'+(end.length?'\n'+end.join('・')+' 終了':''),end.length?4000:0)}
+  save();render();
 }
 // 押したボタンの開始・終了
 function press(name,via,f){
   via=via||'ボタン';
   const now=Date.now();
   if(runOf(name)){
-    // 止めるのは押した1つだけ。もう片方は、下地でも上でもそのまま続く
+    // 行動を終えても、下地は続く
     stopRun(name,now,via,f);
-    toast(lb(name)+' 終了'+(D.runs.length?'\n'+D.runs.map(r=>lb(r.name)).join('・')+' は記録中':''),D.runs.length?3000:0)}
+    toast(lb(name)+' 終了')}
   else{
-    const[ended,rule]=clearFor(name,now,f);
-    const r={name,start:now,how:via};if(f)r.hf=f;
+    const ended=D.runs.slice();ended.forEach(r=>stopRun(r.name,now,'切り替え「'+name+'」',f));
+    const r={name,start:now,how:via};if(D.base)r.bs=D.base.name;if(f)r.hf=f;
     if(isRead(name)){const b=curOf(name);if(b)r.book=b.title}
     if(KB.has(name)&&D.kb)r.kb=D.kb;
     D.runs.push(r);
-    toast(lb(name)+' 開始'+(r.kb?'（'+r.kb+'）':'')+(ended.length?'\n'+ended.map(r=>lb(r.name)).join('・')+' 終了'+(rule?'\n'+rule:''):''),ended.length?4000:0);
+    toast(lb(name)+' 開始'+(r.kb?'（'+r.kb+'）':'')+(ended.length?'\n'+ended.map(r=>lb(r.name)).join('・')+' 終了':''));
     if(KB.has(name)&&!r.kb)setTimeout(()=>openKb(),0);
   }
   $('bookList').classList.remove('show');
@@ -383,13 +406,18 @@ function score(k,n){
   const now=Date.now(),l=lastScore(k);
   if(l&&now-l.start<300000)l.score=n;else D.scores.push({kind:k,start:now,score:n});
   save();render();toast(k+' '+n+'点')}
+// 下地のボタン（スライダーの下、行動の上）
+const bsEls={};
+{const h=document.createElement('div');h.className='gh';h.id='baseHead';h.textContent='下地（何のために）';grid.appendChild(h);
+ const w=document.createElement('div');w.className='g3';grid.appendChild(w);
+ BASES.forEach(n=>{const b=document.createElement('button');b.className='bs'+(n.length>3?' s':'');b.textContent=n;hold(b,f=>pressBase(n,'ボタン',f));w.appendChild(b);bsEls[n]=b})}
+
 GROUPS.forEach(g=>{const h=document.createElement('div');h.className='gh';h.textContent=g[0];grid.appendChild(h);
   const w=document.createElement('div');w.className='gg';grid.appendChild(w);gEls.push(w)});
 D.names.forEach((n,i)=>{
   const b=document.createElement('div');b.className='b '+(BCLS[n]||GROUPS[GRP[i]][1]);
   b.innerHTML='<div class="n"></div><div class="e" style="display:none"></div>';
   if(lb(n).length>=6)b.classList.add('long');
-  if(DBL.has(n))b.classList.add('dbl');
   hold(b,f=>press(n,'ボタン',f));
   gEls[GRP[i]].appendChild(b);btns.push(b);
 });
@@ -407,12 +435,16 @@ function render(){
   kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);
   D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=BTXT[n]||lb(n);
     const on=!!runOf(n);b.classList.toggle('on',on);b.querySelector('.e').style.display=on?'':'none'});
-  // 記録中の帯：記録中の数だけ段が増える。段を長押しすると、その記録が終わる
-  const B=$('bar');B.innerHTML='';B.classList.toggle('on',D.runs.length>0);
-  if(!D.runs.length)B.innerHTML='<div class="row idle"><div class="l1">記録していません</div></div>';
-  D.runs.slice().sort((a,b)=>b.start-a.start).forEach(r=>{const w=document.createElement('div');w.className=lb(r.name).length>4?'row long':'row';w.dataset.name=r.name;
-    w.innerHTML='<div><div class="l1"></div><div class="l2">開始 '+hm(r.start)+'<span class="kb"></span></div></div><div class="t"></div><div class="stop">終了</div>';
-    w.querySelector('.l1').textContent=lb(r.name);if(r.kb)w.querySelector('.kb').textContent='　工番 '+r.kb;hold(w,f=>press(r.name,'上の帯',f));B.appendChild(w)});
+  BASES.forEach(n=>bsEls[n].classList.toggle('on',!!D.base&&D.base.name===n));
+  // 記録中の帯：上の段が下地、下の段が行動。段を長押しすると、それだけ終わる
+  const B=$('bar');B.innerHTML='';
+  [['下地',D.base],['行動',D.runs[0]]].forEach(([k,r],i)=>{const w=document.createElement('div');
+    w.className='row '+(i?'act':'base')+(r?' on':' idle')+(r&&lb(r.name).length>4?' long':'');
+    w.innerHTML='<div class="k">'+k+'</div><div><div class="l1"></div></div>'+(r?'<div class="t"></div><div class="stop">終了</div>':'');
+    w.querySelector('.l1').textContent=r?lb(r.name):'なし';
+    if(r){if(r.kb){w.classList.add('kbn');const q=document.createElement('div');q.className='l2';q.textContent='工番 '+r.kb;w.children[1].appendChild(q)}
+      hold(w,f=>i?press(r.name,'上の帯',f):pressBase(r.name,'上の帯',f))}
+    B.appendChild(w)});
   renderBook();
   // 下へ動かしている時に本の欄が出入りしても、ボタンの位置が動かないようにする
   const dy=$('grid').offsetTop-gy;if(dy&&window.scrollY>60&&lockY===null)window.scrollBy(0,dy);
@@ -420,7 +452,7 @@ function render(){
   // 今日の記録
   const today=dayKey(Date.now());const L=$('list');L.innerHTML='';
   const rows=D.recs.map((r,k)=>({r,k})).filter(o=>dayKey(o.r.start)===today||dayKey(o.r.end)===today);
-  D.runs.forEach(r=>rows.push({r,k:-1}));
+  D.runs.forEach(r=>rows.push({r,k:-1}));if(D.base)rows.push({r:Object.assign({b:1},D.base),k:-1});
   D.scores.forEach(m=>{if(dayKey(m.start)===today)rows.push({r:m,sc:true})});
   D.memos.forEach(m=>{if(dayKey(m.start)===today)rows.push({r:m,memo:true})});
   rows.sort((a,b)=>b.r.start-a.r.start);
@@ -434,12 +466,12 @@ function render(){
       d.firstChild.textContent='メモ：'+o.r.text;d.firstChild.onclick=()=>openMemo(o.r.start);
       d.lastChild.onclick=()=>{if(confirm('このメモを消しますか？\n'+o.r.text.slice(0,40))){D.memos=D.memos.filter(m=>m.start!==o.r.start);save();render()}};
       L.appendChild(d);return}
-    d.className='r'+(o.k<0?' on':'');
+    d.className='r'+(o.k<0?' on':'')+(o.r.b?' bs1':'');
     const min=o.r.end?Math.round((o.r.end-o.r.start)/60000)+'分':'記録中';
     d.innerHTML='<span class="nm"></span><span>'+hm(o.r.start)+'</span><span>'+(o.r.end?hm(o.r.end):'')+'</span><span class="m">'+min+'</span>';
-    const nm=d.firstChild;nm.textContent=lb(o.r.name)+(o.r.book?'：'+o.r.book:'');
+    const nm=d.firstChild;nm.textContent=(o.r.b?'下地：':'')+lb(o.r.name)+(o.r.book?'：'+o.r.book:'');
     // 「日常」は、あとで一覧から中身を選べる（日常：風呂 の形）
-    if(o.r.name==='日常'){
+    if(o.r.name==='日常'&&!o.r.b){
       const sel=document.createElement('select');sel.className='sub';
       const add=(v,t)=>{const op=document.createElement('option');op.value=v;op.textContent=t;sel.appendChild(op)};
       add('','日常'+(o.r.sub?'':'（選ぶ）'));
@@ -512,7 +544,7 @@ function pickKb(v){
     if(r&&(r.kb||'')!==v){
       // 工番なし・押してすぐ（1分以内）は付け直す。別の工番に変えた時は、そこで記録を分ける
       if(!r.kb||now-r.start<60000||!v){if(v)r.kb=v;else if(now-r.start<60000)delete r.kb}
-      else{const nr={name:r.name,start:now,kb:v,how:'工番の変更'};stopRun(r.name,now,'工番の変更');D.runs.push(nr)}
+      else{const nr={name:r.name,start:now,kb:v,how:'工番の変更'};if(r.bs)nr.bs=r.bs;stopRun(r.name,now,'工番の変更');D.runs.push(nr)}
     }
   }
   save();render();$('kbPanel').classList.remove('show');toast(v?'工番 '+v+' にしました':'工番なしにしました');
@@ -581,7 +613,8 @@ function renderBook(){
 function tick(){
   D.runs.forEach(r=>{const t=dur(Date.now()-r.start);
     const b=btns[D.names.indexOf(r.name)];if(b)b.querySelector('.e').textContent=t;
-    const w=[...$('bar').children].find(x=>x.dataset.name===r.name);if(w)w.querySelector('.t').textContent=t});
+    const w=$('bar').querySelector('.act .t');if(w)w.textContent=t});
+  const bt=$('bar').querySelector('.base .t');if(bt&&D.base)bt.textContent=dur(Date.now()-D.base.start);
 }
 setInterval(tick,250);
 const stuck=()=>$('top').classList.toggle('stuck',window.scrollY>4);window.addEventListener('scroll',stuck,{passive:true});
@@ -656,22 +689,23 @@ async function addBook(isbn){
 // 送る：記録をCSVファイルにする
 // あとから追加（寝落ち・押し忘れ用）
 const dtv=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
-(function(){const sel=$('addName');GROUPS.forEach(g=>{const og=document.createElement('optgroup');og.label=g[0];
+(function(){const sel=$('addName');[['下地','',BASES.map(n=>'下地：'+n)]].concat(GROUPS).forEach(g=>{const og=document.createElement('optgroup');og.label=g[0];
   g[2].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=lb(n);og.appendChild(o)});sel.appendChild(og)});sel.value='仮眠'})();
 $('addBtn').onclick=()=>{const now=Date.now();$('addStart').value=dtv(now-30*60000);$('addEnd').value=dtv(now);$('addNote').textContent='';$('addPanel').classList.add('show')};
 $('addCancel').onclick=()=>$('addPanel').classList.remove('show');
 $('addOk').onclick=()=>{
-  const st=new Date($('addStart').value).getTime(),en=new Date($('addEnd').value).getTime(),name=$('addName').value;
+  const st=new Date($('addStart').value).getTime(),en=new Date($('addEnd').value).getTime(),v=$('addName').value,isB=v.startsWith('下地：'),name=isB?v.slice(3):v;
   if(!st||!en){$('addNote').textContent='開始と終了の時刻を入れてください';return}
   if(en<=st){$('addNote').textContent='終了は開始より後にしてください';return}
   if(en>Date.now()+60000){$('addNote').textContent='まだ来ていない時刻は入れられません';return}
-  // 同じ項目どうし・二重記録でない物どうしが重なる時だけ確かめる
-  const hit=n=>n===name||(!DBL.has(n)&&!DBL.has(name));
-  const cur=D.runs.find(r=>hit(r.name)&&en>r.start);
+  // 下地どうし・行動どうしが重なる時だけ確かめる
+  const cur=(isB?[D.base]:D.runs).find(r=>r&&en>r.start);
   if(cur){$('addNote').textContent='記録中の「'+lb(cur.name)+'」と時間が重なっています';return}
-  const dup=D.recs.find(r=>hit(r.name)&&st<r.end&&en>r.start);
+  const dup=D.recs.find(r=>!!r.b===isB&&st<r.end&&en>r.start);
   if(dup&&!confirm('「'+lb(dup.name)+' '+hm(dup.start)+'〜'+hm(dup.end)+'」と時間が重なります。このまま追加しますか？'))return;
-  D.recs.push({name,start:st,end:en,sent:false,added:true,how:'あとから追加',why:'あとから追加'});save();$('addPanel').classList.remove('show');render();
+  const nr={name,start:st,end:en,sent:false,added:true,how:'あとから追加',why:'あとから追加'};
+  if(isB)nr.b=1;else{const q=D.recs.filter(r=>r.b).concat(D.base||[]).find(r=>r.start<=st&&(!r.end||r.end>st));if(q)nr.bs=q.name}
+  D.recs.push(nr);save();$('addPanel').classList.remove('show');render();
   toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました')};
 
 const ft=f=>f?'｜指'+(f.s||'?')+'秒・ずれ'+f.m+(f.c?'・画面を動かした直後':''):'';
@@ -679,8 +713,8 @@ $('send').onclick=async()=>{
   if(!D.recs.length&&!D.memos.length&&!D.scores.length){toast('記録がありません');return}
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
   const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
-  let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ,点,始め方,終わり方\r\n';
-  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score})),D.log.map(m=>({name:'動作',start:m.t,end:m.t,text:m.k+'｜'+m.x}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+q(r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+','+q(r.how?r.how+ft(r.hf):'')+','+q(r.why?r.why+ft(r.wf):'')+'\r\n'});
+  let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ,点,始め方,終わり方,下地\r\n';
+  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score})),D.log.map(m=>({name:'動作',start:m.t,end:m.t,text:m.k+'｜'+m.x}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.b?'下地':r.name)+','+q(r.b?r.name:r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+','+q(r.how?r.how+ft(r.hf):'')+','+q(r.why?r.why+ft(r.wf):'')+','+q(r.bs)+'\r\n'});
   const n=new Date();
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
