@@ -15,7 +15,7 @@
 html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{padding:calc(env(safe-area-inset-top) + 158px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+body{padding:calc(env(safe-area-inset-top) + 202px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 #ver{font-size:13px;font-weight:700;color:#aeaeb2;margin-left:8px}
@@ -102,7 +102,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .sl i{position:absolute;top:43px;width:24px;margin-left:-12px;text-align:center;font-style:normal;font-size:14px;font-weight:700;color:#c7c7cc}
 #kbBar{grid-column:1/-1;height:48px;border:2px dashed #8e8e93;border-radius:14px;background:none;color:#fff;font-size:20px;font-weight:900;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
 #kbBar.set{border:2px solid #d6e6fb;color:#d6e6fb;font-size:24px}
-#memoBtn{grid-column:1/-1;height:56px;border:0;border-radius:14px;background:#fff3a8;color:#1c1c1e;font-size:29px;font-weight:900;font-family:inherit}
+#memoBtn{display:block;width:100%;height:36px;margin-top:8px;border:0;border-radius:12px;background:#fff3a8;color:#1c1c1e;font-size:20px;font-weight:900;font-family:inherit;touch-action:manipulation}
 .pick{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 .pick.show{display:block}
 .pick h3{color:#fff;font-size:22px;margin:14px 0 4px}
@@ -167,7 +167,8 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <body>
 <div id="top">
 <header><h1>行動記録<span id="ver"></span></h1><button id="send">送る</button></header>
-<div id="bar"></div></div>
+<div id="bar"></div>
+<button id="memoBtn">プチメモ</button></div>
 <div id="bookPanel">
  <div id="bookTitle"></div>
  <div id="bookBtns"><button id="bkChange">本の一覧</button><button id="bkNew">新しい本</button><button id="bkDone">読了</button></div>
@@ -213,22 +214,21 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v23';
+const VER='v24';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
-const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記・メモ','休憩','待機','雑談','マック投薬','e.t.c']],
+const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記・メモ','休憩','待機','雑談','診察','マック投薬','e.t.c']],
  ['仕事','c2',['通勤','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
- ['楽しみ','c5',['読書１','読書２','趣味','遊び','テレビ','映画']],
+ ['楽しみ','c5',['読書１','読書２','テレビ','映画','飲酒']],
  ['休む','c3',['何もしない','仮眠','瞑想']],
  ['外・体','c4',['マック散歩','散歩','運動','移動']],
- ['通院','c6',['病院','マック病院','献血']],
  ['たまに','c10',['不調就寝','散髪','図書館']]];
 const BCLS={'e.t.c':'c7'};
 // 下地（何のために）。変えるか終わらせるまで続く。行動（何をしている）は、その上に1つだけ
-const BASES=['仕事','日常','健康','勉強','調べもの','楽しみ','休む'];
+const BASES=['仕事','日常','健康','勉強','調べもの','作る','楽しみ','趣味','遊び','休む','就寝','献血','病院人','病院犬'];
 // 工番を付けられる仕事内容
 const KB=new Set(['通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','仕事その他']);
 // 画面の字だけひらがなにする（記録・CSV・カレンダーは元の名前のまま）
@@ -240,7 +240,7 @@ const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=9;
+const NAMES_VER=10;
 const KEY='koudou_kiroku';
 let badLoad='';
 function load(){let raw=null;try{raw=localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.recs)return d}catch(e){}
@@ -321,7 +321,7 @@ function stopRun(name,t,why,f){
   D.runs=D.runs.filter(x=>x!==r);
 }
 // 下地の開始・終了
-const bl=n=>'下地「'+n+'」';
+const bl=n=>'下地「'+lb(n)+'」';
 function stopBase(t,why,f){
   const b=D.base;if(!b)return;
   const rec={name:b.name,b:1,start:b.start,end:Math.max(t,b.start),sent:false,why};
@@ -410,7 +410,7 @@ function score(k,n){
 const bsEls={};
 {const h=document.createElement('div');h.className='gh';h.id='baseHead';h.textContent='下地（何のために）';grid.appendChild(h);
  const w=document.createElement('div');w.className='g3';grid.appendChild(w);
- BASES.forEach(n=>{const b=document.createElement('button');b.className='bs'+(n.length>3?' s':'');b.textContent=n;hold(b,f=>pressBase(n,'ボタン',f));w.appendChild(b);bsEls[n]=b})}
+ BASES.forEach(n=>{const b=document.createElement('button');b.className='bs'+(n.length>3?' s':'');b.textContent=lb(n);hold(b,f=>pressBase(n,'ボタン',f));w.appendChild(b);bsEls[n]=b})}
 
 GROUPS.forEach(g=>{const h=document.createElement('div');h.className='gh';h.textContent=g[0];grid.appendChild(h);
   const w=document.createElement('div');w.className='gg';grid.appendChild(w);gEls.push(w)});
@@ -424,9 +424,8 @@ D.names.forEach((n,i)=>{
 // 今の工番（仕事の一番上）。押すと一覧
 const kbBar=document.createElement('button');kbBar.id='kbBar';kbBar.onclick=()=>openKb();
 gEls[1].insertBefore(kbBar,gEls[1].firstChild);
-// プチメモ（日常の最後、ボタン2つ分）。1回押すだけで開く。記録中の物は止めない
-const memoBtn=document.createElement('button');memoBtn.id='memoBtn';memoBtn.textContent='プチメモ';memoBtn.onclick=()=>openMemo();
-gEls[0].appendChild(memoBtn);
+// プチメモ（上の固定の所）。1回押すだけで開く。記録中の物は止めない
+$('memoBtn').onclick=()=>openMemo();
 
 function render(){
   const gy=$('grid').offsetTop;
