@@ -17,11 +17,11 @@ html,body{margin:0;background:#3a3a3c;color:#fff;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{padding:calc(env(safe-area-inset-top) + 202px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
-header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
-#ver{font-size:13px;font-weight:700;color:#aeaeb2;margin-left:8px}
+header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
+#ver{font-size:13px;font-weight:700;color:#6e6e73;margin-left:8px}
 #send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
 /* 題名・送る・記録中の帯は画面の一番上に固定（引っぱっても動かない）。帯の高さはいつも同じ（増えたり減ったりでボタンが動かないように） */
-#top{position:fixed;left:0;right:0;top:0;z-index:8;padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;background:#14233d;border-bottom:2px solid #7f9cc9}
+#top{position:fixed;left:0;right:0;top:0;z-index:8;padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;background:linear-gradient(#3a3a3c env(safe-area-inset-top),#fff env(safe-area-inset-top))}
 #top.stuck{box-shadow:0 5px 10px rgba(0,0,0,.4)}
 #grid,#bookPanel{overflow-anchor:none}
 #bar{margin-top:6px;height:94px;display:flex;flex-direction:column;border-radius:12px;background:#636366;color:#fff;overflow:hidden}
@@ -102,7 +102,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .sl i{position:absolute;top:43px;width:24px;margin-left:-12px;text-align:center;font-style:normal;font-size:14px;font-weight:700;color:#c7c7cc}
 #kbBar{grid-column:1/-1;height:48px;border:2px dashed #8e8e93;border-radius:14px;background:none;color:#fff;font-size:20px;font-weight:900;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
 #kbBar.set{border:2px solid #d6e6fb;color:#d6e6fb;font-size:24px}
-#memoBtn{display:block;width:100%;height:36px;margin-top:8px;border:0;border-radius:12px;background:#fff3a8;color:#1c1c1e;font-size:20px;font-weight:900;font-family:inherit;touch-action:manipulation}
+#memoBtn{box-shadow:inset 0 0 0 1.5px #d9b93a;display:block;width:100%;height:36px;margin-top:8px;border:0;border-radius:12px;background:#fff3a8;color:#1c1c1e;font-size:20px;font-weight:900;font-family:inherit;touch-action:manipulation}
 .pick{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 .pick.show{display:block}
 .pick h3{color:#fff;font-size:22px;margin:14px 0 4px}
@@ -214,7 +214,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v25';
+const VER='v26';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
