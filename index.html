@@ -21,7 +21,7 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#fff}
 #ver{font-size:13px;font-weight:700;color:#aeaeb2;margin-left:8px}
 #send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
 /* 題名・送る・記録中の帯は画面の一番上に固定（引っぱっても動かない）。帯の高さはいつも同じ（増えたり減ったりでボタンが動かないように） */
-#top{position:fixed;left:0;right:0;top:0;z-index:8;padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;background:#3a3a3c}
+#top{position:fixed;left:0;right:0;top:0;z-index:8;padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;background:#14233d;border-bottom:2px solid #7f9cc9}
 #top.stuck{box-shadow:0 5px 10px rgba(0,0,0,.4)}
 #grid,#bookPanel{overflow-anchor:none}
 #bar{margin-top:6px;height:94px;display:flex;flex-direction:column;border-radius:12px;background:#636366;color:#fff;overflow:hidden}
@@ -214,7 +214,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v24';
+const VER='v25';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -330,13 +330,14 @@ function stopBase(t,why,f){
 }
 function pressBase(name,via,f){
   via=via||'ボタン';const now=Date.now(),old=D.base,r=D.runs[0];
-  if(old&&old.name===name){stopBase(now,via,f);
-    toast(bl(name)+' 終了'+(r?'\n'+lb(r.name)+' は記録中':''),r?3000:0)}
+  // 下地が終わる時は、その上の行動も一緒に終わる
+  if(old&&old.name===name){if(r)stopRun(r.name,now,'下地「'+name+'」の終了と一緒（'+via+'）',f);stopBase(now,via,f);
+    toast(bl(name)+' 終了'+(r?'\n'+lb(r.name)+' も終了':''),r?3000:0)}
   else{
     let end=[];
-    if(old){stopBase(now,'切り替え「'+name+'」',f);end.push(bl(old.name))}
-    // 前の下地で始めた行動は、一緒に終わる。始めて1分以内の行動と、下地なしで始めた行動は、続けて新しい下地に付ける
-    if(r){if(r.bs&&now-r.start>=60000){stopRun(r.name,now,'下地の切り替え「'+name+'」',f);end.push(lb(r.name))}else r.bs=name}
+    // 前の下地と、その行動を両方終わらせてから、新しい下地を始める。下地なしで始めた行動だけは、新しい下地に付けて続ける
+    if(r){if(old||r.bs){stopRun(r.name,now,'下地の切り替え「'+name+'」',f);end.push(lb(r.name))}else r.bs=name}
+    if(old){stopBase(now,'切り替え「'+name+'」',f);end.unshift(bl(old.name))}
     D.base={name,start:now,how:via};if(f)D.base.hf=f;
     toast(bl(name)+' 開始'+(end.length?'\n'+end.join('・')+' 終了':''),end.length?4000:0)}
   save();render();
