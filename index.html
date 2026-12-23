@@ -120,6 +120,18 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #memoText{display:block;width:100%;flex:1 1 0!important;min-height:60px;overflow-y:auto;overscroll-behavior:contain;margin-top:4px;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
 .r.memo{grid-template-columns:1fr 46px 32px}
 .r.memo .nm{color:#000;text-decoration:none}
+/* 病院の下地を始めた時の確認。「持った」を押すまで出しておく（記録はもう始まっている） */
+#askPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:28;padding:0 20px calc(env(safe-area-inset-bottom) + 20px);flex-direction:column;justify-content:center;align-items:stretch;text-align:center}
+#askPanel.show{display:flex}
+#askWhat{color:#d6e6fb;font-size:22px;font-weight:900}
+#askQ{color:#fff;font-size:42px;line-height:58px;font-weight:900;margin:18px 0 40px;white-space:pre}
+#askPanel button{border:0;border-radius:18px;font-family:inherit;font-weight:900;color:#fff}
+#askYes{height:150px;background:#ff9500;font-size:48px}
+#askYes.off{background:#8e8e93;opacity:.55}
+#askFor{display:none;-webkit-appearance:none;appearance:none;width:100%;height:64px;margin:0 0 20px;border:3px solid #ff9500;border-radius:14px;background:#fff;color:#1c1c1e;font-size:24px;font-weight:900;font-family:inherit;text-align:center;text-align-last:center;padding:0 10px;text-overflow:ellipsis}
+#askPanel.go #askFor{display:block}#askPanel.go #askQ{font-size:34px;line-height:46px;margin:14px 0 22px}#askPanel.go #askYes{height:110px}
+#bar .base .l2{max-width:112px;overflow:hidden;text-overflow:ellipsis}
+#askNo{height:56px;margin-top:26px;background:#636366;font-size:20px}
 #symPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #symPanel.show{display:block}
 #symPanel h3{color:#fff;font-size:20px;margin:14px 0 4px}
@@ -192,6 +204,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="symList"></div>
  <div id="symBtns"><button id="symOk">決める</button><button id="symCancel">やめる</button></div>
 </div>
+<div id="askPanel"><div id="askWhat"></div><div id="askQ"></div><select id="askFor"></select><button id="askYes">持った</button><button id="askNo">今回はいらない</button></div>
 <div id="kbPanel" class="pick">
  <h3 id="kbTitle"></h3>
  <div id="kbNote" class="note"></div>
@@ -214,11 +227,11 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v29';
+const VER='v30';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
-const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記・メモ','休憩','待機','雑談','診察','マック投薬','e.t.c']],
+const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記','メモ','休憩','待機','雑談','診察','マック投薬','e.t.c']],
  ['仕事','c2',['通勤','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
@@ -228,8 +241,10 @@ const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お�
  ['たまに','c10',['不調就寝','散髪','図書館']]];
 const BCLS={'e.t.c':'c7'};
 // 下地（何のために）。変えるか終わらせるまで続く。行動（何をしている）は、その上に1つだけ
-const BASES=['仕事','日常','健康','勉強','調べもの','作る','楽しみ','趣味','遊び','休む','就寝','献血','病院人','病院犬'];
+const BASES=['仕事','日常','健康','勉強','調べもの','作る','楽しみ','趣味','遊び','休む','就寝','外出','献血','病院人','病院犬'];
 // 工番を付けられる仕事内容
+// 始めた時に忘れ物を聞く下地
+const ASK={'病院人':'診察券は\n持った？','病院犬':'診察券は\n持った？','献血':'ハンカチを\n持った？\n忘れ物は\nない？','外出':'ハンカチを\n持った？\n忘れ物は\nない？'};
 const KB=new Set(['通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','仕事その他']);
 // 画面の字だけひらがなにする（記録・CSV・カレンダーは元の名前のまま）
 const LABEL={'通勤':'つうきん','歯磨き':'はみがき','着替え':'きがえ','買い物':'かいもの','整理整頓':'せいり',
@@ -240,7 +255,7 @@ const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=11;
+const NAMES_VER=12;
 const KEY='koudou_kiroku';
 let badLoad='';
 function load(){let raw=null;try{raw=localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.recs)return d}catch(e){}
@@ -255,6 +270,7 @@ function fix(){
   if(!D.scores)D.scores=[]; // 体調・精神状態の点数
   if(!D.memos)D.memos=[];  // プチメモ
   if(!D.syms)D.syms=SYM_DEF.slice();
+  if(!D.gos)D.gos=['市内に買い物','出雲大社']; // 外出の目的の一覧
   if(!D.log)D.log=[];      // 動作の記録（起動・おかしな所）
   if(!D.cur){D.cur={'読書１':D.curBook||null,'読書２':null};delete D.curBook}
   // v10 までの「記録中は1つ」から「いくつでも」へ
@@ -325,11 +341,11 @@ const bl=n=>'下地「'+lb(n)+'」';
 function stopBase(t,why,f){
   const b=D.base;if(!b)return;
   const rec={name:b.name,b:1,start:b.start,end:Math.max(t,b.start),sent:false,why};
-  if(b.how)rec.how=b.how;if(b.hf)rec.hf=b.hf;if(f)rec.wf=f;
+  if(b.how)rec.how=b.how;if(b.hf)rec.hf=b.hf;if(b.sub)rec.sub=b.sub;if(f)rec.wf=f;
   D.recs.push(rec);D.base=null;
 }
 function pressBase(name,via,f){
-  via=via||'ボタン';const now=Date.now(),old=D.base,r=D.runs[0];
+  via=via||'ボタン';const now=Date.now(),old=D.base,r=D.runs[0];delete D.ask;
   // 下地が終わる時は、その上の行動も一緒に終わる
   if(old&&old.name===name){if(r)stopRun(r.name,now,'下地「'+name+'」の終了と一緒（'+via+'）',f);stopBase(now,via,f);
     toast(bl(name)+' 終了'+(r?'\n'+lb(r.name)+' も終了':''),r?3000:0)}
@@ -338,7 +354,7 @@ function pressBase(name,via,f){
     // 前の下地と、その行動を両方終わらせてから、新しい下地を始める。下地なしで始めた行動だけは、新しい下地に付けて続ける
     if(r){if(old||r.bs){stopRun(r.name,now,'下地の切り替え「'+name+'」',f);end.push(lb(r.name))}else r.bs=name}
     if(old){stopBase(now,'切り替え「'+name+'」',f);end.unshift(bl(old.name))}
-    D.base={name,start:now,how:via};if(f)D.base.hf=f;
+    D.base={name,start:now,how:via};if(f)D.base.hf=f;if(ASK[name])D.ask=now;
     toast(bl(name)+' 開始'+(end.length?'\n'+end.join('・')+' 終了':''),end.length?4000:0)}
   save();render();
 }
@@ -427,8 +443,25 @@ const kbBar=document.createElement('button');kbBar.id='kbBar';kbBar.onclick=()=>
 gEls[1].insertBefore(kbBar,gEls[1].firstChild);
 // プチメモ（上の固定の所）。1回押すだけで開く。記録中の物は止めない
 $('memoBtn').onclick=()=>openMemo();
+// 忘れ物の確認。外出は、目的を選ぶまで閉じない
+const isGo=()=>!!D.base&&D.base.name==='外出';
+const answer=x=>{if(!D.ask||Date.now()-D.ask<700)return;note('忘れ物の確認',x+'（'+(D.base?D.base.name+(D.base.sub?'：'+D.base.sub:''):'')+'）');delete D.ask;save();render()};
+$('askYes').onclick=()=>{if(isGo()&&!D.base.sub){toast('外出の目的を選んでください');return}answer('持った')};
+$('askNo').onclick=()=>{if(!isGo()){answer('今回はいらない');return}
+  if(!D.ask||Date.now()-D.ask<700)return;note('取り消し','外出（押しまちがい）');D.runs.forEach(r=>{if(r.bs==='外出')delete r.bs});D.base=null;delete D.ask;save();render();toast('外出を取り消しました')};
+function drawFor(){const s=$('askFor');s.innerHTML='';const v=isGo()&&D.base.sub||'';
+  const add=(k,x)=>{const o=document.createElement('option');o.value=k;o.textContent=x;s.appendChild(o)};
+  add('','外出の目的を選ぶ ▼');D.gos.forEach(x=>add('='+x,x));if(v&&!D.gos.includes(v))add('='+v,v);add('+','＋ 目的を追加');if(D.gos.includes(v))add('-','✕「'+v+'」を一覧から消す');
+  s.value=v?'='+v:''}
+$('askFor').onchange=()=>{const k=$('askFor').value;if(!isGo())return;
+  if(k==='+'){const t=(prompt('外出の目的を足す（次から一覧に出ます）','')||'').trim();if(t){if(!D.gos.includes(t))D.gos.push(t);D.base.sub=t}}
+  else if(k==='-'){if(confirm('「'+D.base.sub+'」を一覧から消しますか？（前の記録は残ります）')){D.gos=D.gos.filter(x=>x!==D.base.sub);delete D.base.sub}}
+  else if(k)D.base.sub=k.slice(1);else delete D.base.sub;
+  save();render()};
 
 function render(){
+  $('askPanel').classList.toggle('show',!!(D.ask&&D.base));$('askWhat').textContent=D.base?bl(D.base.name)+' を始めました':'';$('askQ').textContent=D.base&&ASK[D.base.name]||'';
+  $('askPanel').classList.toggle('go',isGo());$('askNo').textContent=isGo()?'押しまちがい（外出を取り消す）':'今回はいらない';$('askYes').classList.toggle('off',isGo()&&!D.base.sub);drawFor();
   const gy=$('grid').offsetTop;
   scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.textContent=l?l.score+'点（'+hm(l.start)+'）':'';
     if(!w.classList.contains('drag'))setKnob(w,l?l.score:0)});
@@ -442,7 +475,8 @@ function render(){
     w.className='row '+(i?'act':'base')+(r?' on':' idle')+(r&&lb(r.name).length>4?' long':'')+(r&&lb(r.name).length>6?' xl':'');
     w.innerHTML='<div class="k">'+k+'</div><div><div class="l1"></div></div>'+(r?'<div class="t"></div><div class="stop">終了</div>':'');
     w.querySelector('.l1').textContent=r?lb(r.name):'なし';
-    if(r){if(r.kb){w.classList.add('kbn');const q=document.createElement('div');q.className='l2';q.textContent='工番 '+r.kb;w.children[1].appendChild(q)}
+    const l2=r&&(r.kb?'工番 '+r.kb:!i&&r.sub||'');
+    if(r){if(l2){w.classList.add('kbn');const q=document.createElement('div');q.className='l2';q.textContent=l2;w.children[1].appendChild(q)}
       hold(w,f=>i?press(r.name,'上の帯',f):pressBase(r.name,'上の帯',f))}
     B.appendChild(w)});
   renderBook();
@@ -469,7 +503,7 @@ function render(){
     d.className='r'+(o.k<0?' on':'')+(o.r.b?' bs1':'');
     const min=o.r.end?Math.round((o.r.end-o.r.start)/60000)+'分':'記録中';
     d.innerHTML='<span class="nm"></span><span>'+hm(o.r.start)+'</span><span>'+(o.r.end?hm(o.r.end):'')+'</span><span class="m">'+min+'</span>';
-    const nm=d.firstChild;nm.textContent=(o.r.b?'下地：':'')+lb(o.r.name)+(o.r.book?'：'+o.r.book:'');
+    const nm=d.firstChild;nm.textContent=(o.r.b?'下地：':'')+lb(o.r.name)+(o.r.b&&o.r.sub?'（'+o.r.sub+'）':'')+(o.r.book?'：'+o.r.book:'');
     // 「日常」は、あとで一覧から中身を選べる（日常：風呂 の形）
     if(o.r.name==='日常'&&!o.r.b){
       const sel=document.createElement('select');sel.className='sub';
@@ -715,7 +749,7 @@ $('send').onclick=async()=>{
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
   const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
   let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ,点,始め方,終わり方,下地\r\n';
-  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score})),D.log.map(m=>({name:'動作',start:m.t,end:m.t,text:m.k+'｜'+m.x}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.b?'下地':r.name)+','+q(r.b?r.name:r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+','+q(r.how?r.how+ft(r.hf):'')+','+q(r.why?r.why+ft(r.wf):'')+','+q(r.bs)+'\r\n'});
+  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score})),D.log.map(m=>({name:'動作',start:m.t,end:m.t,text:m.k+'｜'+m.x}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.b?'下地':r.name)+','+q(r.b?r.name+(r.sub?'（'+r.sub+'）':''):r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+','+q(r.how?r.how+ft(r.hf):'')+','+q(r.why?r.why+ft(r.wf):'')+','+q(r.bs)+'\r\n'});
   const n=new Date();
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
