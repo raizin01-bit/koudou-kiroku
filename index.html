@@ -214,7 +214,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v27';
+const VER='v28';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -556,6 +556,7 @@ $('kbClose').onclick=()=>$('kbPanel').classList.remove('show');
 let mStart=0,mEdit=false,sr=null,srOn=false,srBase='';
 const wd=['日','月','火','水','木','金','土'];
 function openMemo(start){
+  if(D.draft&&D.memos.some(x=>x.start===D.draft.start))delete D.draft; // 保存済みの文は書きかけにしない
   mEdit=!!start;const m=mEdit?D.memos.find(x=>x.start===start):D.draft;
   mStart=m?m.start:Date.now();const d=new Date(mStart);
   $('memoWhen').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'('+wd[d.getDay()]+') '+hm(mStart);
@@ -573,7 +574,7 @@ function fitMemo(){const p=$('memoPanel');if(!p.classList.contains('show'))retur
 if(window.visualViewport)['resize','scroll'].forEach(e=>visualViewport.addEventListener(e,fitMemo));
 $('memoPanel').addEventListener('touchmove',e=>{const t=$('memoText');if(e.target!==t||t.scrollHeight<=t.clientHeight)e.preventDefault()},{passive:false});
 // 書きかけを残す（途中でアプリが閉じても消えない）
-function draft(){if(mEdit)return;const t=$('memoText').value;if(t.trim())D.draft={start:mStart,text:t};else delete D.draft;save()}
+function draft(){if(mEdit||!$('memoPanel').classList.contains('show'))return;const t=$('memoText').value;if(t.trim())D.draft={start:mStart,text:t};else delete D.draft;save()}
 $('memoText').addEventListener('input',draft);
 function micOff(){srOn=false;$('memoMic').classList.remove('on');$('memoMic').textContent='マイク';if(sr){const x=sr;sr=null;try{x.stop()}catch(e){}}}
 function micNo(){micOff();$('memoNote').textContent='キーボードの右下のマイクを押して話してください';$('memoText').focus()}
