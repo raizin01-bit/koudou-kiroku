@@ -140,7 +140,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .r.on{color:#ff9500;font-weight:700}
 #empty{color:#c7c7cc;font-size:15px;padding:4px 2px}
 #msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);
- background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;display:none;white-space:nowrap;z-index:30}
+ background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
 /* バーコード読み取り */
 #scan{display:none;position:fixed;inset:0;background:#000;z-index:20;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #scan.show{display:flex;flex-direction:column}
@@ -204,7 +204,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v20';
+const VER='v21';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -233,7 +233,10 @@ const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓',
 const isRead=n=>n==='読書１'||n==='読書２';
 const NAMES_VER=8;
 const KEY='koudou_kiroku';
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.recs)return d}catch(e){}return{names:DEF.slice(),recs:[],runs:[]}}
+let badLoad='';
+function load(){let raw=null;try{raw=localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.recs)return d}catch(e){}
+  if(raw){badLoad='記録を読めなかった（'+raw.length+'文字、写しを残した）';try{localStorage.setItem(KEY+'_bad',raw)}catch(e){}}
+  return{names:DEF.slice(),recs:[],runs:[]}}
 function fix(){
   if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
   if(!D.books)D.books=[];
@@ -243,6 +246,7 @@ function fix(){
   if(!D.scores)D.scores=[]; // 体調・精神状態の点数
   if(!D.memos)D.memos=[];  // プチメモ
   if(!D.syms)D.syms=SYM_DEF.slice();
+  if(!D.log)D.log=[];      // 動作の記録（起動・おかしな所）
   if(!D.cur){D.cur={'読書１':D.curBook||null,'読書２':null};delete D.curBook}
   // v10 までの「記録中は1つ」から「いくつでも」へ
   if(!Array.isArray(D.runs))D.runs=D.run?[D.run]:[];
@@ -250,13 +254,33 @@ function fix(){
   D.runs.forEach(r=>{if(RENAME[r.name])r.name=RENAME[r.name];delete r.idx});
 }
 let D=load();fix();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('保存できませんでした')}}
+// 控え：記録中の物と件数だけを別の場所にも書き、開いた時に本体と見比べる
+const MARK=KEY+'_mark';
+const markOf=d=>JSON.stringify([(d.runs||[]).map(r=>[r.name,r.start]),(d.recs||[]).length]);
+const runsTxt=d=>(d.runs||[]).map(r=>r.name+' '+hm(r.start)).join('・')||'なし';
+function note(k,x){D.log.push({t:Date.now(),k,x});if(D.log.length>400)D.log=D.log.slice(-400)}
+function save(){
+  try{const j=JSON.stringify(D);localStorage.setItem(KEY,j);localStorage.setItem(MARK,markOf(D));
+    if(localStorage.getItem(KEY)!==j)throw new Error('書いた物と違う')}
+  catch(e){note('保存失敗',String(e&&e.name||e));toast('保存できませんでした')}}
+// 開いた時・戻った時：前に保存した形と同じかを確かめる
+function check(k,mem){
+  let m=null;try{m=localStorage.getItem(MARK)}catch(e){}
+  const now=markOf(D);let x='記録中：'+runsTxt(D);
+  if(badLoad){note('矛盾',badLoad);badLoad=''}
+  if(m&&m!==now)note('矛盾','控えと違う。控え '+m+' ／ 今 '+now);
+  if(mem&&mem!==now)note('矛盾','戻る前と違う。前 '+mem+' ／ 今 '+now);
+  if(D.runs.length>2||new Set(D.runs.map(r=>r.name)).size!==D.runs.length)note('矛盾','記録中の数がおかしい。'+x);
+  if(D.runs.some(r=>r.start>Date.now()+1000))note('矛盾','始まりが今より先。'+x);
+  if(k)note(k,VER+' '+x);
+  save();
+}
 const $=id=>document.getElementById(id);
 const p2=n=>String(n).padStart(2,'0');
 const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)};
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
-function toast(s){const m=$('msg');m.textContent=s;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',2000)}
+function toast(s,ms){const m=$('msg');m.textContent=s;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',ms||2000)}
 
 // 本
 const reading=()=>D.books.filter(b=>!b.done);
@@ -267,10 +291,12 @@ const curOf=n=>n?D.books.find(b=>b.isbn===D.cur[n]&&!b.done)||null:null;
 const curBook=()=>curOf(rn());
 function setCur(isbn,title){const n=rn();if(!n)return;D.cur[n]=isbn;const r=runOf(n);if(title)r.book=title;else delete r.book}
 
-function stopRun(name,t){
+// why＝終わり方、f＝その時の指のようす
+function stopRun(name,t,why,f){
   const r=runOf(name);if(!r)return;
   if(t<r.start)t=r.start;
   const rec={name:r.name,start:r.start,end:t,sent:false};
+  if(r.how)rec.how=r.how;if(r.hf)rec.hf=r.hf;if(why)rec.why=why;if(f)rec.wf=f;
   if(r.book)rec.book=r.book;
   if(r.sub)rec.sub=r.sub;
   if(r.kb)rec.kb=r.kb;
@@ -281,43 +307,58 @@ function stopRun(name,t){
 // 下地＝先に始めた二重線の物。下地が無い時は、前の記録を止めて切り替える
 const NOT_WITH_WORK=['休憩','通勤'];
 const baseRun=()=>D.runs.filter(r=>DBL.has(r.name)).sort((a,b)=>a.start-b.start)[0];
-function clearFor(name,now){
+// 戻り値＝終わらせた物と理由
+function clearFor(name,now,f){
   const base=baseRun();
   // 2つ記録中に次の二重線を押した時は、2つとも終わらせてから始める
-  if(D.runs.length>1&&DBL.has(name)){D.runs.slice().forEach(r=>stopRun(r.name,now));return}
+  if(D.runs.length>1&&DBL.has(name)){const a=D.runs.slice();a.forEach(r=>stopRun(r.name,now,'決まり1：2つ記録中に別の二重線「'+name+'」',f));return[a,'二重線の3つ目なので、2つとも終了']}
   // 仕事と、休憩・通勤は重ならない
   const clash=base&&((base.name==='仕事'&&NOT_WITH_WORK.includes(name))||(name==='仕事'&&NOT_WITH_WORK.includes(base.name)));
-  D.runs.filter(r=>clash||r!==base).forEach(r=>stopRun(r.name,now));
+  const a=D.runs.filter(r=>clash||r!==base);
+  a.forEach(r=>stopRun(r.name,now,(clash?'決まり2：仕事と休憩・通勤は重ならない「':'切り替え「')+name+'」',f));
+  return[a,clash?'仕事と休憩・通勤は、重ならない':''];
 }
 // 押したボタンの開始・終了
-function press(name){
+function press(name,via,f){
+  via=via||'ボタン';
   const now=Date.now();
   if(runOf(name)){
     // 下地を終わらせたら、上の記録も一緒に終わる
     const all=D.runs.length>1&&runOf(name)===baseRun()?D.runs.slice():[runOf(name)];
-    all.forEach(r=>stopRun(r.name,now));toast(all.map(r=>lb(r.name)).join('・')+' 終了')}
+    all.forEach(r=>stopRun(r.name,now,r.name===name?via:'決まり3：下地「'+name+'」と一緒に終了（'+via+'）',f));
+    toast(all.map(r=>lb(r.name)).join('・')+' 終了'+(all.length>1?'\n下地を終えたので、2つとも終了':''),all.length>1?4000:0)}
   else{
-    clearFor(name,now);
-    const r={name,start:now};
+    const[ended,rule]=clearFor(name,now,f);
+    const r={name,start:now,how:via};if(f)r.hf=f;
     if(isRead(name)){const b=curOf(name);if(b)r.book=b.title}
     if(KB.has(name)&&D.kb)r.kb=D.kb;
     D.runs.push(r);
-    toast(lb(name)+' 開始'+(r.kb?'（'+r.kb+'）':''));
+    toast(lb(name)+' 開始'+(r.kb?'（'+r.kb+'）':'')+(ended.length?'\n'+ended.map(r=>lb(r.name)).join('・')+' 終了'+(rule?'\n'+rule:''):''),ended.length?4000:0);
     if(KB.has(name)&&!r.kb)setTimeout(()=>openKb(),0);
   }
   $('bookList').classList.remove('show');
   save();render();
 }
 // 長押し（0.5秒）で反応。動いたら（スクロール）取り消し
+let lastScroll=0;window.addEventListener('scroll',()=>{lastScroll=Date.now()},{passive:true});
+const holds=new Set();
 function hold(b,fn){
-  let tm=null,sx=0,sy=0;
-  const cancel=()=>{if(tm){clearTimeout(tm);tm=null}b.classList.remove('hold')};
-  b.addEventListener('pointerdown',e=>{cancel();sx=e.clientX;sy=e.clientY;b.classList.add('hold');
-    tm=setTimeout(()=>{tm=null;b.classList.remove('hold');fn()},500)});
-  b.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))cancel()});
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,cancel));
+  let tm=null,sx=0,sy=0,t0=0,mv=0,sc=0,f=null;
+  const cancel=()=>{if(tm){clearTimeout(tm);tm=null}holds.delete(cancel);b.classList.remove('hold')};
+  // f：s＝指を置いていた秒、m＝指のずれ（ドット）、c＝画面を動かした直後（0.7秒以内）に触れた
+  const up=()=>{cancel();if(f){f.s=Math.round((Date.now()-t0)/100)/10;f.m=mv;f=null;save()}};
+  b.addEventListener('pointerdown',e=>{cancel();f=null;sx=e.clientX;sy=e.clientY;t0=Date.now();mv=0;sc=t0-lastScroll<700?1:0;b.classList.add('hold');holds.add(cancel);
+    tm=setTimeout(()=>{tm=null;holds.delete(cancel);b.classList.remove('hold');
+      const d=Date.now()-t0;if(d>1500||document.hidden){note('無効にした長押し',(b.textContent||'').trim().slice(0,20)+' '+Math.round(d/100)/10+'秒遅れ');save();return}
+      f={s:0,m:mv};if(sc)f.c=1;
+      const g=f;const done=()=>{window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',done);if(f===g)up()};
+      window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done);fn(g)},500)});
+  b.addEventListener('pointermove',e=>{const m=Math.round(Math.max(Math.abs(e.clientX-sx),Math.abs(e.clientY-sy)));if(m>mv)mv=m;if(tm&&m>10)cancel()});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(tm)cancel()}));
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden)[...holds].forEach(c=>c())});
+window.addEventListener('error',e=>{try{note('プログラムのエラー',String(e.message).slice(0,120)+' '+(e.lineno||''));save()}catch(_){}});
 
 // ボタン
 const grid=$('grid');const btns=[];const gEls=[];
@@ -350,7 +391,7 @@ D.names.forEach((n,i)=>{
   b.innerHTML='<div class="n"></div><div class="e" style="display:none"></div>';
   if(lb(n).length>=6)b.classList.add('long');
   if(DBL.has(n))b.classList.add('dbl');
-  hold(b,()=>press(n));
+  hold(b,f=>press(n,'ボタン',f));
   gEls[GRP[i]].appendChild(b);btns.push(b);
 });
 // 今の工番（仕事の一番上）。押すと一覧
@@ -372,7 +413,7 @@ function render(){
   if(!D.runs.length)B.innerHTML='<div class="row idle"><div class="l1">記録していません</div></div>';
   D.runs.slice().sort((a,b)=>b.start-a.start).forEach(r=>{const w=document.createElement('div');w.className=lb(r.name).length>4?'row long':'row';w.dataset.name=r.name;
     w.innerHTML='<div><div class="l1"></div><div class="l2">開始 '+hm(r.start)+'<span class="kb"></span></div></div><div class="t"></div><div class="stop">終了</div>';
-    w.querySelector('.l1').textContent=lb(r.name);if(r.kb)w.querySelector('.kb').textContent='　工番 '+r.kb;hold(w,()=>press(r.name));B.appendChild(w)});
+    w.querySelector('.l1').textContent=lb(r.name);if(r.kb)w.querySelector('.kb').textContent='　工番 '+r.kb;hold(w,f=>press(r.name,'上の帯',f));B.appendChild(w)});
   renderBook();
   // 下へ動かしている時に本の欄が出入りしても、ボタンの位置が動かないようにする
   const dy=$('grid').offsetTop-gy;if(dy&&window.scrollY>60&&lockY===null)window.scrollBy(0,dy);
@@ -472,7 +513,7 @@ function pickKb(v){
     if(r&&(r.kb||'')!==v){
       // 工番なし・押してすぐ（1分以内）は付け直す。別の工番に変えた時は、そこで記録を分ける
       if(!r.kb||now-r.start<60000||!v){if(v)r.kb=v;else if(now-r.start<60000)delete r.kb}
-      else{const nr={name:r.name,start:now,kb:v};stopRun(r.name,now);D.runs.push(nr)}
+      else{const nr={name:r.name,start:now,kb:v,how:'工番の変更'};stopRun(r.name,now,'工番の変更');D.runs.push(nr)}
     }
   }
   save();render();$('kbPanel').classList.remove('show');toast(v?'工番 '+v+' にしました':'工番なしにしました');
@@ -546,7 +587,7 @@ function tick(){
 setInterval(tick,250);
 const stuck=()=>$('top').classList.toggle('stuck',window.scrollY>4);window.addEventListener('scroll',stuck,{passive:true});
 let lastDay=dayKey(Date.now());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){D=load();fix();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const mem=markOf(D);D=load();fix();check('',mem);render()}});
 setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}},60000);
 
 // 読んでる本の一覧（本を変える）
@@ -631,15 +672,16 @@ $('addOk').onclick=()=>{
   if(cur){$('addNote').textContent='記録中の「'+lb(cur.name)+'」と時間が重なっています';return}
   const dup=D.recs.find(r=>hit(r.name)&&st<r.end&&en>r.start);
   if(dup&&!confirm('「'+lb(dup.name)+' '+hm(dup.start)+'〜'+hm(dup.end)+'」と時間が重なります。このまま追加しますか？'))return;
-  D.recs.push({name,start:st,end:en,sent:false,added:true});save();$('addPanel').classList.remove('show');render();
+  D.recs.push({name,start:st,end:en,sent:false,added:true,how:'あとから追加',why:'あとから追加'});save();$('addPanel').classList.remove('show');render();
   toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました')};
 
+const ft=f=>f?'｜指'+(f.s||'?')+'秒・ずれ'+f.m+(f.c?'・画面を動かした直後':''):'';
 $('send').onclick=async()=>{
   if(!D.recs.length&&!D.memos.length&&!D.scores.length){toast('記録がありません');return}
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
   const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
-  let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ,点\r\n';
-  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+q(r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+'\r\n'});
+  let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ,点,始め方,終わり方\r\n';
+  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score})),D.log.map(m=>({name:'動作',start:m.t,end:m.t,text:m.k+'｜'+m.x}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.name)+','+q(r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+','+q(r.how?r.how+ft(r.hf):'')+','+q(r.why?r.why+ft(r.wf):'')+'\r\n'});
   const n=new Date();
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
@@ -650,6 +692,7 @@ $('send').onclick=async()=>{
   }catch(e){if(e.name!=='AbortError')toast('送れませんでした')}
 };
 
+check('起動');
 render();
 
 // 版の番号と、自動の切り替え：開いた時・戻ってきた時に、新しい版が出ていれば読み直す
