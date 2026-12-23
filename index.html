@@ -15,7 +15,7 @@
 html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{padding:calc(env(safe-area-inset-top) + 202px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+body{padding:calc(env(safe-area-inset-top) + 292px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 #ver{font-size:13px;font-weight:700;color:#6e6e73;margin-left:8px}
@@ -89,17 +89,22 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #addPanel select,#addPanel input{display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:10px;background:#fff;color:#000;
  font-size:18px;font-family:inherit;padding:0 12px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 #addNote{color:#ff9f0a;font-size:15px;min-height:22px;margin-top:12px}
-.sh{display:flex;align-items:baseline;gap:10px;margin:12px 2px 5px;font-size:14px;color:#d1d1d6}.sh span{color:#5fd39a;font-weight:900;font-size:15px}
-.sl{position:relative;height:62px;touch-action:pan-y;cursor:pointer}
-.sl .tr{position:absolute;left:0;right:0;top:5px;height:32px;border-radius:16px;background:#636366}
-.sl .kn{position:absolute;top:0;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#33b679;color:#fff;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+/* 体調・精神状態：上の固定の所。数字は2本の間に1行だけ。名前は帯の中で、丸と反対の側に出す */
+#sc{margin-top:6px}
+.sl{position:relative;height:34px;touch-action:pan-y;cursor:pointer}
+.sl .tr{position:absolute;left:0;right:0;top:3px;height:28px;border-radius:14px;background:#dcdce1}
+.sl .lb{position:absolute;top:3px;left:14px;line-height:28px;font-size:16px;font-weight:900;color:#1c1c1e;white-space:nowrap;pointer-events:none}
+.sl .lb.R{left:auto;right:14px}
+.sl .lb small{margin-left:8px;font-size:14px;font-weight:700;color:#55555a}.sl .lb.no small{color:#c2410c;font-weight:900}
+.sl .kn{position:absolute;top:0;width:44px;height:34px;margin-left:-22px;border-radius:17px;background:#1f9d61;color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .sl .kn.none{background:#8e8e93}
-.sl.drag .kn{transform:scale(1.15)}
+.sl.drag .kn{transform:scale(1.12)}
+#scN{position:relative;height:16px}
 /* 動かしている間だけ、指の上に出る吹き出し */
 .sl .bb{display:none;position:absolute;bottom:calc(100% + 30px);width:68px;height:56px;margin-left:-34px;border-radius:14px;background:#fff;color:#1c1c1e;font-size:34px;font-weight:900;align-items:center;justify-content:center;z-index:12;box-shadow:0 3px 12px rgba(0,0,0,.55);pointer-events:none}
 .sl .bb::after{content:'';position:absolute;top:100%;left:50%;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
 .sl.drag .bb{display:flex}
-.sl i{position:absolute;top:43px;width:24px;margin-left:-12px;text-align:center;font-style:normal;font-size:14px;font-weight:700;color:#c7c7cc}
+#scN i{position:absolute;top:0;width:24px;margin-left:-12px;text-align:center;font-style:normal;font-size:13px;line-height:16px;font-weight:700;color:#55555a}
 #kbBar{grid-column:1/-1;height:48px;border:2px dashed #8e8e93;border-radius:14px;background:none;color:#fff;font-size:20px;font-weight:900;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
 #kbBar.set{border:2px solid #d6e6fb;color:#d6e6fb;font-size:24px}
 #memoBtn{box-shadow:inset 0 0 0 1.5px #d9b93a;display:block;width:100%;height:36px;margin-top:8px;border:0;border-radius:12px;background:#fff3a8;color:#1c1c1e;font-size:20px;font-weight:900;font-family:inherit;touch-action:manipulation}
@@ -180,7 +185,8 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="top">
 <header><h1>行動記録<span id="ver"></span></h1><button id="send">送る</button></header>
 <div id="bar"></div>
-<button id="memoBtn">プチメモ</button></div>
+<button id="memoBtn">プチメモ</button>
+<div id="sc"></div></div>
 <div id="bookPanel">
  <div id="bookTitle"></div>
  <div id="bookBtns"><button id="bkChange">本の一覧</button><button id="bkNew">新しい本</button><button id="bkDone">読了</button></div>
@@ -227,7 +233,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v30';
+const VER='v31';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -404,18 +410,19 @@ const grid=$('grid');const btns=[];const gEls=[];
 // 体調・精神状態（1〜10点）。1回押すだけ。記録中の物は止めない
 // 帯を押すか、丸を横に動かして選ぶ（0.5刻み）。指を離した時に決まる
 const SC=['体調','精神状態'];const scEls=[];
-const pos=n=>'calc(20px + (100% - 40px) * '+(n-1)/9+')';
-SC.forEach(k=>{
-  const h=document.createElement('div');h.className='sh';h.innerHTML='<b></b><span></span>';h.firstChild.textContent=k;grid.appendChild(h);
-  const w=document.createElement('div');w.className='sl';w.innerHTML='<div class="tr"></div><div class="kn"></div><div class="bb"></div>';
-  for(let i=1;i<=10;i++){const t=document.createElement('i');t.textContent=i;t.style.left=pos(i);w.appendChild(t)}
-  let v=0;const at=e=>{const r=w.getBoundingClientRect();v=Math.min(10,Math.max(1,Math.round((1+9*(e.clientX-r.left-20)/(r.width-40))*2)/2));setKnob(w,v)};
+const pos=n=>'calc(22px + (100% - 44px) * '+(n-1)/9+')';
+SC.forEach((k,x)=>{
+  const w=document.createElement('div');w.className='sl';w.innerHTML='<div class="tr"></div><div class="lb"><span></span><small></small></div><div class="kn"></div><div class="bb"></div>';
+  w.querySelector('.lb span').textContent=k;
+  if(x){const n=document.createElement('div');n.id='scN';for(let i=1;i<=10;i++){const t=document.createElement('i');t.textContent=i;t.style.left=pos(i);n.appendChild(t)}$('sc').appendChild(n)}
+  let v=0;const at=e=>{const r=w.getBoundingClientRect();v=Math.min(10,Math.max(1,Math.round((1+9*(e.clientX-r.left-22)/(r.width-44))*2)/2));setKnob(w,v)};
   w.addEventListener('pointerdown',e=>{try{w.setPointerCapture(e.pointerId)}catch(_){}w.classList.add('drag');at(e)});
   w.addEventListener('pointermove',e=>{if(w.classList.contains('drag'))at(e)});
   w.addEventListener('pointerup',()=>{if(!w.classList.contains('drag'))return;w.classList.remove('drag');score(k,v)});
   w.addEventListener('pointercancel',()=>{w.classList.remove('drag');render()});
-  grid.appendChild(w);scEls.push([k,h.lastChild,w])});
+  $('sc').appendChild(w);scEls.push([k,w.querySelector('.lb'),w])});
 function setKnob(w,v){const n=w.querySelector('.kn');n.classList.toggle('none',!v);n.textContent=v||'－';n.style.left=pos(v||5.5);
+  w.querySelector('.lb').classList.toggle('R',!!v&&v<=5.5);
   const b=w.querySelector('.bb');b.textContent=v||'';b.style.left=pos(v||5.5)}
 const lastScore=k=>D.scores.filter(x=>x.kind===k&&dayKey(x.start)===dayKey(Date.now())).sort((a,b)=>b.start-a.start)[0];
 // 5分以内にもう一度押した時は、押し直しとして点だけ入れ替える
@@ -463,7 +470,7 @@ function render(){
   $('askPanel').classList.toggle('show',!!(D.ask&&D.base));$('askWhat').textContent=D.base?bl(D.base.name)+' を始めました':'';$('askQ').textContent=D.base&&ASK[D.base.name]||'';
   $('askPanel').classList.toggle('go',isGo());$('askNo').textContent=isGo()?'押しまちがい（外出を取り消す）':'今回はいらない';$('askYes').classList.toggle('off',isGo()&&!D.base.sub);drawFor();
   const gy=$('grid').offsetTop;
-  scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.textContent=l?l.score+'点（'+hm(l.start)+'）':'';
+  scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.lastChild.textContent=l?hm(l.start):'まだ';t.classList.toggle('no',!l);
     if(!w.classList.contains('drag'))setKnob(w,l?l.score:0)});
   kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);
   D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=BTXT[n]||lb(n);
