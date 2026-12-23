@@ -204,7 +204,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v21';
+const VER='v22';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -323,10 +323,9 @@ function press(name,via,f){
   via=via||'ボタン';
   const now=Date.now();
   if(runOf(name)){
-    // 下地を終わらせたら、上の記録も一緒に終わる
-    const all=D.runs.length>1&&runOf(name)===baseRun()?D.runs.slice():[runOf(name)];
-    all.forEach(r=>stopRun(r.name,now,r.name===name?via:'決まり3：下地「'+name+'」と一緒に終了（'+via+'）',f));
-    toast(all.map(r=>lb(r.name)).join('・')+' 終了'+(all.length>1?'\n下地を終えたので、2つとも終了':''),all.length>1?4000:0)}
+    // 止めるのは押した1つだけ。もう片方は、下地でも上でもそのまま続く
+    stopRun(name,now,via,f);
+    toast(lb(name)+' 終了'+(D.runs.length?'\n'+D.runs.map(r=>lb(r.name)).join('・')+' は記録中':''),D.runs.length?3000:0)}
   else{
     const[ended,rule]=clearFor(name,now,f);
     const r={name,start:now,how:via};if(f)r.hf=f;
