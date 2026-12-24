@@ -193,7 +193,8 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #scanClose{background:#636366;color:#fff}
 .bs.top1{grid-column:1/-1;font-size:27px}
 /* 引っ越し */
-#mvBtn{display:block;margin:28px auto 4px;height:40px;padding:0 18px;border:1px solid #8e8e93;border-radius:10px;background:transparent;color:#d1d1d6;font-size:15px;font-weight:700}
+#mvBtn,#lkBtn{display:block;margin:28px auto 4px;height:40px;padding:0 18px;border:1px solid #8e8e93;border-radius:10px;background:transparent;color:#d1d1d6;font-size:15px;font-weight:700}
+#lkBtn[hidden]{display:none}#lkBtn{background:#007aff;border-color:#007aff;color:#fff}
 #mvPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #mvPanel.show{display:block}
 #mvPanel h3{color:#fff;font-size:20px;margin:14px 0 6px}
@@ -220,6 +221,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
+<button id="lkBtn" hidden>ロック画面に記録中を出す</button>
 <button id="mvBtn">引っ越し（別のスマホへ移す）</button>
 <div id="mvPanel">
  <h3>引っ越し</h3>
@@ -270,7 +272,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v35';
+const VER='v36';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -344,6 +346,7 @@ function fix(){
   }
 }
 let D=load();fix();
+let lkSig='',lkReg=null,lkQ=Promise.resolve(); // ロック画面のお知らせ（下の lkShow）
 // 控え：記録中の物と件数だけを別の場所にも書き、開いた時に本体と見比べる
 const MARK=KEY+'_mark2';
 const markOf=d=>JSON.stringify([d.base?[d.base.name,d.base.start]:0,(d.runs||[]).map(r=>[r.name,r.start]),(d.recs||[]).length]);
@@ -352,7 +355,8 @@ function note(k,x){D.log.push({t:Date.now(),k,x});if(D.log.length>400)D.log=D.lo
 function save(){
   try{const j=JSON.stringify(D);localStorage.setItem(KEY,j);localStorage.setItem(MARK,markOf(D));
     if(localStorage.getItem(KEY)!==j)throw new Error('書いた物と違う')}
-  catch(e){note('保存失敗',String(e&&e.name||e));toast('保存できませんでした')}}
+  catch(e){note('保存失敗',String(e&&e.name||e));toast('保存できませんでした')}
+  lkShow()}
 // 開いた時・戻った時：前に保存した形と同じかを確かめる
 function check(k,mem){
   let m=null;try{m=localStorage.getItem(MARK)}catch(e){}
@@ -924,6 +928,27 @@ $('mvDo').onclick=async()=>{const g=mvG;if(!g)return;mvG=null;$('mvDo').hidden=t
 // Android：上の帯の色を画面に合わせる・下に引いて読み直すのを止める。中身を勝手に消されないよう頼む
 if(/Android/.test(navigator.userAgent)){document.querySelector('meta[name=theme-color]').content='#ffffff';document.documentElement.style.overscrollBehaviorY='contain'}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+// ロック画面に、今の記録を1件だけ出す（Android だけ。見るだけ。工番は出さない）
+const LK=/Android/.test(navigator.userAgent)&&'serviceWorker'in navigator&&'Notification'in window;
+function lkShow(force){
+  if(!lkReg||Notification.permission!=='granted')return;
+  const r=D.runs[0],b=D.base,m=r||b,sig=m?[r?r.name:'',r?r.start:0,b?b.name:'',b?b.start:0].join('|'):'-';
+  if(!force&&sig===lkSig)return;lkSig=sig;
+  lkQ=lkQ.then(async()=>{if(sig!==lkSig)return;
+    const old=await lkReg.getNotifications({tag:'now'});
+    if(!m){old.forEach(n=>n.close());return}
+    if(force&&old.length)return; // 残っていれば出し直さない
+    await lkReg.showNotification((r?lb(r.name):bl(b.name))+'　'+hm(m.start)+'〜',{body:r?(b?bl(b.name):'下地なし'):'行動なし',tag:'now',silent:true,requireInteraction:true,timestamp:m.start,icon:'icon-192.png',badge:'badge.png',lang:'ja'})
+  }).catch(e=>{lkSig='';note('ロック画面の失敗',String(e&&(e.message||e.name)||e).slice(0,80))})}
+const lkBtn=()=>{$('lkBtn').hidden=!LK||Notification.permission==='granted'};
+if(LK){lkBtn();
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(g=>{lkReg=g;lkShow()}).catch(e=>{note('ロック画面の失敗','準備：'+(e&&(e.message||e.name)));save()});
+  $('lkBtn').onclick=async()=>{const p=await Notification.requestPermission();lkBtn();
+    if(p==='granted'){lkSig='';lkShow();toast(D.runs[0]||D.base?'ロック画面に出しました':'次に記録を始めた時から出ます',3000)}
+    else toast('お知らせが許可されていません',4000)};
+  // 横に払って消した時は、アプリを開いた時・閉じた時に出し直す
+  document.addEventListener('visibilitychange',()=>{lkBtn();lkShow(true)})}
 
 check('起動');
 render();phLoad();
