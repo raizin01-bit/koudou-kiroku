@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#3a3a3c">
 <meta name="apple-mobile-web-app-title" content="行動記録">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <title>行動記録</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -191,6 +192,17 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #isbnGo{background:#007aff;color:#fff}
 #scanClose{background:#636366;color:#fff}
 .bs.top1{grid-column:1/-1;font-size:27px}
+/* 引っ越し */
+#mvBtn{display:block;margin:28px auto 4px;height:40px;padding:0 18px;border:1px solid #8e8e93;border-radius:10px;background:transparent;color:#d1d1d6;font-size:15px;font-weight:700}
+#mvPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#mvPanel.show{display:block}
+#mvPanel h3{color:#fff;font-size:20px;margin:14px 0 6px}
+#mvPanel h4{color:#d1d1d6;font-size:16px;margin:24px 0 8px}
+#mvPanel p{color:#fff;font-size:16px;line-height:1.6;margin:8px 0;white-space:pre-line}
+#mvPanel button{display:block;width:100%;height:52px;margin-top:10px;border:0;border-radius:10px;background:#007aff;color:#fff;font-size:18px;font-weight:900}
+#mvPanel button:disabled{opacity:.4}
+#mvPanel button[hidden]{display:none}
+#mvPanel #mvDo{background:#ff9500}#mvPanel #mvClose{background:#636366;margin-top:28px}
 </style>
 </head>
 <body>
@@ -208,6 +220,16 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
+<button id="mvBtn">引っ越し（別のスマホへ移す）</button>
+<div id="mvPanel">
+ <h3>引っ越し</h3>
+ <h4>今までのスマホで</h4>
+ <button id="mvOut" disabled>中身を送る</button><p id="mvOutN"></p>
+ <h4>新しいスマホで</h4>
+ <button id="mvIn">ファイルを読み込む</button><p id="mvInN"></p>
+ <button id="mvDo" hidden>この中身に入れ替える</button>
+ <button id="mvClose">閉じる</button>
+</div><input id="mvFile" type="file" hidden>
 <div id="addPanel">
  <h3>あとから追加</h3>
  <label>項目<select id="addName"></select></label>
@@ -248,7 +270,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v34';
+const VER='v35';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -859,6 +881,49 @@ $('send').onclick=async()=>{
     D.recs.forEach(r=>r.sent=true);save();toast('ファイルを作りました');
   }catch(e){if(e.name==='AbortError')return;if(pf.length&&!phSkip){phSkip=true;note('写真の失敗','送る：'+(e.message||e.name));save();toast('写真と一緒には送れませんでした。もう一度「送る」を押すと、記録だけ送ります',5000)}else toast('送れませんでした')}
 };
+
+// 引っ越し：中身（記録・本・工番・書きかけ・記録中の物・写真）を1つのファイルにして、別のスマホで読み込む
+const b64=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)};
+const unb=t=>{const x=atob(t),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u.buffer};
+const sum=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>p2(x.toString(16))).join('');
+const mvTxt=(d,n)=>'記録 '+(d.recs||[]).length+'件・メモ '+(d.memos||[]).length+'件・点数 '+(d.scores||[]).length+'件\n本 '+(d.books||[]).length+'冊・工番 '+(d.kbs||[]).length+'件・写真 '+n+'枚\n記録中：'+runsTxt(d);
+let mvF=null,mvG=null,mvNo=0;
+async function mvMake(){const no=++mvNo;mvF=null;$('mvOut').disabled=true;$('mvOutN').textContent='用意しています…';
+  try{const d=JSON.stringify(D),ph={};let miss=0;
+    for(const p of D.photos){let b=null;try{b=await phGet(p.id)}catch(e){}if(b)ph[p.id]=b64(b);else miss++}
+    const pj=JSON.stringify(ph),n=new Date(),fn='行動記録_引っ越し_'+dayKey(n)+'_'+p2(n.getHours())+p2(n.getMinutes())+'.txt';
+    const t=JSON.stringify({app:'koudou',at:n.getTime(),ver:VER,d,p:pj,h:await sum(d+pj)});
+    if(no!==mvNo)return;
+    mvF=new File([t],fn,{type:'text/plain'});$('mvOut').disabled=false;
+    $('mvOutN').textContent=mvTxt(D,Object.keys(ph).length)+(miss?'\n読めない写真 '+miss+'枚は入りません':'')+'\n大きさ '+(mvF.size/1048576).toFixed(1)+'MB'}
+  catch(e){note('引っ越しの失敗','用意：'+(e&&(e.message||e.name)));save();$('mvOutN').textContent='用意できませんでした。閉じて、もう一度開いてください'}}
+$('mvBtn').onclick=()=>{mvG=null;$('mvInN').textContent='';$('mvDo').hidden=true;$('mvPanel').classList.add('show');$('mvPanel').scrollTop=0;mvMake()};
+$('mvClose').onclick=()=>{mvNo++;mvF=mvG=null;$('mvPanel').classList.remove('show')};
+$('mvOut').onclick=async()=>{if(!mvF)return;
+  try{if(navigator.canShare&&navigator.canShare({files:[mvF]}))await navigator.share({files:[mvF]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(mvF);a.download=mvF.name;a.click()}
+    note('引っ越し','中身を出した');save();toast('中身を出しました')}
+  catch(e){if(e.name!=='AbortError')toast('送れませんでした')}};
+$('mvIn').onclick=()=>{$('mvFile').value='';$('mvFile').click()};
+$('mvFile').onchange=async()=>{const f=$('mvFile').files[0];if(!f)return;mvG=null;$('mvDo').hidden=true;$('mvInN').textContent='読んでいます…';
+  try{let j=null;try{j=JSON.parse(await f.text())}catch(e){}
+    if(!j||j.app!=='koudou'){$('mvInN').textContent='引っ越しのファイルではありません。\n「行動記録_引っ越し_…」のファイルを選んでください';return}
+    if(await sum(j.d+j.p)!==j.h)throw new Error('途中で欠けている');
+    const d=JSON.parse(j.d),ph=JSON.parse(j.p);if(!Array.isArray(d.recs))throw new Error('記録がない');
+    if(+String(j.ver).slice(1)>+VER.slice(1)){$('mvInN').textContent='このアプリの版が古いです。アプリを開き直してから、もう一度読み込んでください';return}
+    const me=D.recs.length+D.memos.length+D.scores.length+D.runs.length+(D.base?1:0);
+    mvG={d,ph};$('mvInN').textContent=dayKey(j.at)+' '+hm(j.at)+' に出した中身\n'+mvTxt(d,Object.keys(ph).length)+(me?'\n\n注意：今このスマホにある記録など '+me+'件は、入れ替わって消えます':'');$('mvDo').hidden=false}
+  catch(e){$('mvInN').textContent='読み込めませんでした（'+(e&&(e.message||e.name))+'）。もう一度送ってください'}};
+$('mvDo').onclick=async()=>{const g=mvG;if(!g)return;mvG=null;$('mvDo').hidden=true;$('mvInN').textContent='入れ替えています…';
+  try{for(const id in g.ph)await phDo('readwrite',s=>s.put(unb(g.ph[id]),id));
+    const t=JSON.stringify(g.d);localStorage.setItem(KEY+'_old',JSON.stringify(D));localStorage.setItem(KEY,t);
+    if(localStorage.getItem(KEY)!==t)throw new Error('書いた物と違う');
+    D=g.d;fix();Object.keys(phBuf).forEach(k=>delete phBuf[k]);note('引っ越し','読み込んだ '+D.recs.length+'件');save();render();phLoad();
+    $('mvPanel').classList.remove('show');window.scrollTo(0,0);toast('引っ越しが終わりました\n記録 '+D.recs.length+'件',5000)}
+  catch(e){localStorage.setItem(KEY,JSON.stringify(D));$('mvInN').textContent='入れ替えられませんでした（'+(e&&(e.message||e.name))+'）。元のままです'}};
+// Android：上の帯の色を画面に合わせる・下に引いて読み直すのを止める。中身を勝手に消されないよう頼む
+if(/Android/.test(navigator.userAgent)){document.querySelector('meta[name=theme-color]').content='#ffffff';document.documentElement.style.overscrollBehaviorY='contain'}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 check('起動');
 render();phLoad();
