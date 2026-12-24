@@ -272,7 +272,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v36';
+const VER='v37';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -931,6 +931,17 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 
 // ロック画面に、今の記録を1件だけ出す（Android だけ。見るだけ。工番は出さない）
 const LK=/Android/.test(navigator.userAgent)&&'serviceWorker'in navigator&&'Notification'in window;
+// 右の絵：名前を大きく書いた四角。行動はオレンジ、下地だけの時は青（アプリの帯と同じ色）
+const LKL={'薬/サプリ':'薬\nサプリ','マックしっこ':'マック\nしっこ','マック散歩':'マック\n散歩','マック投薬':'マック\n投薬','ブザーチェック':'ブザー\nチェック','仕事その他':'仕事\nその他','YouTube':'You\nTube','その他ネット':'その他\nネット','分析・再統合':'分析\n再統合','なにもしない':'なにも\nしない','健康チェッカー/採血作業':'健康\n採血','e.t.c':'e.t.c'};
+const lkIco={};
+function lkIcon(n,c){const k=n+c;if(lkIco[k])return lkIco[k];
+  const S=192,e=document.createElement('canvas');e.width=e.height=S;const x=e.getContext('2d'),a=[...n],w=a.length<4?3:a.length<5?2:a.length<9?4:5;
+  const L=(LKL[n]||a.map((q,i)=>(i&&i%w===0?'\n':'')+q).join('')).split('\n').slice(0,3),F=z=>'900 '+z+'px "Noto Sans CJK JP","Noto Sans JP",sans-serif';
+  x.fillStyle=c;x.fillRect(0,0,S,S);x.font=F(100);
+  const z=Math.floor(Math.min(S*.9/Math.max(...L.map(t=>x.measureText(t).width))*100,S*.88/L.length/1.08,S*.5));
+  x.font=F(z);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';
+  L.forEach((t,i)=>x.fillText(t,S/2,S/2+(i-(L.length-1)/2)*z*1.08+z*.36));
+  return lkIco[k]=e.toDataURL('image/png')}
 function lkShow(force){
   if(!lkReg||Notification.permission!=='granted')return;
   const r=D.runs[0],b=D.base,m=r||b,sig=m?[r?r.name:'',r?r.start:0,b?b.name:'',b?b.start:0].join('|'):'-';
@@ -939,7 +950,7 @@ function lkShow(force){
     const old=await lkReg.getNotifications({tag:'now'});
     if(!m){old.forEach(n=>n.close());return}
     if(force&&old.length)return; // 残っていれば出し直さない
-    await lkReg.showNotification((r?lb(r.name):bl(b.name))+'　'+hm(m.start)+'〜',{body:r?(b?bl(b.name):'下地なし'):'行動なし',tag:'now',silent:true,requireInteraction:true,timestamp:m.start,icon:'icon-192.png',badge:'badge.png',lang:'ja'})
+    await lkReg.showNotification(r?lb(r.name):bl(b.name),{body:hm(m.start)+'〜　'+(r?(b?bl(b.name):'下地なし'):'行動なし'),tag:'now',silent:true,requireInteraction:true,timestamp:m.start,icon:lkIcon(lb(m.name),r?'#ff9500':'#1c5fb0'),badge:'badge.png',lang:'ja'})
   }).catch(e=>{lkSig='';note('ロック画面の失敗',String(e&&(e.message||e.name)||e).slice(0,80))})}
 const lkBtn=()=>{$('lkBtn').hidden=!LK||Notification.permission==='granted'};
 if(LK){lkBtn();
