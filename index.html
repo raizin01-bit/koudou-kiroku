@@ -233,7 +233,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v31';
+const VER='v32';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -247,11 +247,19 @@ const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お�
  ['たまに','c10',['不調就寝','散髪','図書館']]];
 const BCLS={'e.t.c':'c7'};
 // 下地（何のために）。変えるか終わらせるまで続く。行動（何をしている）は、その上に1つだけ
-const BASES=['仕事','日常','健康','勉強','調べもの','作る','楽しみ','趣味','遊び','休む','就寝','外出','献血','病院人','病院犬'];
+const BASES=['仕事','日常','健康','勉強','調べもの','作る','楽しみ','趣味','遊び','休む','就寝','外出','献血','病院人','病院犬','残業'];
 // 工番を付けられる仕事内容
 // 始めた時に忘れ物を聞く下地
 const ASK={'病院人':'診察券は\n持った？','病院犬':'診察券は\n持った？','献血':'ハンカチを\n持った？\n忘れ物は\nない？','外出':'ハンカチを\n持った？\n忘れ物は\nない？'};
 const KB=new Set(['通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','仕事その他']);
+// 勤務時間（分）。工番はこの中だけ。下地が「残業」の間は、いつでも付く
+const WORK=[[510,600],[610,720],[770,900],[910,1060]];
+// a〜b の間に、工番を付けてよい時間があるか
+function kbOver(a,b,bs){if(bs==='残業')return true;
+  for(let d=new Date(new Date(a).setHours(0,0,0,0));d.getTime()<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w===0||w===6)continue;
+    if(WORK.some(x=>a<d.getTime()+x[1]*60000&&b>=d.getTime()+x[0]*60000))return true}
+  return false}
+const kbOK=()=>{const n=Date.now();return kbOver(n,n,D.base&&D.base.name)};
 // 画面の字だけひらがなにする（記録・CSV・カレンダーは元の名前のまま）
 const LABEL={'通勤':'つうきん','歯磨き':'はみがき','着替え':'きがえ','買い物':'かいもの','整理整頓':'せいり',
  '遊び':'あそび','何もしない':'なにもしない','瞑想':'めいそう'};
@@ -338,6 +346,7 @@ function stopRun(name,t,why,f){
   if(r.bs)rec.bs=r.bs;
   if(r.book)rec.book=r.book;
   if(r.sub)rec.sub=r.sub;
+  if(!r.kb&&!r.nk&&D.kb&&KB.has(r.name)&&kbOver(r.start,t,r.bs))r.kb=D.kb; // 勤務の前から続けていた時
   if(r.kb)rec.kb=r.kb;
   D.recs.push(rec);
   D.runs=D.runs.filter(x=>x!==r);
@@ -356,11 +365,12 @@ function pressBase(name,via,f){
   if(old&&old.name===name){if(r)stopRun(r.name,now,'下地「'+name+'」の終了と一緒（'+via+'）',f);stopBase(now,via,f);
     toast(bl(name)+' 終了'+(r?'\n'+lb(r.name)+' も終了':''),r?3000:0)}
   else{
-    let end=[];
+    let end=[];const go=name==='残業'&&r&&old&&KB.has(r.name)?r:null; // 作業中に残業へ入ったら、同じ作業を続ける
     // 前の下地と、その行動を両方終わらせてから、新しい下地を始める。下地なしで始めた行動だけは、新しい下地に付けて続ける
     if(r){if(old||r.bs){stopRun(r.name,now,'下地の切り替え「'+name+'」',f);end.push(lb(r.name))}else r.bs=name}
     if(old){stopBase(now,'切り替え「'+name+'」',f);end.unshift(bl(old.name))}
-    D.base={name,start:now,how:via};if(f)D.base.hf=f;if(ASK[name])D.ask=now;
+    D.base={name,start:now,how:via};if(f)D.base.hf=f;
+    if(go){const nr={name:go.name,start:now,bs:name,how:'残業で続き'},k=go.kb||(go.nk?'':D.kb);if(k)nr.kb=k;if(go.nk)nr.nk=1;D.runs.push(nr);end.pop()}if(ASK[name])D.ask=now;
     toast(bl(name)+' 開始'+(end.length?'\n'+end.join('・')+' 終了':''),end.length?4000:0)}
   save();render();
 }
@@ -376,10 +386,10 @@ function press(name,via,f){
     const ended=D.runs.slice();ended.forEach(r=>stopRun(r.name,now,'切り替え「'+name+'」',f));
     const r={name,start:now,how:via};if(D.base)r.bs=D.base.name;if(f)r.hf=f;
     if(isRead(name)){const b=curOf(name);if(b)r.book=b.title}
-    if(KB.has(name)&&D.kb)r.kb=D.kb;
+    if(KB.has(name)&&D.kb&&kbOK())r.kb=D.kb;
     D.runs.push(r);
     toast(lb(name)+' 開始'+(r.kb?'（'+r.kb+'）':'')+(ended.length?'\n'+ended.map(r=>lb(r.name)).join('・')+' 終了':''));
-    if(KB.has(name)&&!r.kb)setTimeout(()=>openKb(),0);
+    if(KB.has(name)&&!r.kb&&kbOK())setTimeout(()=>openKb(),0);
   }
   $('bookList').classList.remove('show');
   save();render();
@@ -472,7 +482,7 @@ function render(){
   const gy=$('grid').offsetTop;
   scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.lastChild.textContent=l?hm(l.start):'まだ';t.classList.toggle('no',!l);
     if(!w.classList.contains('drag'))setKnob(w,l?l.score:0)});
-  kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);
+  kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);showKb();
   D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=BTXT[n]||lb(n);
     const on=!!runOf(n);b.classList.toggle('on',on);b.querySelector('.e').style.display=on?'':'none'});
   BASES.forEach(n=>bsEls[n].classList.toggle('on',!!D.base&&D.base.name===n));
@@ -482,7 +492,7 @@ function render(){
     w.className='row '+(i?'act':'base')+(r?' on':' idle')+(r&&lb(r.name).length>4?' long':'')+(r&&lb(r.name).length>6?' xl':'');
     w.innerHTML='<div class="k">'+k+'</div><div><div class="l1"></div></div>'+(r?'<div class="t"></div><div class="stop">終了</div>':'');
     w.querySelector('.l1').textContent=r?lb(r.name):'なし';
-    const l2=r&&(r.kb?'工番 '+r.kb:!i&&r.sub||'');
+    const l2=r&&(r.kb&&kbOK()?'工番 '+r.kb:!i&&r.sub||'');
     if(r){if(l2){w.classList.add('kbn');const q=document.createElement('div');q.className='l2';q.textContent=l2;w.children[1].appendChild(q)}
       hold(w,f=>i?press(r.name,'上の帯',f):pressBase(r.name,'上の帯',f))}
     B.appendChild(w)});
@@ -531,7 +541,7 @@ function render(){
     // 「不調就寝」は、記録中でも終わったあとでも症状を入れられる
     if(o.r.name==='不調就寝'){nm.textContent=o.r.sub?'不調就寝：'+o.r.sub:'不調就寝＋症状';nm.classList.add('edit');nm.onclick=()=>openSym(o.r)}
     // 仕事内容は、あとから工番を変えられる
-    if(KB.has(o.r.name)){nm.textContent=lb(o.r.name)+(o.r.kb?'：'+o.r.kb:'＋工番');nm.classList.add('edit');nm.onclick=()=>openKb(o.r)}
+    if(KB.has(o.r.name)&&(o.r.kb||kbOver(o.r.start,o.r.end||Date.now(),o.r.bs))){nm.textContent=lb(o.r.name)+(o.r.kb?'：'+o.r.kb:'＋工番');nm.classList.add('edit');nm.onclick=()=>openKb(o.r)}
     // 「その他」で記録した物は、あとで名前を変えられる
     if(o.k>=0&&(o.r.name==='e.t.c'||o.r.name==='その他'||o.r.orig==='e.t.c'||o.r.orig==='その他')){
       nm.classList.add('edit');
@@ -579,7 +589,7 @@ function drawKb(){
   $('kbDelBtn').textContent=kbDel?'消すのをやめる':'一覧から消す';$('kbDelBtn').style.visibility=D.kbs.length?'':'hidden';
 }
 function pickKb(v){
-  if(kbKey){const r=kbRec();if(r){if(v)r.kb=v;else delete r.kb}}
+  if(kbKey){const r=kbRec();if(r){if(v){r.kb=v;delete r.nk}else{delete r.kb;r.nk=1}}}
   else{
     D.kb=v;const now=Date.now(),r=D.runs.find(x=>KB.has(x.name));
     if(r&&(r.kb||'')!==v){
@@ -652,13 +662,20 @@ function renderBook(){
   const cb=curBook();$('bkChange').disabled=!reading().length||(reading().length===1&&!!cb);
   $('bkDone').disabled=!curBook();
 }
+// 工番の欄は、付けてよい時間だけ出す。上へ動かした先で出入りしても、見ているボタンは動かさない
+let kbNow=null;
+function showKb(){const on=kbOK(),h=gEls[1].offsetHeight,up=gEls[1].getBoundingClientRect().top<$('top').offsetHeight;kbNow=on;
+  kbBar.style.display=on?'':'none';const dy=gEls[1].offsetHeight-h;if(dy&&up&&window.scrollY>60&&lockY===null)window.scrollBy(0,dy)}
+function kbTick(){const on=kbOK();if(on===kbNow||holds.size)return;
+  const r=D.runs[0];if(on&&r&&KB.has(r.name)&&!r.kb&&!r.nk&&D.kb){r.kb=D.kb;save()}
+  render()}
 function tick(){
   D.runs.forEach(r=>{const t=dur(Date.now()-r.start);
     const b=btns[D.names.indexOf(r.name)];if(b)b.querySelector('.e').textContent=t;
     const w=$('bar').querySelector('.act .t');if(w)w.textContent=t});
   const bt=$('bar').querySelector('.base .t');if(bt&&D.base)bt.textContent=dur(Date.now()-D.base.start);
 }
-setInterval(tick,250);
+setInterval(tick,250);setInterval(kbTick,1000);
 const stuck=()=>$('top').classList.toggle('stuck',window.scrollY>4);window.addEventListener('scroll',stuck,{passive:true});
 let lastDay=dayKey(Date.now());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){const mem=markOf(D);D=load();fix();check('',mem);render()}});
