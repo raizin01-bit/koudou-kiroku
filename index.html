@@ -58,7 +58,7 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 .b{position:relative;overflow:hidden;height:56px;border-radius:14px;border:0;background:#fff;color:#1c1c1e;
  display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
 .b .n{font-size:29px;font-weight:900;line-height:33px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
-.b.long .n{font-size:25px}.b.xl .n{font-size:22px}
+.b.long .n{font-size:25px}.b.xl .n{font-size:22px}.b.two2 .n{font-size:20px;line-height:23px;white-space:pre;text-align:center}.b.two2.on .n{font-size:16px;line-height:18px}.b.two2.on .e{font-size:13px;line-height:15px}#bar .row.two2 .l1{font-size:15px;line-height:20px;white-space:pre}.r .nm.two2{font-size:13px;line-height:16px;white-space:pre}
 /* 二重記録のボタン：内側に線を1本引き、ボタンのふちと合わせて二重に見せる（大きさは変えない） */
 .b.dbl::before{content:'';position:absolute;inset:4px;border:2px solid #1c1c1e;border-radius:10px;pointer-events:none}
 .b.dbl.c9::before,.b.dbl.on::before{border-color:#fff}
@@ -128,6 +128,16 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 /* 病院の下地を始めた時の確認。「持った」を押すまで出しておく（記録はもう始まっている） */
 #askPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:28;padding:0 20px calc(env(safe-area-inset-bottom) + 20px);flex-direction:column;justify-content:center;align-items:stretch;text-align:center}
 #askPanel.show{display:flex}
+#phAsk,#phPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:28;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);flex-direction:column;justify-content:center;align-items:stretch;text-align:center}
+#phAsk.show,#phPanel.show{display:flex}#phPanel{justify-content:flex-start;z-index:29}
+#phAsk .w{color:#d1d1d6;font-size:20px;font-weight:700}#phAsk .q{color:#fff;font-size:46px;line-height:62px;font-weight:900;margin:22px 0 40px}
+#phAsk button,#phPanel button{border:0;border-radius:18px;font-family:inherit;font-weight:900;color:#fff}
+#phGo{height:150px;background:#ff9500;font-size:38px}#phNo{height:64px;background:#636366;font-size:21px;margin-top:22px}
+#phPanel h3{color:#fff;font-size:22px;margin:0 0 14px}#phView{flex:1;min-height:0;overflow-y:auto}
+#phView div{position:relative;margin-bottom:14px}#phView img{width:100%;border-radius:12px;display:block}
+#phView button{position:absolute;right:8px;top:8px;width:48px;height:44px;background:rgba(0,0,0,.65);font-size:20px}
+#phView p{color:#d1d1d6;font-size:18px;margin:40px 0}
+#phBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#phBtns button{height:60px;font-size:20px;background:#636366}#phBtns #phMore{background:#ff9500}#phBtns #phClose{grid-column:1/-1}
 #askWhat{color:#d6e6fb;font-size:22px;font-weight:900}
 #askQ{color:#fff;font-size:42px;line-height:58px;font-weight:900;margin:18px 0 40px;white-space:pre}
 #askPanel button{border:0;border-radius:18px;font-family:inherit;font-weight:900;color:#fff}
@@ -211,6 +221,9 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="symBtns"><button id="symOk">決める</button><button id="symCancel">やめる</button></div>
 </div>
 <div id="askPanel"><div id="askWhat"></div><div id="askQ"></div><select id="askFor"></select><button id="askYes">持った</button><button id="askNo">今回はいらない</button></div>
+<div id="phAsk"><div class="w" id="phWhat"></div><div class="q">写真は<br>撮った？</div><button id="phGo">写真を撮る</button><button id="phNo">今回は撮らない</button></div>
+<div id="phPanel"><h3 id="phTitle"></h3><div id="phView"></div><div id="phBtns"><button id="phMore">写真を撮る</button><button id="phPick">写真から選ぶ</button><button id="phClose">閉じる</button></div></div>
+<input id="phCam" type="file" accept="image/*" capture="environment" hidden><input id="phLib" type="file" accept="image/*" hidden>
 <div id="kbPanel" class="pick">
  <h3 id="kbTitle"></h3>
  <div id="kbNote" class="note"></div>
@@ -233,18 +246,18 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v32';
+const VER='v33';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
-const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記','メモ','休憩','待機','雑談','診察','マック投薬','e.t.c']],
+const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','おやつ','薬/サプリ','準備','歯磨き','着替え','家事','料理','洗濯','買い物','そうじ','整理整頓','風呂','家計簿','日記','メモ','休憩','待機','雑談','診察','マック投薬','e.t.c']],
  ['仕事','c2',['通勤','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
  ['楽しみ','c5',['読書１','読書２','テレビ','映画','飲酒']],
  ['休む','c3',['何もしない','仮眠','瞑想']],
  ['外・体','c4',['マック散歩','散歩','運動','移動']],
- ['たまに','c10',['不調就寝','散髪','図書館']]];
+ ['たまに','c10',['不調就寝','散髪','図書館','健康チェッカー/採血作業']]];
 const BCLS={'e.t.c':'c7'};
 // 下地（何のために）。変えるか終わらせるまで続く。行動（何をしている）は、その上に1つだけ
 const BASES=['仕事','日常','健康','勉強','調べもの','作る','楽しみ','趣味','遊び','休む','就寝','外出','献血','病院人','病院犬','残業'];
@@ -252,6 +265,8 @@ const BASES=['仕事','日常','健康','勉強','調べもの','作る','楽し
 // 始めた時に忘れ物を聞く下地
 const ASK={'病院人':'診察券は\n持った？','病院犬':'診察券は\n持った？','献血':'ハンカチを\n持った？\n忘れ物は\nない？','外出':'ハンカチを\n持った？\n忘れ物は\nない？'};
 const KB=new Set(['通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','仕事その他']);
+// 始めた時に写真を聞く行動。数字は残す大きさ（長い辺）と画質
+const PHO={'ごはん':[1600,.8],'お茶':[1600,.8],'おやつ':[1600,.8],'薬/サプリ':[2400,.85]};
 // 勤務時間（分）。工番はこの中だけ。下地が「残業」の間は、いつでも付く
 const WORK=[[510,600],[610,720],[770,900],[910,1060]];
 // a〜b の間に、工番を付けてよい時間があるか
@@ -265,11 +280,13 @@ const LABEL={'通勤':'つうきん','歯磨き':'はみがき','着替え':'き
  '遊び':'あそび','何もしない':'なにもしない','瞑想':'めいそう'};
 // ボタンの上だけ短く出す（帯と一覧では「仕事その他」）
 const BTXT={'仕事その他':'その他'};
+// 2行で出す名前
+const TWO={'健康チェッカー/採血作業':'健康チェッカー\n採血作業'};
 const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=12;
+const NAMES_VER=13;
 const KEY='koudou_kiroku';
 let badLoad='';
 function load(){let raw=null;try{raw=localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.recs)return d}catch(e){}
@@ -285,6 +302,7 @@ function fix(){
   if(!D.memos)D.memos=[];  // プチメモ
   if(!D.syms)D.syms=SYM_DEF.slice();
   if(!D.gos)D.gos=['市内に買い物','出雲大社']; // 外出の目的の一覧
+  if(!D.photos)D.photos=[]; // 写真の一覧（中身は別の入れ物 koudou_photos）
   if(!D.log)D.log=[];      // 動作の記録（起動・おかしな所）
   if(!D.cur){D.cur={'読書１':D.curBook||null,'読書２':null};delete D.curBook}
   // v10 までの「記録中は1つ」から「いくつでも」へ
@@ -387,7 +405,7 @@ function press(name,via,f){
     const r={name,start:now,how:via};if(D.base)r.bs=D.base.name;if(f)r.hf=f;
     if(isRead(name)){const b=curOf(name);if(b)r.book=b.title}
     if(KB.has(name)&&D.kb&&kbOK())r.kb=D.kb;
-    D.runs.push(r);
+    D.runs.push(r);if(PHO[name])D.pask={name,start:now};
     toast(lb(name)+' 開始'+(r.kb?'（'+r.kb+'）':'')+(ended.length?'\n'+ended.map(r=>lb(r.name)).join('・')+' 終了':''));
     if(KB.has(name)&&!r.kb&&kbOK())setTimeout(()=>openKb(),0);
   }
@@ -476,14 +494,55 @@ $('askFor').onchange=()=>{const k=$('askFor').value;if(!isGo())return;
   else if(k)D.base.sub=k.slice(1);else delete D.base.sub;
   save();render()};
 
+// 写真。中身は IndexedDB に入れ、まだ送っていない分は、すぐ送れるように手元にも持つ
+const phBuf={};
+const phDB=()=>new Promise((ok,ng)=>{const q=indexedDB.open('koudou_photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)});
+async function phDo(mode,fn){const db=await phDB();try{return await new Promise((ok,ng)=>{const t=db.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ng(t.error)})}finally{db.close()}}
+const phGet=id=>phBuf[id]?Promise.resolve(phBuf[id]):phDo('readonly',s=>s.get(id));
+const phOf=r=>D.photos.filter(p=>p.rs===r.start&&p.rn===r.name);
+async function phLoad(){for(const p of D.photos)if(!p.sent&&!phBuf[p.id])try{const b=await phDo('readonly',s=>s.get(p.id));if(b)phBuf[p.id]=b}catch(e){}}
+async function phShrink(file,name){
+  const u=URL.createObjectURL(file);
+  try{const im=new Image();await new Promise((ok,ng)=>{im.onload=ok;im.onerror=()=>ng(new Error('写真を開けない'));im.src=u});
+    const[max,ql]=PHO[name]||[1600,.8],k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',ql));if(!b)throw new Error('小さくできない');return await b.arrayBuffer()}
+  finally{URL.revokeObjectURL(u)}}
+let phTo=null,phBusy=false;
+function phOpen(input,to){if(phBusy)return;phTo={name:to.name,start:to.start};input.value='';input.click()}
+async function phTake(input){
+  const f=input.files&&input.files[0],to=phTo;if(!f||!to||phBusy)return;phBusy=true;toast('写真を入れています…',9000);
+  try{const b=await phShrink(f,to.name),d=new Date(to.start);
+    const base=dayKey(to.start)+'_'+p2(d.getHours())+p2(d.getMinutes())+'_'+to.name.replace(/[\/\\:*?"<>|]/g,'');let n=1,fn;
+    do{fn=base+(n>1?'_'+n:'')+'.jpg';n++}while(D.photos.some(p=>p.fn===fn));
+    const id=Date.now()+'_'+Math.random().toString(36).slice(2,7);await phDo('readwrite',s=>s.put(b,id));phBuf[id]=b;
+    D.photos.push({id,fn,rs:to.start,rn:to.name,at:Date.now()});if(D.pask&&D.pask.start===to.start)delete D.pask;
+    save();render();if($('phPanel').classList.contains('show'))phShow(to);toast('写真を入れました')}
+  catch(e){note('写真の失敗',String(e&&(e.message||e.name)||e));save();toast('写真を入れられませんでした。もう一度撮ってください',4000)}
+  phBusy=false}
+$('phCam').onchange=()=>phTake($('phCam'));$('phLib').onchange=()=>phTake($('phLib'));
+$('phGo').onclick=()=>{if(D.pask&&Date.now()-D.pask.start>=700)phOpen($('phCam'),D.pask)};
+$('phNo').onclick=()=>{if(!D.pask||phBusy||Date.now()-D.pask.start<700)return;note('写真の確認','今回は撮らない（'+D.pask.name+'）');delete D.pask;save();render()};
+let phR=null,phUrls=[];
+async function phShow(r){phR={name:r.name,start:r.start};phUrls.forEach(u=>URL.revokeObjectURL(u));phUrls=[];
+  $('phTitle').textContent=lb(r.name)+' '+hm(r.start)+' の写真';const V=$('phView'),L=phOf(r);$('phPanel').classList.add('show');
+  const els=[];for(const p of L){const d=document.createElement('div');let b=null;try{b=await phGet(p.id)}catch(e){}
+    if(b){const im=document.createElement('img');im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));phUrls.push(im.src);d.appendChild(im)}else{const q=document.createElement('p');q.textContent='この写真は読めませんでした';d.appendChild(q)}
+    const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{if(confirm('この写真を消しますか？')){phDel([p]);save();render();phShow(r)}};d.appendChild(x);els.push(d)}
+  if(!phR||phR.start!==r.start)return;V.replaceChildren(...els);if(!L.length)V.innerHTML='<p>まだ写真はありません</p>';$('phMore').textContent=L.length?'撮り足す':'写真を撮る'}
+function phDel(L){L.forEach(p=>{D.photos=D.photos.filter(x=>x.id!==p.id);delete phBuf[p.id];phDo('readwrite',s=>s.delete(p.id)).catch(()=>{})})}
+$('phMore').onclick=()=>phR&&phOpen($('phCam'),phR);$('phPick').onclick=()=>phR&&phOpen($('phLib'),phR);
+$('phClose').onclick=()=>{phR=null;$('phPanel').classList.remove('show')};
+
 function render(){
+  $('phAsk').classList.toggle('show',!!D.pask);$('phWhat').textContent=D.pask?lb(D.pask.name)+' を始めました':'';
   $('askPanel').classList.toggle('show',!!(D.ask&&D.base));$('askWhat').textContent=D.base?bl(D.base.name)+' を始めました':'';$('askQ').textContent=D.base&&ASK[D.base.name]||'';
   $('askPanel').classList.toggle('go',isGo());$('askNo').textContent=isGo()?'押しまちがい（外出を取り消す）':'今回はいらない';$('askYes').classList.toggle('off',isGo()&&!D.base.sub);drawFor();
   const gy=$('grid').offsetTop;
   scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.lastChild.textContent=l?hm(l.start):'まだ';t.classList.toggle('no',!l);
     if(!w.classList.contains('drag'))setKnob(w,l?l.score:0)});
   kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);showKb();
-  D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=BTXT[n]||lb(n);
+  D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=TWO[n]||BTXT[n]||lb(n);b.classList.toggle('two2',!!TWO[n]);
     const on=!!runOf(n);b.classList.toggle('on',on);b.querySelector('.e').style.display=on?'':'none'});
   BASES.forEach(n=>bsEls[n].classList.toggle('on',!!D.base&&D.base.name===n));
   // 記録中の帯：上の段が下地、下の段が行動。段を長押しすると、それだけ終わる
@@ -491,7 +550,7 @@ function render(){
   [['下地',D.base],['行動',D.runs[0]]].forEach(([k,r],i)=>{const w=document.createElement('div');
     w.className='row '+(i?'act':'base')+(r?' on':' idle')+(r&&lb(r.name).length>4?' long':'')+(r&&lb(r.name).length>6?' xl':'');
     w.innerHTML='<div class="k">'+k+'</div><div><div class="l1"></div></div>'+(r?'<div class="t"></div><div class="stop">終了</div>':'');
-    w.querySelector('.l1').textContent=r?lb(r.name):'なし';
+    w.querySelector('.l1').textContent=r?TWO[r.name]||lb(r.name):'なし';w.classList.toggle('two2',!!(r&&TWO[r.name]));
     const l2=r&&(r.kb&&kbOK()?'工番 '+r.kb:!i&&r.sub||'');
     if(r){if(l2){w.classList.add('kbn');const q=document.createElement('div');q.className='l2';q.textContent=l2;w.children[1].appendChild(q)}
       hold(w,f=>i?press(r.name,'上の帯',f):pressBase(r.name,'上の帯',f))}
@@ -542,6 +601,9 @@ function render(){
     if(o.r.name==='不調就寝'){nm.textContent=o.r.sub?'不調就寝：'+o.r.sub:'不調就寝＋症状';nm.classList.add('edit');nm.onclick=()=>openSym(o.r)}
     // 仕事内容は、あとから工番を変えられる
     if(KB.has(o.r.name)&&(o.r.kb||kbOver(o.r.start,o.r.end||Date.now(),o.r.bs))){nm.textContent=lb(o.r.name)+(o.r.kb?'：'+o.r.kb:'＋工番');nm.classList.add('edit');nm.onclick=()=>openKb(o.r)}
+    if(TWO[o.r.name]&&!o.r.b){nm.textContent=TWO[o.r.name];nm.classList.add('two2')}
+    // 写真を見る・あとから撮る
+    if(PHO[o.r.name]&&!o.r.b){const n=phOf(o.r).length;nm.textContent=lb(o.r.name)+(n?'：写真'+n+'枚':'＋写真');if(nm.textContent.length>8)nm.style.fontSize='12px';nm.classList.add('edit');nm.onclick=()=>phShow(o.r)}
     // 「その他」で記録した物は、あとで名前を変えられる
     if(o.k>=0&&(o.r.name==='e.t.c'||o.r.name==='その他'||o.r.orig==='e.t.c'||o.r.orig==='その他')){
       nm.classList.add('edit');
@@ -549,7 +611,7 @@ function render(){
         const r=D.recs[o.k];r.orig='e.t.c';r.name=s;save();render();toast('名前を「'+s+'」にしました')};
     }
     const x=document.createElement('button');x.className='x';x.textContent=o.k<0?'':'✕';
-    if(o.k>=0)x.onclick=()=>{if(confirm(lb(o.r.name)+' '+hm(o.r.start)+'〜'+hm(o.r.end)+' を消しますか？')){D.recs.splice(o.k,1);save();render()}};
+    if(o.k>=0)x.onclick=()=>{if(confirm(lb(o.r.name)+' '+hm(o.r.start)+'〜'+hm(o.r.end)+' を消しますか？'+(phOf(o.r).length?'（写真も消えます）':''))){phDel(phOf(o.r));if(D.pask&&D.pask.start===o.r.start)delete D.pask;D.recs.splice(o.k,1);save();render()}};
     d.appendChild(x);L.appendChild(d)});
 }
 // 症状を選ぶ画面
@@ -768,24 +830,29 @@ $('addOk').onclick=()=>{
   toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました')};
 
 const ft=f=>f?'｜指'+(f.s||'?')+'秒・ずれ'+f.m+(f.c?'・画面を動かした直後':''):'';
+let phSkip=false;
 $('send').onclick=async()=>{
   if(!D.recs.length&&!D.memos.length&&!D.scores.length){toast('記録がありません');return}
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
   const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
-  let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ,点,始め方,終わり方,下地\r\n';
-  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score})),D.log.map(m=>({name:'動作',start:m.t,end:m.t,text:m.k+'｜'+m.x}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.b?'下地':r.name)+','+q(r.b?r.name+(r.sub?'（'+r.sub+'）':''):r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+','+q(r.how?r.how+ft(r.hf):'')+','+q(r.why?r.why+ft(r.wf):'')+','+q(r.bs)+'\r\n'});
+  let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ,点,始め方,終わり方,下地,写真\r\n';
+  D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score})),D.log.map(m=>({name:'動作',start:m.t,end:m.t,text:m.k+'｜'+m.x}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.b?'下地':r.name)+','+q(r.b?r.name+(r.sub?'（'+r.sub+'）':''):r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+','+q(r.how?r.how+ft(r.hf):'')+','+q(r.why?r.why+ft(r.wf):'')+','+q(r.bs)+','+q(r.b?'':phOf(r).map(p=>p.fn).join(' '))+'\r\n'});
   const n=new Date();
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
+  // まだ送っていない写真を、古い方から15枚まで一緒に送る（記録中の物の写真は、記録が終わってから）
+  const W=D.photos.filter(p=>!p.sent&&phBuf[p.id]&&!D.runs.some(r=>r.start===p.rs)),PS=W.slice(0,15),pf=PS.map(p=>new File([phBuf[p.id]],p.fn,{type:'image/jpeg'}));
   try{
+    if(pf.length&&!phSkip&&navigator.canShare&&navigator.canShare({files:[file,...pf]})){await navigator.share({files:[file,...pf]});
+      PS.forEach(p=>{p.sent=Date.now();delete phBuf[p.id]});D.recs.forEach(r=>r.sent=true);save();toast('写真'+PS.length+'枚と一緒に送りました'+(W.length>PS.length?'（残り'+(W.length-PS.length)+'枚は次）':''),3000);return}
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn});}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=fn;a.click();}
     D.recs.forEach(r=>r.sent=true);save();toast('ファイルを作りました');
-  }catch(e){if(e.name!=='AbortError')toast('送れませんでした')}
+  }catch(e){if(e.name==='AbortError')return;if(pf.length&&!phSkip){phSkip=true;note('写真の失敗','送る：'+(e.message||e.name));save();toast('写真と一緒には送れませんでした。もう一度「送る」を押すと、記録だけ送ります',5000)}else toast('送れませんでした')}
 };
 
 check('起動');
-render();
+render();phLoad();
 
 // 版の番号と、自動の切り替え：開いた時・戻ってきた時に、新しい版が出ていれば読み直す
 $('ver').textContent=VER;
