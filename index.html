@@ -136,6 +136,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #phPanel h3{color:#fff;font-size:22px;margin:0 0 14px}#phView{flex:1;min-height:0;overflow-y:auto}
 #phView div{position:relative;margin-bottom:14px}#phView img{width:100%;border-radius:12px;display:block}
 #phView button{position:absolute;right:8px;top:8px;width:48px;height:44px;background:rgba(0,0,0,.65);font-size:20px}
+#phView .rs{right:auto;left:8px;top:auto;bottom:8px;width:auto;height:44px;padding:0 16px;font-size:17px}#phView .rs.w{background:#ff9500}
 #phView p{color:#d1d1d6;font-size:18px;margin:40px 0}
 #phBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#phBtns button{height:60px;font-size:20px;background:#636366}#phBtns #phMore{background:#ff9500}#phBtns #phClose{grid-column:1/-1}
 #askWhat{color:#d6e6fb;font-size:22px;font-weight:900}
@@ -189,6 +190,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #scanBtns button{flex:1;height:44px;border:0;border-radius:10px;font-size:16px;font-weight:700}
 #isbnGo{background:#007aff;color:#fff}
 #scanClose{background:#636366;color:#fff}
+.bs.top1{grid-column:1/-1;font-size:27px}
 </style>
 </head>
 <body>
@@ -246,7 +248,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v33';
+const VER='v34';
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -260,7 +262,7 @@ const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お�
  ['たまに','c10',['不調就寝','散髪','図書館','健康チェッカー/採血作業']]];
 const BCLS={'e.t.c':'c7'};
 // 下地（何のために）。変えるか終わらせるまで続く。行動（何をしている）は、その上に1つだけ
-const BASES=['仕事','日常','健康','勉強','調べもの','作る','楽しみ','趣味','遊び','休む','就寝','外出','献血','病院人','病院犬','残業'];
+const BASES=['日常','仕事','健康','勉強','調べもの','作る','楽しみ','趣味','遊び','休む','就寝','外出','献血','病院人','病院犬','残業'];
 // 工番を付けられる仕事内容
 // 始めた時に忘れ物を聞く下地
 const ASK={'病院人':'診察券は\n持った？','病院犬':'診察券は\n持った？','献血':'ハンカチを\n持った？\n忘れ物は\nない？','外出':'ハンカチを\n持った？\n忘れ物は\nない？'};
@@ -302,6 +304,8 @@ function fix(){
   if(!D.memos)D.memos=[];  // プチメモ
   if(!D.syms)D.syms=SYM_DEF.slice();
   if(!D.gos)D.gos=['市内に買い物','出雲大社']; // 外出の目的の一覧
+  if(D.photos&&!D.phFix)D.photos.forEach(p=>{p.sent=0}); // v33 で送り直せなかった分を、もう一度だけ送る
+  D.phFix=1;
   if(!D.photos)D.photos=[]; // 写真の一覧（中身は別の入れ物 koudou_photos）
   if(!D.log)D.log=[];      // 動作の記録（起動・おかしな所）
   if(!D.cur){D.cur={'読書１':D.curBook||null,'読書２':null};delete D.curBook}
@@ -462,7 +466,7 @@ function score(k,n){
 const bsEls={};
 {const h=document.createElement('div');h.className='gh';h.id='baseHead';h.textContent='下地（何のために）';grid.appendChild(h);
  const w=document.createElement('div');w.className='g3';grid.appendChild(w);
- BASES.forEach(n=>{const b=document.createElement('button');b.className='bs'+(n.length>3?' s':'');b.textContent=lb(n);hold(b,f=>pressBase(n,'ボタン',f));w.appendChild(b);bsEls[n]=b})}
+ BASES.forEach(n=>{const b=document.createElement('button');b.className='bs'+(n.length>3?' s':'')+(n===BASES[0]?' top1':'');b.textContent=lb(n);hold(b,f=>pressBase(n,'ボタン',f));w.appendChild(b);bsEls[n]=b})}
 
 GROUPS.forEach(g=>{const h=document.createElement('div');h.className='gh';h.textContent=g[0];grid.appendChild(h);
   const w=document.createElement('div');w.className='gg';grid.appendChild(w);gEls.push(w)});
@@ -500,7 +504,9 @@ const phDB=()=>new Promise((ok,ng)=>{const q=indexedDB.open('koudou_photos',1);q
 async function phDo(mode,fn){const db=await phDB();try{return await new Promise((ok,ng)=>{const t=db.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ng(t.error)})}finally{db.close()}}
 const phGet=id=>phBuf[id]?Promise.resolve(phBuf[id]):phDo('readonly',s=>s.get(id));
 const phOf=r=>D.photos.filter(p=>p.rs===r.start&&p.rn===r.name);
-async function phLoad(){for(const p of D.photos)if(!p.sent&&!phBuf[p.id])try{const b=await phDo('readonly',s=>s.get(p.id));if(b)phBuf[p.id]=b}catch(e){}}
+// 送り先をまちがえた時のため、送ってから30分は「送る」のたびに同じ写真も出す
+const phDue=p=>!p.sent||Date.now()-p.sent<1800000;
+async function phLoad(){for(const p of D.photos)if(phDue(p)&&!phBuf[p.id])try{const b=await phDo('readonly',s=>s.get(p.id));if(b)phBuf[p.id]=b}catch(e){}}
 async function phShrink(file,name){
   const u=URL.createObjectURL(file);
   try{const im=new Image();await new Promise((ok,ng)=>{im.onload=ok;im.onerror=()=>ng(new Error('写真を開けない'));im.src=u});
@@ -528,7 +534,9 @@ async function phShow(r){phR={name:r.name,start:r.start};phUrls.forEach(u=>URL.r
   $('phTitle').textContent=lb(r.name)+' '+hm(r.start)+' の写真';const V=$('phView'),L=phOf(r);$('phPanel').classList.add('show');
   const els=[];for(const p of L){const d=document.createElement('div');let b=null;try{b=await phGet(p.id)}catch(e){}
     if(b){const im=document.createElement('img');im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));phUrls.push(im.src);d.appendChild(im)}else{const q=document.createElement('p');q.textContent='この写真は読めませんでした';d.appendChild(q)}
-    const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{if(confirm('この写真を消しますか？')){phDel([p]);save();render();phShow(r)}};d.appendChild(x);els.push(d)}
+    const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{if(confirm('この写真を消しますか？')){phDel([p]);save();render();phShow(r)}};d.appendChild(x);
+    if(b){const y=document.createElement('button'),w=()=>{y.className='rs'+(p.sent?'':' w');y.textContent=p.sent?'もう一度送る':'次の「送る」で出ます'};w();y.onclick=()=>{if(!p.sent)return;p.sent=0;phBuf[p.id]=b;save();w();toast('次の「送る」で一緒に出ます')};d.appendChild(y)}
+    els.push(d)}
   if(!phR||phR.start!==r.start)return;V.replaceChildren(...els);if(!L.length)V.innerHTML='<p>まだ写真はありません</p>';$('phMore').textContent=L.length?'撮り足す':'写真を撮る'}
 function phDel(L){L.forEach(p=>{D.photos=D.photos.filter(x=>x.id!==p.id);delete phBuf[p.id];phDo('readwrite',s=>s.delete(p.id)).catch(()=>{})})}
 $('phMore').onclick=()=>phR&&phOpen($('phCam'),phR);$('phPick').onclick=()=>phR&&phOpen($('phLib'),phR);
@@ -841,10 +849,11 @@ $('send').onclick=async()=>{
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
   // まだ送っていない写真を、古い方から15枚まで一緒に送る（記録中の物の写真は、記録が終わってから）
-  const W=D.photos.filter(p=>!p.sent&&phBuf[p.id]&&!D.runs.some(r=>r.start===p.rs)),PS=W.slice(0,15),pf=PS.map(p=>new File([phBuf[p.id]],p.fn,{type:'image/jpeg'}));
+  D.photos.forEach(p=>{if(!phDue(p))delete phBuf[p.id]});
+  const W=D.photos.filter(p=>phDue(p)&&phBuf[p.id]&&!D.runs.some(r=>r.start===p.rs)).sort((a,b)=>!!a.sent-!!b.sent),PS=W.slice(0,15),pf=PS.map(p=>new File([phBuf[p.id]],p.fn,{type:'image/jpeg'}));
   try{
     if(pf.length&&!phSkip&&navigator.canShare&&navigator.canShare({files:[file,...pf]})){await navigator.share({files:[file,...pf]});
-      PS.forEach(p=>{p.sent=Date.now();delete phBuf[p.id]});D.recs.forEach(r=>r.sent=true);save();toast('写真'+PS.length+'枚と一緒に送りました'+(W.length>PS.length?'（残り'+(W.length-PS.length)+'枚は次）':''),3000);return}
+      PS.forEach(p=>{if(!p.sent)p.sent=Date.now()});D.recs.forEach(r=>r.sent=true);save();toast('写真'+PS.length+'枚と一緒に出しました'+(W.length>PS.length?'（残り'+(W.length-PS.length)+'枚は次）':''),3000);return}
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn});}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=fn;a.click();}
     D.recs.forEach(r=>r.sent=true);save();toast('ファイルを作りました');
