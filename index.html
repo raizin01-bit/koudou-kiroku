@@ -40,7 +40,7 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 #bar .stop{margin-left:10px;width:52px;height:36px;border-radius:9px;background:#fff;color:#b35c00;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center}
 #bar .row::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
 #bar .row.hold{background:rgba(0,0,0,.12)}
-#bar .row.hold::after{width:100%;transition:width .5s linear}
+#bar .row.hold::after{width:100%;transition:width .4s linear}
 /* 読書の本 */
 #bookPanel{display:none;margin-top:8px;background:#fff;color:#000;border-radius:12px;padding:10px 12px}
 #bookPanel.show{display:block}
@@ -71,13 +71,13 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 .bs::before{content:'';position:absolute;inset:4px;border:2px solid #1c1c1e;border-radius:10px;pointer-events:none}
 .bs.on{background:#1c5fb0;color:#fff}.bs.on::before{border-color:#fff}
 .bs::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
-.bs.hold{filter:brightness(.88)}.bs.hold::after{width:100%;transition:width .5s linear}
+.bs.hold{filter:brightness(.88)}.bs.hold::after{width:100%;transition:width .4s linear}
 .b .e{font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
 .c1{background:#d6f0d6}.c2{background:#d6e6fb}.c3{background:#e6dcf5}.c4{background:#faf0c2}.c5{background:#d2f0f5}.c6{background:#f8d8d8}.c7{background:#e3e3e8}.c8{background:#4b2a86;color:#fff}.c9{background:#12606b;color:#fff}.c10{background:#f3dcc4}
 .b.on{background:#ff9500;color:#fff}
 .b::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
 .b.hold{filter:brightness(.88)}
-.b.hold::after{width:100%;transition:width .5s linear}
+.b.hold::after{width:100%;transition:width .4s linear}
 #hint{margin-top:10px;font-size:13px;line-height:20px;color:#c7c7cc;white-space:nowrap}
 h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #listHead{display:flex;align-items:center;justify-content:space-between;margin:22px 0 8px}
@@ -278,7 +278,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v40';
+const VER='v41';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -460,7 +460,7 @@ function press(name,via,f){
   $('bookList').classList.remove('show');
   save();render();
 }
-// 長押し（0.5秒）で反応。動いたら（スクロール）取り消し
+// 長押し（0.4秒）で反応。動いたら（スクロール）取り消し
 let lastScroll=0;window.addEventListener('scroll',()=>{lastScroll=Date.now()},{passive:true});
 const holds=new Set();
 function hold(b,fn){
@@ -474,7 +474,7 @@ function hold(b,fn){
       f={s:0,m:mv};if(sc)f.c=1;
       if(NB)NB.buzz(25);
       const g=f;const done=()=>{window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',done);if(f===g)up()};
-      window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done);fn(g)},500)});
+      window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done);fn(g)},400)});
   b.addEventListener('pointermove',e=>{const m=Math.round(Math.max(Math.abs(e.clientX-sx),Math.abs(e.clientY-sy)));if(m>mv)mv=m;if(tm&&m>10)cancel()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(tm)cancel()}));
   b.addEventListener('contextmenu',e=>e.preventDefault());
