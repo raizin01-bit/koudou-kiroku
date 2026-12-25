@@ -278,7 +278,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v44';
+const VER='v46';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -370,10 +370,11 @@ const MARK=KEY+'_mark2';
 const markOf=d=>JSON.stringify([d.base?[d.base.name,d.base.start]:0,(d.runs||[]).map(r=>[r.name,r.start]),(d.recs||[]).length]);
 const runsTxt=d=>(d.base?'下地 '+d.base.name+' '+hm(d.base.start)+'・':'')+((d.runs||[]).map(r=>r.name+' '+hm(r.start)).join('・')||'なし');
 function note(k,x){D.log.push({t:Date.now(),k,x});if(D.log.length>400)D.log=D.log.slice(-400)}
+let svOk=true; // さっきの保存がうまくいったか
 function save(){
-  try{const j=JSON.stringify(D);localStorage.setItem(KEY,j);localStorage.setItem(MARK,markOf(D));
+  svOk=true;try{const j=JSON.stringify(D);localStorage.setItem(KEY,j);localStorage.setItem(MARK,markOf(D));
     if(localStorage.getItem(KEY)!==j||NB&&!NB.save(j))throw new Error('書いた物と違う')}
-  catch(e){note('保存失敗',String(e&&e.name||e));toast('保存できませんでした')}
+  catch(e){svOk=false;note('保存失敗',String(e&&e.name||e));toast('保存できませんでした')}
   lkShow();nbSoon()}
 // 開いた時・戻った時：前に保存した形と同じかを確かめる
 function check(k,mem){
@@ -463,6 +464,8 @@ function press(name,via,f){
 // 長押し（0.4秒）で反応。動いたら（スクロール）取り消し
 let lastScroll=0;window.addEventListener('scroll',()=>{lastScroll=Date.now()},{passive:true});
 const holds=new Set();
+// 軽く押すボタンの振動（メモの保存・点数）：記録に残ったら1回
+const bz=()=>{if(NB){if(NB.api()>=3)NB.hap(1);else NB.buzz(25)}};
 function hold(b,fn){
   let tm=null,sx=0,sy=0,t0=0,mv=0,sc=0,f=null;
   const cancel=()=>{if(tm){clearTimeout(tm);tm=null}holds.delete(cancel);b.classList.remove('hold')};
@@ -472,9 +475,9 @@ function hold(b,fn){
     tm=setTimeout(()=>{tm=null;holds.delete(cancel);b.classList.remove('hold');
       const d=Date.now()-t0;if(d>1500||document.hidden){note('無効にした長押し',(b.textContent||'').trim().slice(0,20)+' '+Math.round(d/100)/10+'秒遅れ');save();return}
       f={s:0,m:mv};if(sc)f.c=1;
-      if(NB)NB.buzz(25);
+      const z=()=>D.runs.concat(D.base||[]).map(r=>r.start+r.name),z0=NB?z():0; // 振動：始まったら1回、終わっただけなら2回
       const g=f;const done=()=>{window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',done);if(f===g)up()};
-      window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done);fn(g)},400)});
+      window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done);fn(g);if(NB){if(NB.api()>=3)NB.hap(z().some(x=>!z0.includes(x))?1:2);else NB.buzz(25)}},400)});
   b.addEventListener('pointermove',e=>{const m=Math.round(Math.max(Math.abs(e.clientX-sx),Math.abs(e.clientY-sy)));if(m>mv)mv=m;if(tm&&m>10)cancel()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(tm)cancel()}));
   b.addEventListener('contextmenu',e=>e.preventDefault());
@@ -506,7 +509,7 @@ const lastScore=k=>D.scores.filter(x=>x.kind===k&&dayKey(x.start)===dayKey(Date.
 function score(k,n){
   const now=Date.now(),l=lastScore(k);
   if(l&&now-l.start<300000)l.score=n;else D.scores.push({kind:k,start:now,score:n});
-  save();render();toast(k+' '+n+'点')}
+  save();render();if(svOk){toast(k+' '+n+'点');bz()}}
 // 下地のボタン（スライダーの下、行動の上）
 const bsEls={};
 {const h=document.createElement('div');h.className='gh';h.id='baseHead';h.textContent='下地（何のために）';grid.appendChild(h);
@@ -777,7 +780,7 @@ $('memoOk').onclick=()=>{
   closeMemo();
   if(mEdit){const m=D.memos.find(x=>x.start===mStart);if(m)m.text=t}
   else{D.memos.push({start:mStart,end:Date.now(),text:t});delete D.draft}
-  save();render();toast('メモを保存しました')};
+  save();render();if(svOk){toast('メモを保存しました');bz()}};
 $('memoCancel').onclick=()=>{
   if(!mEdit&&$('memoText').value.trim()&&!confirm('書いたメモを捨てますか？'))return;
   closeMemo();if(!mEdit){delete D.draft;save()}};
