@@ -294,7 +294,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v55';
+const VER='v56';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -310,7 +310,7 @@ if(NB){
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
-const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','おやつ','薬/サプリ','準備','歯磨き','着替え','ふとん','料理','皿洗い','洗濯','買い物','そうじ','片付け','整理整頓','風呂','家計簿','日記','メモ','待機','雑談','診察','マック投薬','e.t.c']],
+const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','おやつ','薬/サプリ','準備','歯磨き','着替え','ふとん','料理','皿洗い','洗濯','買い物','そうじ','片付け','整理整頓','探し物','風呂','家計簿','日記','メモ','待機','雑談','診察','マック投薬','e.t.c']],
  ['仕事','c2',['通勤','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
@@ -346,7 +346,7 @@ const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=16;
+const NAMES_VER=17;
 const KEY='koudou_kiroku';
 let badLoad='';
 function load(){let raw=null;try{raw=NB&&NB.load()||localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.recs)return d}catch(e){}
