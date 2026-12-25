@@ -16,7 +16,7 @@
 html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{padding:calc(env(safe-area-inset-top) + 292px) 16px calc(env(safe-area-inset-bottom) + 104px)}
+body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 #ver{font-size:13px;font-weight:700;color:#6e6e73;margin-left:8px}
@@ -177,10 +177,10 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .r.on{color:#ff9500;font-weight:700}
 .r.bs1{color:#1c5fb0;font-weight:700}
 #empty{color:#c7c7cc;font-size:15px;padding:4px 2px}
-/* 下の帯：いつも同じ所にある。左2つ＝よく使う物、右2つ＝さっき使った物 */
-#qk{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:8px 16px calc(env(safe-area-inset-bottom) + 10px);background:#3a3a3c;border-top:2px solid #aeaeb2}
-#qk .b{height:58px;padding:0;min-width:0}#qk .b .n{white-space:pre;text-align:center;max-width:100%;overflow:visible}#qk .b.nil{visibility:hidden}
-#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);
+/* 固定の所の一番下の4つ。手のひら側（右）から、よく使う物2つ、さっき使った物2つ */
+#qk{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:8px}
+#qk .b{height:54px;padding:0;min-width:0}#qk .b .n{white-space:pre;text-align:center;max-width:100%;overflow:visible}#qk .b.nil{visibility:hidden}
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);
  background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
 /* バーコード読み取り */
 #scan{display:none;position:fixed;inset:0;background:#000;z-index:20;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px)}
@@ -215,14 +215,14 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <header><h1>行動記録<span id="ver"></span></h1><button id="send">送る</button></header>
 <div id="bar"></div>
 <button id="memoBtn">プチメモ</button>
-<div id="sc"></div></div>
+<div id="sc"></div>
+<div id="qk"></div></div>
 <div id="bookPanel">
  <div id="bookTitle"></div>
  <div id="bookBtns"><button id="bkChange">本の一覧</button><button id="bkNew">新しい本</button><button id="bkDone">読了</button></div>
  <div id="bookList"></div>
 </div>
 <div id="grid"></div>
-<div id="qk"></div>
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
@@ -278,7 +278,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v41';
+const VER='v42';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -587,14 +587,14 @@ function phDel(L){L.forEach(p=>{D.photos=D.photos.filter(x=>x.id!==p.id);delete 
 $('phMore').onclick=()=>phR&&phOpen($('phCam'),phR);$('phPick').onclick=()=>phR&&phOpen($('phLib'),phR);
 $('phClose').onclick=()=>{phR=null;$('phPanel').classList.remove('show')};
 
-// 下の帯：よく使う順は、残っている記録（1週間ほど）の回数で決める。さっき使った物は、今の物と左の2つを除いた新しい順
-const qkB=[0,1,2,3].map(()=>{const b=document.createElement('button');b.innerHTML='<div class="n"></div>';hold(b,f=>{if(b.dataset.n)press(b.dataset.n,'下の帯',f)});$('qk').appendChild(b);return b});
+// 4つのボタン：よく使う順は、残っている記録（1週間ほど）の回数で決める。さっき使った物は、今の物とよく使う2つを除いた新しい順
+const qkB=[0,1,2,3].map(()=>{const b=document.createElement('button');b.innerHTML='<div class="n"></div>';hold(b,f=>{if(b.dataset.n)press(b.dataset.n,'4つのボタン',f)});$('qk').appendChild(b);return b});
 function qkNames(){
   const c={},L=D.recs.concat(D.runs).filter(r=>!r.b&&D.names.includes(r.name)).sort((a,b)=>b.start-a.start);
   L.forEach(r=>c[r.name]=(c[r.name]||0)+1);
-  const A=Object.keys(c).sort((a,b)=>c[b]-c[a]||D.names.indexOf(a)-D.names.indexOf(b)).slice(0,2).sort((a,b)=>D.names.indexOf(a)-D.names.indexOf(b)),B=[];
+  const A=Object.keys(c).sort((a,b)=>c[b]-c[a]||D.names.indexOf(a)-D.names.indexOf(b)).slice(0,2),B=[];
   for(const r of L){if(B.length>1)break;if(!A.includes(r.name)&&!B.includes(r.name)&&!runOf(r.name))B.push(r.name)}
-  return [A[0],A[1],B[0],B[1]]}
+  return [B[1],B[0],A[1],A[0]]}
 const QK2={'ブザーチェック':'ブザー\nチェック','マックしっこ':'マック\nしっこ','何もしない':'なにも\nしない','その他ネット':'その他\nネット'};
 function qkShow(){const N=qkNames();qkB.forEach((b,i)=>{const n=N[i]||'';b.dataset.n=n;const t=QK2[n]||TWO[n]||BTXT[n]||lb(n),w=Math.max(...t.split('\n').map(x=>x.replace(/[ -~]/g,'').length+x.replace(/[^ -~]/g,'').length*.6),1),q=t.split('\n').length>1;
   const long=!q&&w>5,x=long?t.slice(0,Math.ceil(t.length/2))+'\n'+t.slice(Math.ceil(t.length/2)):t,m=long?Math.ceil(t.length/2):w; // 6文字からは2行に分ける
