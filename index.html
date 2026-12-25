@@ -282,7 +282,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v49';
+const VER='v50';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -565,7 +565,7 @@ async function phLoad(){for(const p of D.photos)if(phDue(p)&&!phBuf[p.id])try{co
 async function phShrink(file,name){
   const u=URL.createObjectURL(file);
   try{const im=new Image();await new Promise((ok,ng)=>{im.onload=ok;im.onerror=()=>ng(new Error('写真を開けない'));im.src=u});
-    const[max,ql]=PHO[name]||[1600,.8],k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    const[max,ql]=PHO[name]||(name==='プチメモ'?[2400,.85]:[1600,.8]),k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',ql));if(!b)throw new Error('小さくできない');return await b.arrayBuffer()}
   finally{URL.revokeObjectURL(u)}}
