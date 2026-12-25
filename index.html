@@ -129,7 +129,11 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #memoPanel.show{display:flex;flex-direction:column}
 #memoPanel .two{margin:10px 0 6px}
 #memoPanel>*{flex:none}
-#memoText{display:block;width:100%;flex:1 1 0!important;min-height:60px;overflow-y:auto;overscroll-behavior:contain;margin-top:4px;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
+#memoRow{display:flex;gap:8px;flex:1 1 0!important;min-height:60px;margin-top:4px}
+#memoTh{display:none;flex:none;width:132px;flex-direction:column;gap:6px;overflow:hidden}#memoTh.show{display:flex}
+#memoTh div{position:relative;border-radius:10px;overflow:hidden;flex:0 1 auto;min-height:0}#memoTh img{display:block;width:100%;height:100%;object-fit:cover}
+#memoTh b{position:absolute;right:6px;bottom:6px;padding:2px 8px;border-radius:9px;background:rgba(0,0,0,.65);color:#fff;font-size:15px}
+#memoText{display:block;flex:1 1 0;min-width:0;height:100%;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
 .r.memo{grid-template-columns:1fr 46px 32px}
 .r.memo .nm{color:#000;text-decoration:none}
 /* 病院の下地を始めた時の確認。「持った」を押すまで出しておく（記録はもう始まっている） */
@@ -271,7 +275,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <h3 id="memoWhen"><span></span><span id="memoCnt"></span></h3>
  <div class="two"><button id="memoPh">写真</button><button id="memoOk">保存</button><button id="memoCancel">やめる</button></div>
  <div id="memoNote" class="note"></div>
- <textarea id="memoText" placeholder="今の思いを書く"></textarea>
+ <div id="memoRow"><textarea id="memoText" placeholder="今の思いを書く"></textarea><div id="memoTh"></div></div>
 </div>
 <div id="scan">
  <h3>本のバーコードを写す</h3>
@@ -283,7 +287,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v51';
+const VER='v52';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -582,7 +586,7 @@ async function phTake(input){
     if($('memoPanel').classList.contains('show')){draft();memoPhN()}
     save();render();if($('phPanel').classList.contains('show'))phShow(to);toast('写真を入れました')}
   catch(e){note('写真の失敗',String(e&&(e.message||e.name)||e));save();toast('写真を入れられませんでした。もう一度撮ってください',4000)}
-  phBusy=false}
+  phBusy=false;if($('memoPanel').classList.contains('show')&&!$('phPanel').classList.contains('show'))$('memoText').focus()}
 $('phCam').onchange=()=>phTake($('phCam'));$('phLib').onchange=()=>phTake($('phLib'));
 $('phGo').onclick=()=>{if(D.pask&&Date.now()-D.pask.start>=700)phOpen($('phCam'),D.pask)};
 $('phNo').onclick=()=>{if(!D.pask||phBusy||Date.now()-D.pask.start<700)return;note('写真の確認','今回は撮らない（'+D.pask.name+'）');delete D.pask;save();render()};
@@ -773,7 +777,16 @@ const mPh=()=>({name:'プチメモ',start:mStart});
 function memoCnt(){const c=$('memoCnt'),n=[...polaT($('memoText').value)].length,on=phOf(mPh()).length>0;
   c.textContent=!on?'':n<=50?'大きい字 あと'+(50-n):n<=80?'小さい字 あと'+(80-n):(n-80)+'字オーバー';c.classList.toggle('over',on&&n>80)}
 $('memoText').addEventListener('input',memoCnt);
-function memoPhN(){memoCnt();const n=phOf(mPh()).length;$('memoPh').textContent=n?'写真 '+n+'枚':'写真';$('memoPh').classList.toggle('on',!!n)}
+// 書いている間、右に写真を小さく出す（2枚まで。押すと大きく見る）
+let thNo=0,thU=[];
+async function memoTh(){const no=++thNo,L=phOf(mPh()),el=[],U=[];
+  for(const p of L.slice(-2)){let b=null;try{b=await phGet(p.id)}catch(e){}if(!b)continue;
+    const d=document.createElement('div'),im=document.createElement('img');im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));U.push(im.src);d.appendChild(im);el.push(d)}
+  if(no!==thNo){U.forEach(u=>URL.revokeObjectURL(u));return}
+  thU.forEach(u=>URL.revokeObjectURL(u));thU=U;if(L.length>2&&el.length){const q=document.createElement('b');q.textContent='ほか'+(L.length-2)+'枚';el[el.length-1].appendChild(q)}
+  $('memoTh').replaceChildren(...el);$('memoTh').classList.toggle('show',!!el.length)}
+$('memoTh').onclick=()=>$('memoPh').click();
+function memoPhN(){memoCnt();memoTh();const n=phOf(mPh()).length;$('memoPh').textContent=n?'写真 '+n+'枚':'写真';$('memoPh').classList.toggle('on',!!n)}
 $('memoPh').onclick=()=>{if(phBusy)return;$('memoText').blur();draft();if(phOf(mPh()).length)phShow(mPh());else phOpen($('phCam'),mPh())};
 // 書きかけのメモの写真は、メモを保存するまで送らない
 const phWait=p=>p.rn==='プチメモ'&&!D.memos.some(m=>m.start===p.rs);
