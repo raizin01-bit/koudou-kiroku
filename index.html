@@ -282,7 +282,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v47';
+const VER='v48';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -468,7 +468,7 @@ function press(name,via,f){
 // 長押し（0.4秒）で反応。動いたら（スクロール）取り消し
 let lastScroll=0;window.addEventListener('scroll',()=>{lastScroll=Date.now()},{passive:true});
 const holds=new Set();
-// 軽く押すボタンの振動（メモの保存・点数）：記録に残ったら1回
+// 軽く押すボタンの振動（メモの保存・点数・追加・工番・症状）：記録に残ったら1回
 const bz=()=>{if(NB){if(NB.api()>=3)NB.hap(1);else NB.buzz(25)}};
 function hold(b,fn){
   let tm=null,sx=0,sy=0,t0=0,mv=0,sc=0,f=null;
@@ -706,7 +706,7 @@ function drawSym(){
 $('symCancel').onclick=()=>$('symPanel').classList.remove('show');
 $('symOk').onclick=()=>{
   const r=D.runs.concat(D.recs).find(x=>x.name==='不調就寝'&&x.start===symKey);
-  if(r){if(symSel.length)r.sub=symSel.join('・');else delete r.sub;save();render();toast('症状を入れました')}
+  if(r){if(symSel.length)r.sub=symSel.join('・');else delete r.sub;save();render();if(svOk){toast('症状を入れました');bz()}}
   $('symPanel').classList.remove('show')};
 // 工番を選ぶ画面。target＝一覧で押した記録（無ければ「今の工番」を選ぶ）
 let kbKey=null,kbDel=false;
@@ -736,7 +736,7 @@ function pickKb(v){
       else{const nr={name:r.name,start:now,kb:v,how:'工番の変更'};if(r.bs)nr.bs=r.bs;stopRun(r.name,now,'工番の変更');D.runs.push(nr)}
     }
   }
-  save();render();$('kbPanel').classList.remove('show');toast(v?'工番 '+v+' にしました':'工番なしにしました');
+  save();render();$('kbPanel').classList.remove('show');if(svOk){toast(v?'工番 '+v+' にしました':'工番なしにしました');bz()}
 }
 $('kbDelBtn').onclick=()=>{kbDel=!kbDel;drawKb()};
 $('kbClose').onclick=()=>$('kbPanel').classList.remove('show');
@@ -903,7 +903,7 @@ $('addOk').onclick=()=>{
   const nr={name,start:st,end:en,sent:false,added:true,how:'あとから追加',why:'あとから追加'};
   if(isB)nr.b=1;else{const q=D.recs.filter(r=>r.b).concat(D.base||[]).find(r=>r.start<=st&&(!r.end||r.end>st));if(q)nr.bs=q.name}
   D.recs.push(nr);save();$('addPanel').classList.remove('show');render();
-  toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました')};
+  if(svOk){toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました');bz()}};
 
 // 専用アプリ：家の Wi-Fi にいる時、パソコンへ自動で送る（日ごとに1つの CSV を書き直す）
 const nbA=NB&&NB.api()>=2;let nbT=0,nbLast='';
