@@ -294,7 +294,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v56';
+const VER='v57';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -612,8 +612,20 @@ $('phClose').onclick=()=>{phR=null;$('phPanel').classList.remove('show')};
 
 // 4つのボタン：よく使う順は、残っている記録（1週間ほど）の回数で決める。さっき使った物は、今の物とよく使う2つを除いた新しい順
 const qkB=[0,1,2,3].map(()=>{const b=document.createElement('button');b.innerHTML='<div class="n"></div>';hold(b,f=>{if(b.dataset.n)press(b.dataset.n,'4つのボタン',f)});$('qk').appendChild(b);return b});
+// 祝日（春分・秋分は計算、振替休日と、祝日にはさまれた休日も入れる）
+function isHol(t){
+  const d=new Date(t),Y=d.getFullYear(),k=(m,x)=>m*100+x,nm=(m,n)=>k(m,1+(8-new Date(Y,m-1,1).getDay())%7+(n-1)*7),q=b=>Math.floor(b+.242194*(Y-1980)-Math.floor((Y-1980)/4));
+  const S=new Set([101,nm(1,2),211,223,k(3,q(20.8431)),429,503,504,505,nm(7,3),811,nm(9,3),k(9,q(23.2488)),nm(10,2),1103,1123]),kk=x=>k(x.getMonth()+1,x.getDate()),mv=(x,n)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+n);
+  if(S.has(kk(d)))return true;
+  for(let p=mv(d,-1);S.has(kk(p));p=mv(p,-1))if(p.getDay()===0)return true;
+  return d.getDay()!==0&&S.has(kk(mv(d,-1)))&&S.has(kk(mv(d,1)))}
+// 土日祝は、仕事のボタンを出さない。休日出勤で下地が「仕事」「残業」の時（とその日の「休憩」）は出す
+function qkOff(){
+  const n=Date.now(),w=new Date(n).getDay(),W=x=>x==='仕事'||x==='残業',b=D.base&&D.base.name;
+  if(w%6&&!isHol(n))return false;
+  return !(W(b)||b==='休憩'&&D.recs.some(r=>r.b&&W(r.name)&&dayKey(r.start)===dayKey(n)))}
 function qkNames(){
-  const c={},L=D.recs.concat(D.runs).filter(r=>!r.b&&D.names.includes(r.name)).sort((a,b)=>b.start-a.start);
+  const off=qkOff(),c={},L=D.recs.concat(D.runs).filter(r=>!r.b&&D.names.includes(r.name)&&!(off&&GROUPS[GRP[D.names.indexOf(r.name)]][0]==='仕事')).sort((a,b)=>b.start-a.start);
   L.forEach(r=>c[r.name]=(c[r.name]||0)+1);
   const A=Object.keys(c).sort((a,b)=>c[b]-c[a]||D.names.indexOf(a)-D.names.indexOf(b)).slice(0,2),B=[];
   for(const r of L){if(B.length>1)break;if(!A.includes(r.name)&&!B.includes(r.name)&&!runOf(r.name))B.push(r.name)}
@@ -1089,7 +1101,7 @@ function lkIcon(n,c){const k=n+c;if(lkIco[k])return lkIco[k];
 const NBAL={'トイレ':10};
 function nbShow(){
   const r=D.runs[0],b=D.base,m=r||b,al=r&&NBAL[r.name]||0;
-  const j=m?JSON.stringify({n:lb(m.name),b:r?(b?'下地 '+lb(b.name):'下地なし'):'下地だけ',t:m.start,c:r?'#ff9500':'#1c5fb0',al:al*60000,alx:al?lb(r.name)+' '+al+'分たちました':''}):'';
+  const j=m?JSON.stringify({n:lb(m.name),n2:LKL[lb(m.name)]||'',b0:b?lb(b.name):'',b1:r?1:0,b:r?(b?'下地 '+lb(b.name):'下地なし'):'下地だけ',t:m.start,c:r?'#ff9500':'#1c5fb0',al:al*60000,alx:al?lb(r.name)+' '+al+'分たちました':''}):'';
   if(j===lkSig)return;lkSig=j;NB.now(j)}
 function lkShow(force){
   if(NB){nbShow();return}
