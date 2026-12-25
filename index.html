@@ -78,7 +78,7 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 .b::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
 .b.hold{filter:brightness(.88)}
 .b.hold::after{width:100%;transition:width .4s linear}
-#alBtn{display:block;width:100%;height:48px;margin-top:22px;border:0;border-radius:12px;background:#fff3a8;color:#1c1c1e;font-size:19px;font-weight:900;font-family:inherit}#alBtn[hidden],#foBtn[hidden]{display:none}#foBtn{display:block;width:100%;height:48px;margin-top:12px;border:0;border-radius:12px;background:#ffd2a1;color:#1c1c1e;font-size:19px;font-weight:900;font-family:inherit}#alV p{margin:0;padding:10px 12px 12px;background:#fff;color:#1c1c1e;font-size:20px;font-weight:900}
+#alBtn{display:block;width:100%;height:48px;margin-top:22px;border:0;border-radius:12px;background:#fff3a8;color:#1c1c1e;font-size:19px;font-weight:900;font-family:inherit}#alBtn[hidden],#foBtn[hidden]{display:none}#foBtn{display:block;width:100%;height:48px;margin-top:12px;border:0;border-radius:12px;background:#ffd2a1;color:#1c1c1e;font-size:19px;font-weight:900;font-family:inherit}#zoom{display:none;position:fixed;inset:0;z-index:40;background:#000;flex-direction:column}#zoom.show{display:flex}#zmV{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:none}#zmV img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}#zmClose{flex:none;height:56px;margin:8px 12px calc(env(safe-area-inset-bottom) + 12px);border:0;border-radius:14px;background:#636366;color:#fff;font-size:20px;font-weight:900;font-family:inherit}#alV p{margin:0;padding:10px 12px 12px;background:#fff;color:#1c1c1e;font-size:20px;font-weight:900}
 #album{display:none;position:fixed;inset:0;z-index:28;background:#2c2c2e;flex-direction:column}#album.show{display:flex}
 #alV{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 12px) 12px 12px}
 #alV div{margin-bottom:18px;min-height:200px;border-radius:4px;background:#3a3a3c;overflow:hidden}#alV img{display:block;width:100%}
@@ -240,6 +240,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <button id="alBtn" hidden></button><button id="foBtn" hidden></button>
 <div id="album"><div id="alV"></div><button id="alClose">閉じる</button></div>
+<div id="zoom"><div id="zmV"></div><button id="zmClose">閉じる</button></div>
 <div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
 <button id="lkBtn" hidden>ロック画面に記録中を出す</button>
@@ -294,7 +295,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v58';
+const VER='v59';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -601,7 +602,7 @@ let phR=null,phUrls=[];
 async function phShow(r){phR={name:r.name,start:r.start};phUrls.forEach(u=>URL.revokeObjectURL(u));phUrls=[];
   $('phTitle').textContent=lb(r.name)+' '+hm(r.start)+' の写真';const V=$('phView'),L=phOf(r);$('phPanel').classList.add('show');
   const els=[];for(const p of L){const d=document.createElement('div');let b=null,mm=false;try{b=await phGet(p.id)}catch(e){}
-    if(b){const im=document.createElement('img');mm=p.rn==='プチメモ';let v=b;if(mm)try{const mo=$('memoPanel').classList.contains('show');v=await pola(b,mo?$('memoText').value:(polaM(p)||{}).text,p.rs)}catch(e){}im.src=URL.createObjectURL(new Blob([v],{type:'image/jpeg'}));phUrls.push(im.src);d.appendChild(im)}else{const q=document.createElement('p');q.textContent='この写真は読めませんでした';d.appendChild(q)}
+    if(b){const im=document.createElement('img');mm=p.rn==='プチメモ';let v=b;if(mm)try{const mo=$('memoPanel').classList.contains('show');v=await pola(b,mo?$('memoText').value:(polaM(p)||{}).text,p.rs)}catch(e){}im.src=URL.createObjectURL(new Blob([v],{type:'image/jpeg'}));phUrls.push(im.src);im.onclick=()=>zmOpen(im);d.appendChild(im)}else{const q=document.createElement('p');q.textContent='この写真は読めませんでした';d.appendChild(q)}
     const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{if(confirm('この写真を消しますか？')){phDel([p]);if($('memoPanel').classList.contains('show')){draft();memoPhN()}save();render();phShow(r)}};d.appendChild(x);
     if(b){const y=document.createElement('button'),w=()=>{y.className='rs'+(p.sent?'':' w');y.textContent=p.sent?'もう一度送る':'次の「送る」で出ます'};w();if(mm){y.style.top='8px';y.style.bottom='auto'}y.onclick=()=>{if(!p.sent)return;p.sent=0;phBuf[p.id]=b;save();w();toast('次の「送る」で一緒に出ます')};d.appendChild(y)}
     els.push(d)}
@@ -849,8 +850,31 @@ function alOpen(fo){const V=$('alV'),L=alL(fo);lockPage();$('album').classList.a
       if(alO!==al)return;if(!b){d.remove();return}
       const im=document.createElement('img');d.u=im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));try{await im.decode()}catch(e){}
       d.replaceChildren(im);if(fo){const c=document.createElement('p');c.textContent=alCap(p);d.appendChild(c)}d.style.height=''})}),{root:V,rootMargin:'900px 0px'});
-  V.replaceChildren(...L.map(p=>{const d=document.createElement('div');d.p=p;d.style.height='150vw';al.observe(d);return d}))}
+  V.replaceChildren(...L.map(p=>{const d=document.createElement('div');d.p=p;d.onclick=e=>{if(e.target.tagName==='IMG')zmOpen(e.target,p)};d.style.height='150vw';al.observe(d);return d}))}
 $('alClose').onclick=()=>{if(alO)alO.disconnect();alO=null;[...$('alV').children].forEach(d=>{if(d.u)URL.revokeObjectURL(d.u)});$('alV').replaceChildren();$('album').classList.remove('show');unlockPage()};
+// 写真を大きく見る：指2本で広げる・縮める、1本で動かす、2回たたくと2.5倍と元の大きさ
+let zm=null;
+function zmDraw(){const z=zm,W=z.V.clientWidth,H=z.V.clientHeight,w=z.w*z.k,h=z.h*z.k,c=(v,a,b)=>b<=a?(a-b)/2:Math.min(0,Math.max(a-b,v));
+  z.x=c(z.x,W,w);z.y=c(z.y,H,h);z.im.style.transform='translate('+z.x+'px,'+z.y+'px) scale('+z.k+')'}
+function zmAt(k,cx,cy){const z=zm,n=Math.min(6,Math.max(1,k));z.x=cx-(cx-z.x)*n/z.k;z.y=cy-(cy-z.y)*n/z.k;z.k=n}
+function zmOpen(src,p){
+  if(zm||!src.naturalWidth)return;const V=$('zmV'),im=document.createElement('img');$('zoom').classList.add('show');
+  const k=Math.min(V.clientWidth/src.naturalWidth,V.clientHeight/src.naturalHeight),z=zm={V,im,w:src.naturalWidth*k,h:src.naturalHeight*k,k:1,x:0,y:0,u:'',t:0};
+  im.src=src.src;im.style.width=z.w+'px';im.style.height=z.h+'px';V.replaceChildren(im);zmDraw();
+  // メモの写真は、細かい所まで見えるように大きい物へ入れ替える
+  if(p&&p.rn==='プチメモ')(async()=>{let b=await phDo('readonly',s=>s.get(p.id));if(!b)return;b=await pola(b,(polaM(p)||p).text||p.tx,p.rs);if(zm!==z)return;
+    const u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'})),q=new Image();q.src=u;try{await q.decode()}catch(e){}if(zm!==z){URL.revokeObjectURL(u);return}z.u=u;im.src=u})().catch(()=>{})}
+{const V=$('zmV'),at=e=>{const r=V.getBoundingClientRect();return [...e.touches].slice(0,2).map(t=>[t.clientX-r.left,t.clientY-r.top])},
+  mid=T=>T.length>1?[(T[0][0]+T[1][0])/2,(T[0][1]+T[1][1])/2]:T[0],far=T=>T.length>1?Math.hypot(T[0][0]-T[1][0],T[0][1]-T[1][1]):0;
+  let L=null,D0=0,mv=0;
+  const base=e=>{const T=at(e);L=T.length?mid(T):null;D0=far(T)};
+  V.addEventListener('touchstart',e=>{e.preventDefault();if(!zm)return;if(e.touches.length===1)mv=0;else mv=99;base(e)},{passive:false});
+  V.addEventListener('touchmove',e=>{e.preventDefault();if(!zm||!L)return;const T=at(e),m=mid(T),d=far(T);
+    if(d&&D0)zmAt(zm.k*d/D0,L[0],L[1]);zm.x+=m[0]-L[0];zm.y+=m[1]-L[1];mv+=Math.hypot(m[0]-L[0],m[1]-L[1]);L=m;D0=d;zmDraw()},{passive:false});
+  V.addEventListener('touchend',e=>{e.preventDefault();if(!zm)return;const l=L;base(e);if(e.touches.length)return;
+    if(mv>10||!l){zm.t=0;return}const n=Date.now();if(n-zm.t<350){zm.t=0;zmAt(zm.k>1.05?1:2.5,l[0],l[1]);zmDraw()}else zm.t=n},{passive:false});
+  V.addEventListener('touchcancel',base)}
+$('zmClose').onclick=()=>{if(!zm)return;if(zm.u)URL.revokeObjectURL(zm.u);zm=null;$('zmV').replaceChildren();$('zoom').classList.remove('show')};
 // 文を直した時は、枠付きの写真を作り直して、もう一度送る
 const polaRe=r=>phOf(r).forEach(p=>{p.auto=0;p.sent=0;delete phPol[p.id]});
 function closeMemo(){clearTimeout(drT);drT=0;$('memoText').blur();$('memoPanel').classList.remove('show');unlockPage()}
