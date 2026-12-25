@@ -16,7 +16,7 @@
 html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{padding:calc(env(safe-area-inset-top) + 292px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+body{padding:calc(env(safe-area-inset-top) + 292px) 16px calc(env(safe-area-inset-bottom) + 104px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 #ver{font-size:13px;font-weight:700;color:#6e6e73;margin-left:8px}
@@ -177,7 +177,10 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .r.on{color:#ff9500;font-weight:700}
 .r.bs1{color:#1c5fb0;font-weight:700}
 #empty{color:#c7c7cc;font-size:15px;padding:4px 2px}
-#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);
+/* 下の帯：いつも同じ所にある。左2つ＝よく使う物、右2つ＝さっき使った物 */
+#qk{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:8px 16px calc(env(safe-area-inset-bottom) + 10px);background:#3a3a3c;border-top:2px solid #aeaeb2}
+#qk .b{height:58px;padding:0;min-width:0}#qk .b .n{white-space:pre;text-align:center;max-width:100%;overflow:visible}#qk .b.nil{visibility:hidden}
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);
  background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
 /* バーコード読み取り */
 #scan{display:none;position:fixed;inset:0;background:#000;z-index:20;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px)}
@@ -195,6 +198,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 /* 引っ越し */
 #mvBtn,#lkBtn{display:block;margin:28px auto 4px;height:40px;padding:0 18px;border:1px solid #8e8e93;border-radius:10px;background:transparent;color:#d1d1d6;font-size:15px;font-weight:700}
 #lkBtn[hidden]{display:none}#lkBtn{background:#007aff;border-color:#007aff;color:#fff}
+#pcLine{margin:26px 4px 0;color:#d1d1d6;font-size:15px;line-height:1.6;text-align:center;white-space:pre-line}
 #mvPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #mvPanel.show{display:block}
 #mvPanel h3{color:#fff;font-size:20px;margin:14px 0 6px}
@@ -218,10 +222,12 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="bookList"></div>
 </div>
 <div id="grid"></div>
+<div id="qk"></div>
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
 <button id="lkBtn" hidden>ロック画面に記録中を出す</button>
+<div id="pcLine" hidden></div>
 <button id="mvBtn">引っ越し（別のスマホへ移す）</button>
 <div id="mvPanel">
  <h3>引っ越し</h3>
@@ -272,7 +278,19 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v37';
+const VER='v40';
+// Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
+const NB=window.NB||null;let nbShare=null,nbNew=false;
+if(NB){
+  const nbB64=b=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>ng(r.error);r.readAsDataURL(b)});
+  Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});
+  Object.defineProperty(navigator,'share',{value:async({files})=>{
+    if(nbShare)throw new DOMException('開いている途中','AbortError');
+    NB.clear();for(const f of files)if(!NB.put(f.name,await nbB64(f)))throw new Error('ファイルを用意できない');
+    return new Promise((ok,ng)=>{nbShare={ok,ng};NB.share()})},configurable:true});
+  // y：送り先を選んだか、e：開けなかった時の理由
+  window.NBshared=(y,e)=>{const p=nbShare;nbShare=null;if(!p)return;if(y)p.ok();else p.ng(e?new Error(e):new DOMException('やめた','AbortError'))};
+}
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
@@ -315,7 +333,7 @@ const isRead=n=>n==='読書１'||n==='読書２';
 const NAMES_VER=13;
 const KEY='koudou_kiroku';
 let badLoad='';
-function load(){let raw=null;try{raw=localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.recs)return d}catch(e){}
+function load(){let raw=null;try{raw=NB&&NB.load()||localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.recs)return d}catch(e){}
   if(raw){badLoad='記録を読めなかった（'+raw.length+'文字、写しを残した）';try{localStorage.setItem(KEY+'_bad',raw)}catch(e){}}
   return{names:DEF.slice(),recs:[],runs:[]}}
 function fix(){
@@ -354,9 +372,9 @@ const runsTxt=d=>(d.base?'下地 '+d.base.name+' '+hm(d.base.start)+'・':'')+((
 function note(k,x){D.log.push({t:Date.now(),k,x});if(D.log.length>400)D.log=D.log.slice(-400)}
 function save(){
   try{const j=JSON.stringify(D);localStorage.setItem(KEY,j);localStorage.setItem(MARK,markOf(D));
-    if(localStorage.getItem(KEY)!==j)throw new Error('書いた物と違う')}
+    if(localStorage.getItem(KEY)!==j||NB&&!NB.save(j))throw new Error('書いた物と違う')}
   catch(e){note('保存失敗',String(e&&e.name||e));toast('保存できませんでした')}
-  lkShow()}
+  lkShow();nbSoon()}
 // 開いた時・戻った時：前に保存した形と同じかを確かめる
 function check(k,mem){
   let m=null;try{m=localStorage.getItem(MARK)}catch(e){}
@@ -454,6 +472,7 @@ function hold(b,fn){
     tm=setTimeout(()=>{tm=null;holds.delete(cancel);b.classList.remove('hold');
       const d=Date.now()-t0;if(d>1500||document.hidden){note('無効にした長押し',(b.textContent||'').trim().slice(0,20)+' '+Math.round(d/100)/10+'秒遅れ');save();return}
       f={s:0,m:mv};if(sc)f.c=1;
+      if(NB)NB.buzz(25);
       const g=f;const done=()=>{window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',done);if(f===g)up()};
       window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done);fn(g)},500)});
   b.addEventListener('pointermove',e=>{const m=Math.round(Math.max(Math.abs(e.clientX-sx),Math.abs(e.clientY-sy)));if(m>mv)mv=m;if(tm&&m>10)cancel()});
@@ -568,6 +587,19 @@ function phDel(L){L.forEach(p=>{D.photos=D.photos.filter(x=>x.id!==p.id);delete 
 $('phMore').onclick=()=>phR&&phOpen($('phCam'),phR);$('phPick').onclick=()=>phR&&phOpen($('phLib'),phR);
 $('phClose').onclick=()=>{phR=null;$('phPanel').classList.remove('show')};
 
+// 下の帯：よく使う順は、残っている記録（1週間ほど）の回数で決める。さっき使った物は、今の物と左の2つを除いた新しい順
+const qkB=[0,1,2,3].map(()=>{const b=document.createElement('button');b.innerHTML='<div class="n"></div>';hold(b,f=>{if(b.dataset.n)press(b.dataset.n,'下の帯',f)});$('qk').appendChild(b);return b});
+function qkNames(){
+  const c={},L=D.recs.concat(D.runs).filter(r=>!r.b&&D.names.includes(r.name)).sort((a,b)=>b.start-a.start);
+  L.forEach(r=>c[r.name]=(c[r.name]||0)+1);
+  const A=Object.keys(c).sort((a,b)=>c[b]-c[a]||D.names.indexOf(a)-D.names.indexOf(b)).slice(0,2).sort((a,b)=>D.names.indexOf(a)-D.names.indexOf(b)),B=[];
+  for(const r of L){if(B.length>1)break;if(!A.includes(r.name)&&!B.includes(r.name)&&!runOf(r.name))B.push(r.name)}
+  return [A[0],A[1],B[0],B[1]]}
+const QK2={'ブザーチェック':'ブザー\nチェック','マックしっこ':'マック\nしっこ','何もしない':'なにも\nしない','その他ネット':'その他\nネット'};
+function qkShow(){const N=qkNames();qkB.forEach((b,i)=>{const n=N[i]||'';b.dataset.n=n;const t=QK2[n]||TWO[n]||BTXT[n]||lb(n),w=Math.max(...t.split('\n').map(x=>x.replace(/[ -~]/g,'').length+x.replace(/[^ -~]/g,'').length*.6),1),q=t.split('\n').length>1;
+  const long=!q&&w>5,x=long?t.slice(0,Math.ceil(t.length/2))+'\n'+t.slice(Math.ceil(t.length/2)):t,m=long?Math.ceil(t.length/2):w; // 6文字からは2行に分ける
+  const e=b.firstChild,z=Math.min(long||q?19:26,Math.floor(80/m));e.textContent=x;e.style.fontSize=z+'px';e.style.lineHeight=Math.round(z*1.15)+'px';
+  b.className='b '+(BCLS[n]||(n?GROUPS[GRP[D.names.indexOf(n)]][1]:''))+(n&&runOf(n)?' on':'')+(n?'':' nil')})}
 function render(){
   $('phAsk').classList.toggle('show',!!D.pask);$('phWhat').textContent=D.pask?lb(D.pask.name)+' を始めました':'';
   $('askPanel').classList.toggle('show',!!(D.ask&&D.base));$('askWhat').textContent=D.base?bl(D.base.name)+' を始めました':'';$('askQ').textContent=D.base&&ASK[D.base.name]||'';
@@ -589,7 +621,7 @@ function render(){
     if(r){if(l2){w.classList.add('kbn');const q=document.createElement('div');q.className='l2';q.textContent=l2;w.children[1].appendChild(q)}
       hold(w,f=>i?press(r.name,'上の帯',f):pressBase(r.name,'上の帯',f))}
     B.appendChild(w)});
-  renderBook();
+  renderBook();qkShow();
   // 下へ動かしている時に本の欄が出入りしても、ボタンの位置が動かないようにする
   const dy=$('grid').offsetTop-gy;if(dy&&window.scrollY>60&&lockY===null)window.scrollBy(0,dy);
   tick();
@@ -724,7 +756,7 @@ $('memoPanel').addEventListener('touchmove',e=>{const t=$('memoText');if(e.targe
 function draft(){if(mEdit||!$('memoPanel').classList.contains('show'))return;const t=$('memoText').value;if(t.trim())D.draft={start:mStart,text:t};else delete D.draft;save()}
 $('memoText').addEventListener('input',draft);
 function micOff(){srOn=false;$('memoMic').classList.remove('on');$('memoMic').textContent='マイク';if(sr){const x=sr;sr=null;try{x.stop()}catch(e){}}}
-function micNo(){micOff();$('memoNote').textContent='キーボードの右下のマイクを押して話してください';$('memoText').focus()}
+function micNo(){micOff();$('memoNote').textContent=NB?'キーボードの右上のマイクを押して話してください':'キーボードの右下のマイクを押して話してください';$('memoText').focus()}
 $('memoMic').onclick=()=>{
   if(srOn){micOff();return}
   // iPhone のホーム画面のアプリでは音声認識が使えないので、キーボードのマイクを案内する
@@ -863,14 +895,48 @@ $('addOk').onclick=()=>{
   D.recs.push(nr);save();$('addPanel').classList.remove('show');render();
   toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました')};
 
+// 専用アプリ：家の Wi-Fi にいる時、パソコンへ自動で送る（日ごとに1つの CSV を書き直す）
+const nbA=NB&&NB.api()>=2;let nbT=0,nbLast='';
+window.NBauto=async force=>{
+  if(!nbA)return;let st={};try{st=JSON.parse(NB.autoState())}catch(e){}
+  $('pcLine').hidden=false;
+  if(!st.pc){$('pcLine').textContent='パソコンへの自動送信：まだつないでいません';return}
+  const done=NB.autoDone().split('\n').filter(Boolean);
+  if(done.length){D.photos.forEach(p=>{if(done.includes(p.fn)&&!p.sent)p.sent=1});save()}
+  sweep(st);
+  // まだ渡していない写真（記録中の物は、終わってから）
+  for(const p of D.photos)if(!p.auto&&!D.runs.some(r=>r.start===p.rs)){let b=null;try{b=await phGet(p.id)}catch(e){}if(b&&NB.autoPhoto(p.fn,b64(b))){p.auto=1;save()}}
+  const c=mkCsv();if(c!==nbLast&&(D.recs.length||D.memos.length||D.scores.length)&&NB.autoCsv('行動記録_'+dayKey(Date.now())+'_自動.csv',c))nbLast=c;
+  if(force)NB.autoNow();
+  pcShow()};
+// 1週間より前の物を消す。待っている物がなく、最後に届いた時より前に終わった物だけ（パソコンに必ず残っている物）
+function sweep(st){
+  if(!st.pc||!st.at||st.csv||st.jpg)return;
+  const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-7);const lim=Math.min(d.getTime(),st.at);
+  if(D.photos.some(p=>p.at<lim&&!p.sent&&p.auto))return; // 渡したのに、届いた印がまだの写真がある
+  const keep=new Set(D.photos.filter(p=>!p.sent).map(p=>p.rs)); // 送っていない写真の記録は残す
+  const n=[D.recs,D.memos,D.scores].reduce((a,x)=>a+x.length,0),ph=D.photos.filter(p=>p.sent&&p.at<lim);
+  const recs=D.recs.filter(r=>r.end>=lim||keep.has(r.start)),memos=D.memos.filter(m=>(m.end||m.start)>=lim),scores=D.scores.filter(m=>m.start>=lim),log=D.log.filter(m=>m.t>=lim);
+  const k=n-recs.length-memos.length-scores.length;if(!k&&!ph.length&&log.length===D.log.length)return;
+  if(ph.length)phDel(ph);D.recs=recs;D.memos=memos;D.scores=scores;D.log=log;
+  if(k||ph.length)note('片付け','1週間より前の記録 '+k+'件・写真 '+ph.length+'枚');save();render()}
+function pcShow(){if(!nbA)return;let st={};try{st=JSON.parse(NB.autoState())}catch(e){return}if(!st.pc)return;
+  const w=[st.csv?'記録':'',st.jpg?'写真'+st.jpg+'枚':''].filter(Boolean).join('・');
+  $('pcLine').textContent='パソコンへ：'+(st.at?(dayKey(st.at)===dayKey(Date.now())?'':dayKey(st.at).slice(5).replace('-','/')+' ')+hm(st.at)+' に送りました':'まだ送っていません')+(w?'\n待っている物：'+w+'（家の Wi-Fi で送ります）':'')+(w&&st.err?'\n'+st.err:'')}
+const nbSoon=()=>{if(nbA){clearTimeout(nbT);nbT=setTimeout(()=>NBauto(),2500)}};
+if(nbA){setInterval(()=>{if(!document.hidden)pcShow()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(nbT);NBauto()}else nbSoon()})}
+
 const ft=f=>f?'｜指'+(f.s||'?')+'秒・ずれ'+f.m+(f.c?'・画面を動かした直後':''):'';
 let phSkip=false;
-$('send').onclick=async()=>{
-  if(!D.recs.length&&!D.memos.length&&!D.scores.length){toast('記録がありません');return}
+function mkCsv(){
   const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
   const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
   let csv='\uFEFF項目,詳細,開始,終了,分,本,工番,メモ,点,始め方,終わり方,下地,写真\r\n';
   D.recs.concat(D.memos.map(m=>({name:'プチメモ',start:m.start,end:m.end,text:m.text})),D.scores.map(m=>({name:m.kind,start:m.start,end:m.start,score:m.score})),D.log.map(m=>({name:'動作',start:m.t,end:m.t,text:m.k+'｜'+m.x}))).sort((a,b)=>a.start-b.start).forEach(r=>{csv+=q(r.b?'下地':r.name)+','+q(r.b?r.name+(r.sub?'（'+r.sub+'）':''):r.sub)+','+iso(r.start)+','+iso(r.end)+','+Math.round((r.end-r.start)/60000)+','+q(r.book)+','+q(r.kb)+','+q(r.text)+','+(r.score||'')+','+q(r.how?r.how+ft(r.hf):'')+','+q(r.why?r.why+ft(r.wf):'')+','+q(r.bs)+','+q(r.b?'':phOf(r).map(p=>p.fn).join(' '))+'\r\n'});
+  return csv}
+$('send').onclick=async()=>{
+  if(!D.recs.length&&!D.memos.length&&!D.scores.length){toast('記録がありません');return}
+  const csv=mkCsv();
   const n=new Date();
   const fn='行動記録_'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'_'+p2(n.getHours())+p2(n.getMinutes())+'.csv';
   const file=new File([csv],fn,{type:'text/csv'});
@@ -909,7 +975,10 @@ $('mvOut').onclick=async()=>{if(!mvF)return;
     note('引っ越し','中身を出した');save();toast('中身を出しました')}
   catch(e){if(e.name!=='AbortError')toast('送れませんでした')}};
 $('mvIn').onclick=()=>{$('mvFile').value='';$('mvFile').click()};
-$('mvFile').onchange=async()=>{const f=$('mvFile').files[0];if(!f)return;mvG=null;$('mvDo').hidden=true;$('mvInN').textContent='読んでいます…';
+$('mvFile').onchange=()=>mvRead($('mvFile').files[0]);
+// ほかのアプリから共有で受け取った時
+window.NBin=()=>{const t=NB?NB.takeIn():'';if(!t)return;$('mvBtn').onclick();mvRead({text:async()=>t})};
+async function mvRead(f){if(!f)return;mvG=null;$('mvDo').hidden=true;$('mvInN').textContent='読んでいます…';
   try{let j=null;try{j=JSON.parse(await f.text())}catch(e){}
     if(!j||j.app!=='koudou'){$('mvInN').textContent='引っ越しのファイルではありません。\n「行動記録_引っ越し_…」のファイルを選んでください';return}
     if(await sum(j.d+j.p)!==j.h)throw new Error('途中で欠けている');
@@ -921,10 +990,10 @@ $('mvFile').onchange=async()=>{const f=$('mvFile').files[0];if(!f)return;mvG=nul
 $('mvDo').onclick=async()=>{const g=mvG;if(!g)return;mvG=null;$('mvDo').hidden=true;$('mvInN').textContent='入れ替えています…';
   try{for(const id in g.ph)await phDo('readwrite',s=>s.put(unb(g.ph[id]),id));
     const t=JSON.stringify(g.d);localStorage.setItem(KEY+'_old',JSON.stringify(D));localStorage.setItem(KEY,t);
-    if(localStorage.getItem(KEY)!==t)throw new Error('書いた物と違う');
+    if(NB&&!NB.save(t)||localStorage.getItem(KEY)!==t)throw new Error('書いた物と違う');
     D=g.d;fix();Object.keys(phBuf).forEach(k=>delete phBuf[k]);note('引っ越し','読み込んだ '+D.recs.length+'件');save();render();phLoad();
     $('mvPanel').classList.remove('show');window.scrollTo(0,0);toast('引っ越しが終わりました\n記録 '+D.recs.length+'件',5000)}
-  catch(e){localStorage.setItem(KEY,JSON.stringify(D));$('mvInN').textContent='入れ替えられませんでした（'+(e&&(e.message||e.name))+'）。元のままです'}};
+  catch(e){localStorage.setItem(KEY,JSON.stringify(D));if(NB)NB.save(JSON.stringify(D));$('mvInN').textContent='入れ替えられませんでした（'+(e&&(e.message||e.name))+'）。元のままです'}};
 // Android：上の帯の色を画面に合わせる・下に引いて読み直すのを止める。中身を勝手に消されないよう頼む
 if(/Android/.test(navigator.userAgent)){document.querySelector('meta[name=theme-color]').content='#ffffff';document.documentElement.style.overscrollBehaviorY='contain'}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -942,7 +1011,14 @@ function lkIcon(n,c){const k=n+c;if(lkIco[k])return lkIco[k];
   x.font=F(z);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';
   L.forEach((t,i)=>x.fillText(t,S/2,S/2+(i-(L.length-1)/2)*z*1.08+z*.36));
   return lkIco[k]=e.toDataURL('image/png')}
+// 専用アプリ：ロック画面の帯。トイレは10分で振動と知らせ
+const NBAL={'トイレ':10};
+function nbShow(){
+  const r=D.runs[0],b=D.base,m=r||b,al=r&&NBAL[r.name]||0;
+  const j=m?JSON.stringify({n:lb(m.name),b:r?(b?'下地 '+lb(b.name):'下地なし'):'下地だけ',t:m.start,c:r?'#ff9500':'#1c5fb0',al:al*60000,alx:al?lb(r.name)+' '+al+'分たちました':''}):'';
+  if(j===lkSig)return;lkSig=j;NB.now(j)}
 function lkShow(force){
+  if(NB){nbShow();return}
   if(!lkReg||Notification.permission!=='granted')return;
   const r=D.runs[0],b=D.base,m=r||b,sig=m?[r?r.name:'',r?r.start:0,b?b.name:'',b?b.start:0].join('|'):'-';
   if(!force&&sig===lkSig)return;lkSig=sig;
@@ -961,13 +1037,17 @@ if(LK){lkBtn();
   // 横に払って消した時は、アプリを開いた時・閉じた時に出し直す
   document.addEventListener('visibilitychange',()=>{lkBtn();lkShow(true)})}
 
+if(NB)lkSig='-'; // 開いた時は、必ず出し直す
 check('起動');
-render();phLoad();
+render();phLoad();if(NB)setTimeout(NBin,300);
 
 // 版の番号と、自動の切り替え：開いた時・戻ってきた時に、新しい版が出ていれば読み直す
 $('ver').textContent=VER;
 let upAt=0;
+// 専用アプリ：新しい版が届いた時。書いている途中なら、次に開いた時に切り替える
+window.NBnew=()=>{nbNew=true;if(document.querySelector('.show,.sl.drag,.hold')||nbShare)return;nbNew=false;save();location.reload()};
 async function checkNew(){
+  if(NB){if(nbNew)NBnew();return}
   if(!location.protocol.startsWith('http')||Date.now()-upAt<20000)return;upAt=Date.now();
   try{
     const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text();
