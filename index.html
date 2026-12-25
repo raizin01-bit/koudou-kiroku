@@ -78,6 +78,11 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 .b::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
 .b.hold{filter:brightness(.88)}
 .b.hold::after{width:100%;transition:width .4s linear}
+#alBtn{display:block;width:100%;height:48px;margin-top:22px;border:0;border-radius:12px;background:#fff3a8;color:#1c1c1e;font-size:19px;font-weight:900;font-family:inherit}#alBtn[hidden]{display:none}
+#album{display:none;position:fixed;inset:0;z-index:28;background:#2c2c2e;flex-direction:column}#album.show{display:flex}
+#alV{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 12px) 12px 12px}
+#alV div{margin-bottom:18px;min-height:200px;border-radius:4px;background:#3a3a3c;overflow:hidden}#alV img{display:block;width:100%}
+#alClose{flex:none;height:56px;margin:8px 12px calc(env(safe-area-inset-bottom) + 12px);border:0;border-radius:14px;background:#636366;color:#fff;font-size:20px;font-weight:900;font-family:inherit}
 #hint{margin-top:10px;font-size:13px;line-height:20px;color:#c7c7cc;white-space:nowrap}
 h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #listHead{display:flex;align-items:center;justify-content:space-between;margin:22px 0 8px}
@@ -233,6 +238,8 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 </div>
 <div id="grid"></div>
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
+<button id="alBtn" hidden></button>
+<div id="album"><div id="alV"></div><button id="alClose">閉じる</button></div>
 <div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
 <button id="lkBtn" hidden>ロック画面に記録中を出す</button>
@@ -287,7 +294,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v52';
+const VER='v53';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -637,7 +644,7 @@ function render(){
     if(r){if(l2){w.classList.add('kbn');const q=document.createElement('div');q.className='l2';q.textContent=l2;w.children[1].appendChild(q)}
       hold(w,f=>i?press(r.name,'上の帯',f):pressBase(r.name,'上の帯',f))}
     B.appendChild(w)});
-  renderBook();qkShow();
+  renderBook();qkShow();alShow();
   // 下へ動かしている時に本の欄が出入りしても、ボタンの位置が動かないようにする
   const dy=$('grid').offsetTop-gy;if(dy&&window.scrollY>60&&lockY===null)window.scrollBy(0,dy);
   tick();
@@ -769,13 +776,16 @@ function fitMemo(){const p=$('memoPanel');if(!p.classList.contains('show'))retur
 if(window.visualViewport)['resize','scroll'].forEach(e=>visualViewport.addEventListener(e,fitMemo));
 $('memoPanel').addEventListener('touchmove',e=>{const t=$('memoText');if(e.target!==t||t.scrollHeight<=t.clientHeight)e.preventDefault()},{passive:false});
 // 書きかけを残す（途中でアプリが閉じても消えない）
-function draft(){if(mEdit||!$('memoPanel').classList.contains('show'))return;const t=$('memoText').value;if(t.trim()||phOf(mPh()).length)D.draft={start:mStart,text:t};else delete D.draft;save()}
+let drT=0; // 打っている間は覚えるだけ。0.5秒止まったら保存する
+function draft(e){clearTimeout(drT);drT=0;if(mEdit||!$('memoPanel').classList.contains('show'))return;const t=$('memoText').value;if(t.trim()||phOf(mPh()).length)D.draft={start:mStart,text:t};else delete D.draft;if(e)drT=setTimeout(()=>{drT=0;save()},500);else save()}
 $('memoText').addEventListener('input',draft);
+const drNow=()=>{if(drT)draft()};window.addEventListener('pagehide',drNow);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)drNow()},true);
 // メモの写真。無い時はすぐカメラ、ある時は写真の画面を開く
 const mPh=()=>({name:'プチメモ',start:mStart});
-// 写真を付けたメモの字数。50字までは大きい字、80字までは小さい字で写真に入る
+// 写真を付けたメモの字数。写真には100字まで入る（字の大きさは長さで変わる）
 function memoCnt(){const c=$('memoCnt'),n=[...polaT($('memoText').value)].length,on=phOf(mPh()).length>0;
-  c.textContent=!on?'':n<=50?'大きい字 あと'+(50-n):n<=80?'小さい字 あと'+(80-n):(n-80)+'字オーバー';c.classList.toggle('over',on&&n>80)}
+  c.textContent=!on?'':n<=100?'あと'+(100-n)+'字':(n-100)+'字オーバー';c.classList.toggle('over',on&&n>100)}
 $('memoText').addEventListener('input',memoCnt);
 // 書いている間、右に写真を小さく出す（2枚まで。押すと大きく見る）
 let thNo=0,thU=[];
@@ -789,19 +799,19 @@ $('memoTh').onclick=()=>$('memoPh').click();
 function memoPhN(){memoCnt();memoTh();const n=phOf(mPh()).length;$('memoPh').textContent=n?'写真 '+n+'枚':'写真';$('memoPh').classList.toggle('on',!!n)}
 $('memoPh').onclick=()=>{if(phBusy)return;$('memoText').blur();draft();if(phOf(mPh()).length)phShow(mPh());else phOpen($('phCam'),mPh())};
 // 書きかけのメモの写真は、メモを保存するまで送らない
-const phWait=p=>p.rn==='プチメモ'&&!D.memos.some(m=>m.start===p.rs);
+const phWait=p=>p.rn==='プチメモ'&&p.tx===undefined&&!D.memos.some(m=>m.start===p.rs);
 // メモの写真は、白い枠を付けて下に文を入れた1枚にする（元の写真は変えない）
 const polaT=t=>String(t||'').replace(/\s+/g,' ').trim(),polaM=p=>p.rn==='プチメモ'?D.memos.find(m=>m.start===p.rs):null,phPol={};
-async function pola(buf,text,at){
+async function pola(buf,text,at,mx){
   const u=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));
   try{const im=new Image();await new Promise((ok,ng)=>{im.onload=ok;im.onerror=()=>ng(new Error('写真を開けない'));im.src=u});
-    const w=im.naturalWidth,h=im.naturalHeight,S=Math.max(w,h)/1600,m=Math.round(70*S),yk=w>=h,LH=1.42;
-    let t=[...polaT(text==='（写真）'?'':text)];if(t.length>80)t=t.slice(0,79).concat('…');
-    let[per,n]=t.length<=50?(yk?[25,2]:[17,3]):(yk?[28,3]:[20,4]);
+    const z=mx?Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)):1,w=Math.round(im.naturalWidth*z),h=Math.round(im.naturalHeight*z),S=Math.max(w,h)/1600,m=Math.round(70*S),yk=w>=h,LH=1.42;
+    let t=[...polaT(text==='（写真）'?'':text)];if(t.length>100)t=t.slice(0,99).concat('…');
+    let[per,n]=t.length<=50?(yk?[25,2]:[17,3]):t.length<=80?(yk?[28,3]:[20,4]):(yk?[34,3]:[25,4]);
     const c=document.createElement('canvas'),g=c.getContext('2d'),F=x=>x+'px "Noto Sans CJK JP","Noto Sans JP",sans-serif',ds=Math.round(34*S);
     const area=Math.round((yk?w/28*3:w/20*4)*LH),y0=m+h+Math.round(m*.65); // 白い所の広さは、字の大きさによらず同じ
     c.width=w+m*2;c.height=y0+area+Math.round(ds*1.5)+Math.round(m*.55);
-    g.fillStyle='#fdfcf8';g.fillRect(0,0,c.width,c.height);g.drawImage(im,m,m);
+    g.fillStyle='#fdfcf8';g.fillRect(0,0,c.width,c.height);g.drawImage(im,m,m,w,h);
     g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=Math.max(1,S*2);g.strokeRect(m,m,w,h);
     let L,fs;for(;;per++){fs=Math.floor(w/per);g.font='500 '+F(fs);L=[];let q='';
       for(const ch of t){if(q&&g.measureText(q+ch).width>w+1&&!'。、」）！？ー'.includes(ch)){L.push(q);q=''}q+=ch}
@@ -811,9 +821,23 @@ async function pola(buf,text,at){
     g.fillText(d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'('+wd[d.getDay()]+') '+hm(at),m+w,c.height-Math.round(m*.55)-ds*.6);
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!b)throw new Error('枠を付けられない');return await b.arrayBuffer()}
   finally{URL.revokeObjectURL(u)}}
+// メモの写真を、新しい順に上から並べて見る（近くに来た分だけ作る）
+const alL=()=>D.photos.filter(p=>p.rn==='プチメモ'&&!phWait(p)).sort((a,b)=>b.rs-a.rs||(a.at-b.at));
+function alShow(){const n=alL().length;$('alBtn').hidden=!n;$('alBtn').textContent='メモの写真を見る（'+n+'枚）'}
+let alO=null,alQ=Promise.resolve();
+$('alBtn').onclick=()=>{const V=$('alV'),L=alL();lockPage();$('album').classList.add('show');V.scrollTop=0;
+  const al=alO=new IntersectionObserver(es=>es.forEach(e=>{const d=e.target;d.near=e.isIntersecting;
+    if(!d.near){if(d.u){d.style.height=d.offsetHeight+'px';d.replaceChildren();URL.revokeObjectURL(d.u);d.u=''}return}
+    alQ=alQ.then(async()=>{if(!d.near||d.u||alO!==al)return;const p=d.p;let b=null;
+      try{b=await phDo('readonly',s=>s.get(p.id));if(b)b=await pola(b,(polaM(p)||p).text||p.tx,p.rs,1200)}catch(e){}
+      if(alO!==al)return;if(!b){d.remove();return}
+      const im=document.createElement('img');d.u=im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));try{await im.decode()}catch(e){}
+      d.replaceChildren(im);d.style.height=''})}),{root:V,rootMargin:'900px 0px'});
+  V.replaceChildren(...L.map(p=>{const d=document.createElement('div');d.p=p;d.style.height='150vw';al.observe(d);return d}))};
+$('alClose').onclick=()=>{if(alO)alO.disconnect();alO=null;[...$('alV').children].forEach(d=>{if(d.u)URL.revokeObjectURL(d.u)});$('alV').replaceChildren();$('album').classList.remove('show');unlockPage()};
 // 文を直した時は、枠付きの写真を作り直して、もう一度送る
 const polaRe=r=>phOf(r).forEach(p=>{p.auto=0;p.sent=0;delete phPol[p.id]});
-function closeMemo(){$('memoText').blur();$('memoPanel').classList.remove('show');unlockPage()}
+function closeMemo(){clearTimeout(drT);drT=0;$('memoText').blur();$('memoPanel').classList.remove('show');unlockPage()}
 $('memoOk').onclick=()=>{
   if(phBusy){$('memoNote').textContent='写真を入れています。少し待ってください';return}
   const t=$('memoText').value.trim()||(phOf(mPh()).length?'（写真）':'');
@@ -963,7 +987,8 @@ function sweep(st){
   const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-7);const lim=Math.min(d.getTime(),st.at);
   if(D.photos.some(p=>p.at<lim&&!p.sent&&p.auto))return; // 渡したのに、届いた印がまだの写真がある
   const keep=new Set(D.photos.filter(p=>!p.sent).map(p=>p.rs)); // 送っていない写真の記録は残す
-  const n=[D.recs,D.memos,D.scores].reduce((a,x)=>a+x.length,0),ph=D.photos.filter(p=>p.sent&&p.at<lim);
+  const n=[D.recs,D.memos,D.scores].reduce((a,x)=>a+x.length,0),old=Date.now()-90*86400000,ph=D.photos.filter(p=>p.sent&&p.at<(p.rn==='プチメモ'?old:lim));
+  D.photos.forEach(p=>{const m=polaM(p);if(m&&p.sent&&(m.end||m.start)<lim)p.tx=m.text});
   const recs=D.recs.filter(r=>r.end>=lim||keep.has(r.start)),memos=D.memos.filter(m=>(m.end||m.start)>=lim||keep.has(m.start)),scores=D.scores.filter(m=>m.start>=lim),log=D.log.filter(m=>m.t>=lim);
   const k=n-recs.length-memos.length-scores.length;if(!k&&!ph.length&&log.length===D.log.length)return;
   if(ph.length)phDel(ph);D.recs=recs;D.memos=memos;D.scores=scores;D.log=log;
@@ -1008,7 +1033,7 @@ const mvTxt=(d,n)=>'記録 '+(d.recs||[]).length+'件・メモ '+(d.memos||[]).l
 let mvF=null,mvG=null,mvNo=0;
 async function mvMake(){const no=++mvNo;mvF=null;$('mvOut').disabled=true;$('mvOutN').textContent='用意しています…';
   try{const d=JSON.stringify(D),ph={};let miss=0;
-    for(const p of D.photos){let b=null;try{b=await phGet(p.id)}catch(e){}if(b)ph[p.id]=b64(b);else miss++}
+    for(const p of D.photos){if(p.tx!==undefined)continue;let b=null;try{b=await phGet(p.id)}catch(e){}if(b)ph[p.id]=b64(b);else miss++}
     const pj=JSON.stringify(ph),n=new Date(),fn='行動記録_引っ越し_'+dayKey(n)+'_'+p2(n.getHours())+p2(n.getMinutes())+'.txt';
     const t=JSON.stringify({app:'koudou',at:n.getTime(),ver:VER,d,p:pj,h:await sum(d+pj)});
     if(no!==mvNo)return;
