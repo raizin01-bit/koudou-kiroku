@@ -294,7 +294,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v53';
+const VER='v54';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -783,7 +783,7 @@ const drNow=()=>{if(drT)draft()};window.addEventListener('pagehide',drNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)drNow()},true);
 // メモの写真。無い時はすぐカメラ、ある時は写真の画面を開く
 const mPh=()=>({name:'プチメモ',start:mStart});
-// 写真を付けたメモの字数。写真には100字まで入る（字の大きさは長さで変わる）
+// 写真を付けたメモの字数。写真には100字まで入る（字の大きさはいつも同じ）
 function memoCnt(){const c=$('memoCnt'),n=[...polaT($('memoText').value)].length,on=phOf(mPh()).length>0;
   c.textContent=!on?'':n<=100?'あと'+(100-n)+'字':(n-100)+'字オーバー';c.classList.toggle('over',on&&n>100)}
 $('memoText').addEventListener('input',memoCnt);
@@ -807,16 +807,17 @@ async function pola(buf,text,at,mx){
   try{const im=new Image();await new Promise((ok,ng)=>{im.onload=ok;im.onerror=()=>ng(new Error('写真を開けない'));im.src=u});
     const z=mx?Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)):1,w=Math.round(im.naturalWidth*z),h=Math.round(im.naturalHeight*z),S=Math.max(w,h)/1600,m=Math.round(70*S),yk=w>=h,LH=1.42;
     let t=[...polaT(text==='（写真）'?'':text)];if(t.length>100)t=t.slice(0,99).concat('…');
-    let[per,n]=t.length<=50?(yk?[25,2]:[17,3]):t.length<=80?(yk?[28,3]:[20,4]):(yk?[34,3]:[25,4]);
+    let[per,n]=yk?[28,4]:[20,5];
     const c=document.createElement('canvas'),g=c.getContext('2d'),F=x=>x+'px "Noto Sans CJK JP","Noto Sans JP",sans-serif',ds=Math.round(34*S);
-    const area=Math.round((yk?w/28*3:w/20*4)*LH),y0=m+h+Math.round(m*.65); // 白い所の広さは、字の大きさによらず同じ
+    const area=Math.round((yk?w/28*4:w/20*5)*LH),y0=m+h+Math.round(m*.65); // 白い所の広さは、文の長さによらず同じ
     c.width=w+m*2;c.height=y0+area+Math.round(ds*1.5)+Math.round(m*.55);
     g.fillStyle='#fdfcf8';g.fillRect(0,0,c.width,c.height);g.drawImage(im,m,m,w,h);
     g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=Math.max(1,S*2);g.strokeRect(m,m,w,h);
-    let L,fs;for(;;per++){fs=Math.floor(w/per);g.font='500 '+F(fs);L=[];let q='';
-      for(const ch of t){if(q&&g.measureText(q+ch).width>w+1&&!'。、」）！？ー'.includes(ch)){L.push(q);q=''}q+=ch}
-      if(q)L.push(q);if(L.length<=n&&L.every(x=>g.measureText(x).width<=w+m*.8))break;if(per>40)break}
-    g.fillStyle='#26262a';g.textBaseline='middle';const lh=fs*LH;L.forEach((x,i)=>g.fillText(x,m,y0+(area-lh*L.length)/2+lh*(i+.5)));
+    // 「。、」は行の外へ出し、小さい字や「ー」が行の頭に来る時は前の1字も一緒に送る。入り切らない時だけ、送るのをやめる
+    let L,fs;const cut=k=>{const o=[];let q=[];for(const ch of t){if(q.length&&g.measureText(q.join('')+ch).width>w+1&&!'。、'.includes(ch)){
+        const z=k&&q.length>2&&'ーゃゅょっぁぃぅぇぉャュョッァィゥェォ」）！？…'.includes(ch)?q.splice(-1):[];o.push(q.join(''));q=z}q.push(ch)}if(q.length)o.push(q.join(''));return o};
+    for(;per<41;per++){fs=Math.floor(w/per);g.font='500 '+F(fs);L=cut(1);if(L.length>n)L=cut(0);if(L.length<=n)break}
+    g.fillStyle='#26262a';g.textBaseline='middle';const lh=fs*LH;L.forEach((x,i)=>g.fillText(x,m,y0+lh*(i+.5)));
     const d=new Date(at);g.font=F(ds);g.fillStyle='#77777c';g.textAlign='right';
     g.fillText(d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'('+wd[d.getDay()]+') '+hm(at),m+w,c.height-Math.round(m*.55)-ds*.6);
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!b)throw new Error('枠を付けられない');return await b.arrayBuffer()}
