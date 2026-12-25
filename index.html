@@ -91,7 +91,12 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  font-size:18px;font-family:inherit;padding:0 12px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 #addNote{color:#ff9f0a;font-size:15px;min-height:22px;margin-top:12px}
 /* 体調・精神状態：上の固定の所。数字は2本の間に1行だけ。名前は帯の中で、丸と反対の側に出す */
-#sc{margin-top:6px}
+#sc{margin-top:10px}
+/* 記録中の帯の右にメモのボタン。スライダーと4つのボタンの間を広くとる */
+#bm{display:flex;gap:8px;margin-top:6px}#bm #bar{flex:1;min-width:0;margin-top:0}#bm #memoBtn{flex:none;width:72px;height:94px;margin-top:0;padding:0;font-size:22px;line-height:28px}
+#bar .row{padding:0 7px 0 9px}#bar .k{width:30px}#bar .t{font-size:22px;padding-left:4px}#bar .stop{flex:none;margin-left:6px;width:46px;font-size:16px}
+#bar .row.long .l1{font-size:18px}#bar .row.xl .l1,#bar .row.kbn.xl .l1{font-size:14px}#bar .row.two2 .l1{font-size:14px}#bar .row.xl .t{font-size:20px}
+@media(max-width:405px){#bar .k{display:none}#bm #memoBtn{width:62px;font-size:19px}#bar .t{font-size:20px}}
 .sl{position:relative;height:34px;touch-action:pan-y;cursor:pointer}
 .sl .tr{position:absolute;left:0;right:0;top:3px;height:28px;border-radius:14px;background:#dcdce1}
 .sl .lb{position:absolute;top:3px;left:14px;line-height:28px;font-size:16px;font-weight:900;color:#1c1c1e;white-space:nowrap;pointer-events:none}
@@ -178,7 +183,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .r.bs1{color:#1c5fb0;font-weight:700}
 #empty{color:#c7c7cc;font-size:15px;padding:4px 2px}
 /* 固定の所の一番下の4つ。手のひら側（右）から、よく使う物2つ、さっき使った物2つ */
-#qk{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:8px}
+#qk{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:26px}
 #qk .b{height:54px;padding:0;min-width:0}#qk .b .n{white-space:pre;text-align:center;max-width:100%;overflow:visible}#qk .b.nil{visibility:hidden}
 #msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);
  background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
@@ -213,8 +218,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <body>
 <div id="top">
 <header><h1>行動記録<span id="ver"></span></h1><button id="send">送る</button></header>
-<div id="bar"></div>
-<button id="memoBtn">プチメモ</button>
+<div id="bm"><div id="bar"></div><button id="memoBtn">プチ<br>メモ</button></div>
 <div id="sc"></div>
 <div id="qk"></div></div>
 <div id="bookPanel">
@@ -278,7 +282,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v46';
+const VER='v47';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -496,10 +500,13 @@ SC.forEach((k,x)=>{
   w.querySelector('.lb span').textContent=k;
   if(x){const n=document.createElement('div');n.id='scN';for(let i=1;i<=10;i++){const t=document.createElement('i');t.textContent=i;t.style.left=pos(i);n.appendChild(t)}$('sc').appendChild(n)}
   let v=0;const at=e=>{const r=w.getBoundingClientRect();v=Math.min(10,Math.max(1,Math.round((1+9*(e.clientX-r.left-22)/(r.width-44))*2)/2));setKnob(w,v)};
-  w.addEventListener('pointerdown',e=>{try{w.setPointerCapture(e.pointerId)}catch(_){}w.classList.add('drag');at(e)});
-  w.addEventListener('pointermove',e=>{if(w.classList.contains('drag'))at(e)});
-  w.addEventListener('pointerup',()=>{if(!w.classList.contains('drag'))return;w.classList.remove('drag');score(k,v)});
-  w.addEventListener('pointercancel',()=>{w.classList.remove('drag');render()});
+  // 触れただけでは動かない。横に動かすか、0.3秒押さえた時だけ
+  let p=null,ht=0;const go=()=>{clearTimeout(ht);if(p){w.classList.add('drag');at(p)}},off=()=>{clearTimeout(ht);p=null;w.classList.remove('drag')};
+  w.addEventListener('pointerdown',e=>{if(p)return;try{w.setPointerCapture(e.pointerId)}catch(_){}p={x:e.clientX,y:e.clientY,clientX:e.clientX,id:e.pointerId};ht=setTimeout(go,300)});
+  w.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;if(w.classList.contains('drag')){at(e);return}
+    const a=Math.abs(e.clientX-p.x),b=Math.abs(e.clientY-p.y);p.clientX=e.clientX;if(b>10&&b>=a)off();else if(a>8&&a>b)go()});
+  w.addEventListener('pointerup',e=>{if(!p||e.pointerId!==p.id)return;const d=w.classList.contains('drag');off();if(d)score(k,v)});
+  w.addEventListener('pointercancel',e=>{if(!p||e.pointerId!==p.id)return;off();render()});
   $('sc').appendChild(w);scEls.push([k,w.querySelector('.lb'),w])});
 function setKnob(w,v){const n=w.querySelector('.kn');n.classList.toggle('none',!v);n.textContent=v||'－';n.style.left=pos(v||5.5);
   w.querySelector('.lb').classList.toggle('R',!!v&&v<=5.5);
