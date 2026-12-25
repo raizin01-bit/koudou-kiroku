@@ -78,7 +78,7 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 .b::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(0,0,0,.35)}
 .b.hold{filter:brightness(.88)}
 .b.hold::after{width:100%;transition:width .4s linear}
-#alBtn{display:block;width:100%;height:48px;margin-top:22px;border:0;border-radius:12px;background:#fff3a8;color:#1c1c1e;font-size:19px;font-weight:900;font-family:inherit}#alBtn[hidden]{display:none}
+#alBtn{display:block;width:100%;height:48px;margin-top:22px;border:0;border-radius:12px;background:#fff3a8;color:#1c1c1e;font-size:19px;font-weight:900;font-family:inherit}#alBtn[hidden],#foBtn[hidden]{display:none}#foBtn{display:block;width:100%;height:48px;margin-top:12px;border:0;border-radius:12px;background:#ffd2a1;color:#1c1c1e;font-size:19px;font-weight:900;font-family:inherit}#alV p{margin:0;padding:10px 12px 12px;background:#fff;color:#1c1c1e;font-size:20px;font-weight:900}
 #album{display:none;position:fixed;inset:0;z-index:28;background:#2c2c2e;flex-direction:column}#album.show{display:flex}
 #alV{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 12px) 12px 12px}
 #alV div{margin-bottom:18px;min-height:200px;border-radius:4px;background:#3a3a3c;overflow:hidden}#alV img{display:block;width:100%}
@@ -238,7 +238,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 </div>
 <div id="grid"></div>
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
-<button id="alBtn" hidden></button>
+<button id="alBtn" hidden></button><button id="foBtn" hidden></button>
 <div id="album"><div id="alV"></div><button id="alClose">閉じる</button></div>
 <div id="listHead"><h2 id="listTitle">今日の記録</h2><button id="addBtn">＋あとから追加</button></div>
 <div id="list"></div>
@@ -294,7 +294,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v57';
+const VER='v58';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -835,18 +835,21 @@ async function pola(buf,text,at,mx){
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!b)throw new Error('枠を付けられない');return await b.arrayBuffer()}
   finally{URL.revokeObjectURL(u)}}
 // メモの写真を、新しい順に上から並べて見る（近くに来た分だけ作る）
-const alL=()=>D.photos.filter(p=>p.rn==='プチメモ'&&!phWait(p)).sort((a,b)=>b.rs-a.rs||(a.at-b.at));
-function alShow(){const n=alL().length;$('alBtn').hidden=!n;$('alBtn').textContent='メモの写真を見る（'+n+'枚）'}
+// 食事・薬の写真も同じ見方。写真の下に名前と日時を出す
+const alL=f=>D.photos.filter(p=>f?PHO[p.rn]:p.rn==='プチメモ'&&!phWait(p)).sort((a,b)=>b.rs-a.rs||(a.at-b.at));
+function alShow(){const n=alL().length;$('alBtn').hidden=!n;$('alBtn').textContent='メモの写真を見る（'+n+'枚）';const m=alL(1).length;$('foBtn').hidden=!m;$('foBtn').textContent='食事・薬の写真を見る（'+m+'枚）'}
+const alCap=p=>{const d=new Date(p.rs);return lb(p.rn)+'　'+(d.getMonth()+1)+'/'+d.getDate()+'（'+'日月火水木金土'[d.getDay()]+'）'+hm(p.rs)};
 let alO=null,alQ=Promise.resolve();
-$('alBtn').onclick=()=>{const V=$('alV'),L=alL();lockPage();$('album').classList.add('show');V.scrollTop=0;
+$('alBtn').onclick=()=>alOpen(0);$('foBtn').onclick=()=>alOpen(1);
+function alOpen(fo){const V=$('alV'),L=alL(fo);lockPage();$('album').classList.add('show');V.scrollTop=0;
   const al=alO=new IntersectionObserver(es=>es.forEach(e=>{const d=e.target;d.near=e.isIntersecting;
     if(!d.near){if(d.u){d.style.height=d.offsetHeight+'px';d.replaceChildren();URL.revokeObjectURL(d.u);d.u=''}return}
     alQ=alQ.then(async()=>{if(!d.near||d.u||alO!==al)return;const p=d.p;let b=null;
-      try{b=await phDo('readonly',s=>s.get(p.id));if(b)b=await pola(b,(polaM(p)||p).text||p.tx,p.rs,1200)}catch(e){}
+      try{b=await phDo('readonly',s=>s.get(p.id));if(b&&!fo)b=await pola(b,(polaM(p)||p).text||p.tx,p.rs,1200)}catch(e){}
       if(alO!==al)return;if(!b){d.remove();return}
       const im=document.createElement('img');d.u=im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));try{await im.decode()}catch(e){}
-      d.replaceChildren(im);d.style.height=''})}),{root:V,rootMargin:'900px 0px'});
-  V.replaceChildren(...L.map(p=>{const d=document.createElement('div');d.p=p;d.style.height='150vw';al.observe(d);return d}))};
+      d.replaceChildren(im);if(fo){const c=document.createElement('p');c.textContent=alCap(p);d.appendChild(c)}d.style.height=''})}),{root:V,rootMargin:'900px 0px'});
+  V.replaceChildren(...L.map(p=>{const d=document.createElement('div');d.p=p;d.style.height='150vw';al.observe(d);return d}))}
 $('alClose').onclick=()=>{if(alO)alO.disconnect();alO=null;[...$('alV').children].forEach(d=>{if(d.u)URL.revokeObjectURL(d.u)});$('alV').replaceChildren();$('album').classList.remove('show');unlockPage()};
 // 文を直した時は、枠付きの写真を作り直して、もう一度送る
 const polaRe=r=>phOf(r).forEach(p=>{p.auto=0;p.sent=0;delete phPol[p.id]});
@@ -1000,7 +1003,7 @@ function sweep(st){
   const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-7);const lim=Math.min(d.getTime(),st.at);
   if(D.photos.some(p=>p.at<lim&&!p.sent&&p.auto))return; // 渡したのに、届いた印がまだの写真がある
   const keep=new Set(D.photos.filter(p=>!p.sent).map(p=>p.rs)); // 送っていない写真の記録は残す
-  const n=[D.recs,D.memos,D.scores].reduce((a,x)=>a+x.length,0),old=Date.now()-90*86400000,ph=D.photos.filter(p=>p.sent&&p.at<(p.rn==='プチメモ'?old:lim));
+  const n=[D.recs,D.memos,D.scores].reduce((a,x)=>a+x.length,0),old=Date.now()-90*86400000,ph=D.photos.filter(p=>p.sent&&p.at<old);
   D.photos.forEach(p=>{const m=polaM(p);if(m&&p.sent&&(m.end||m.start)<lim)p.tx=m.text});
   const recs=D.recs.filter(r=>r.end>=lim||keep.has(r.start)),memos=D.memos.filter(m=>(m.end||m.start)>=lim||keep.has(m.start)),scores=D.scores.filter(m=>m.start>=lim),log=D.log.filter(m=>m.t>=lim);
   const k=n-recs.length-memos.length-scores.length;if(!k&&!ph.length&&log.length===D.log.length)return;
