@@ -123,7 +123,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .chips .on{background:#ff9500;color:#fff}.chips .plus{background:#007aff;color:#fff}.chips .del{background:#ff3b30;color:#fff}
 .two{display:flex;gap:10px;margin:18px 0 10px}
 .two button{flex:1;height:52px;border:0;border-radius:12px;font-size:18px;font-weight:900;font-family:inherit;background:#636366;color:#fff;white-space:nowrap}
-#memoMic{flex:1.4;background:#fff;color:#1c1c1e}#memoMic.on{background:#ff3b30;color:#fff}#memoOk{background:#007aff}
+#memoPh{flex:1.2;background:#fff;color:#1c1c1e}#memoPh.on{background:#d6f0d6}#memoOk{background:#007aff}
 #memoPanel{overflow:hidden;overscroll-behavior:none;bottom:auto;height:100%}
 #memoPanel.show{display:flex;flex-direction:column}
 #memoPanel .two{margin:10px 0 6px}
@@ -268,7 +268,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 </div>
 <div id="memoPanel" class="pick">
  <h3 id="memoWhen"></h3>
- <div class="two"><button id="memoMic">マイク</button><button id="memoOk">保存</button><button id="memoCancel">やめる</button></div>
+ <div class="two"><button id="memoPh">写真</button><button id="memoOk">保存</button><button id="memoCancel">やめる</button></div>
  <div id="memoNote" class="note"></div>
  <textarea id="memoText" placeholder="今の思いを書く"></textarea>
 </div>
@@ -282,7 +282,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v48';
+const VER='v49';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -578,6 +578,7 @@ async function phTake(input){
     do{fn=base+(n>1?'_'+n:'')+'.jpg';n++}while(D.photos.some(p=>p.fn===fn));
     const id=Date.now()+'_'+Math.random().toString(36).slice(2,7);await phDo('readwrite',s=>s.put(b,id));phBuf[id]=b;
     D.photos.push({id,fn,rs:to.start,rn:to.name,at:Date.now()});if(D.pask&&D.pask.start===to.start)delete D.pask;
+    if($('memoPanel').classList.contains('show')){draft();memoPhN()}
     save();render();if($('phPanel').classList.contains('show'))phShow(to);toast('写真を入れました')}
   catch(e){note('写真の失敗',String(e&&(e.message||e.name)||e));save();toast('写真を入れられませんでした。もう一度撮ってください',4000)}
   phBusy=false}
@@ -589,7 +590,7 @@ async function phShow(r){phR={name:r.name,start:r.start};phUrls.forEach(u=>URL.r
   $('phTitle').textContent=lb(r.name)+' '+hm(r.start)+' の写真';const V=$('phView'),L=phOf(r);$('phPanel').classList.add('show');
   const els=[];for(const p of L){const d=document.createElement('div');let b=null;try{b=await phGet(p.id)}catch(e){}
     if(b){const im=document.createElement('img');im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));phUrls.push(im.src);d.appendChild(im)}else{const q=document.createElement('p');q.textContent='この写真は読めませんでした';d.appendChild(q)}
-    const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{if(confirm('この写真を消しますか？')){phDel([p]);save();render();phShow(r)}};d.appendChild(x);
+    const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{if(confirm('この写真を消しますか？')){phDel([p]);if($('memoPanel').classList.contains('show')){draft();memoPhN()}save();render();phShow(r)}};d.appendChild(x);
     if(b){const y=document.createElement('button'),w=()=>{y.className='rs'+(p.sent?'':' w');y.textContent=p.sent?'もう一度送る':'次の「送る」で出ます'};w();y.onclick=()=>{if(!p.sent)return;p.sent=0;phBuf[p.id]=b;save();w();toast('次の「送る」で一緒に出ます')};d.appendChild(y)}
     els.push(d)}
   if(!phR||phR.start!==r.start)return;V.replaceChildren(...els);if(!L.length)V.innerHTML='<p>まだ写真はありません</p>';$('phMore').textContent=L.length?'撮り足す':'写真を撮る'}
@@ -649,8 +650,8 @@ function render(){
       d.lastChild.onclick=()=>{if(confirm(o.r.kind+' '+o.r.score+'点（'+hm(o.r.start)+'）を消しますか？')){D.scores=D.scores.filter(m=>!(m.start===o.r.start&&m.kind===o.r.kind));save();render()}};
       L.appendChild(d);return}
     if(o.memo){d.className='r memo';d.innerHTML='<span class="nm edit"></span><span>'+hm(o.r.start)+'</span><button class="x">✕</button>';
-      d.firstChild.textContent='メモ：'+o.r.text;d.firstChild.onclick=()=>openMemo(o.r.start);
-      d.lastChild.onclick=()=>{if(confirm('このメモを消しますか？\n'+o.r.text.slice(0,40))){D.memos=D.memos.filter(m=>m.start!==o.r.start);save();render()}};
+      const n=phOf({name:'プチメモ',start:o.r.start}).length;d.firstChild.textContent='メモ'+(n?'＋写真'+n+'枚':'')+'：'+o.r.text;d.firstChild.onclick=()=>openMemo(o.r.start);
+      d.lastChild.onclick=()=>{if(confirm('このメモを消しますか？'+(n?'（写真も消えます）':'')+'\n'+o.r.text.slice(0,40))){phDel(phOf({name:'プチメモ',start:o.r.start}));D.memos=D.memos.filter(m=>m.start!==o.r.start);save();render()}};
       L.appendChild(d);return}
     d.className='r'+(o.k<0?' on':'')+(o.r.b?' bs1':'');
     const min=o.r.end?Math.round((o.r.end-o.r.start)/60000)+'分':'記録中';
@@ -742,7 +743,7 @@ $('kbDelBtn').onclick=()=>{kbDel=!kbDel;drawKb()};
 $('kbClose').onclick=()=>$('kbPanel').classList.remove('show');
 
 // プチメモ
-let mStart=0,mEdit=false,sr=null,srOn=false,srBase='';
+let mStart=0,mEdit=false;
 const wd=['日','月','火','水','木','金','土'];
 function openMemo(start){
   if(D.draft&&D.memos.some(x=>x.start===D.draft.start))delete D.draft; // 保存済みの文は書きかけにしない
@@ -750,7 +751,7 @@ function openMemo(start){
   mStart=m?m.start:Date.now();const d=new Date(mStart);
   $('memoWhen').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'('+wd[d.getDay()]+') '+hm(mStart);
   $('memoText').value=m?m.text:'';$('memoNote').textContent=!mEdit&&m?'書きかけの続きです':'';
-  lockPage();$('memoPanel').classList.add('show');fitMemo();$('memoText').focus();
+  memoPhN();lockPage();$('memoPanel').classList.add('show');fitMemo();$('memoText').focus();
 }
 // 後ろの画面を止める。閉じたら元の位置に戻す
 let lockY=null;
@@ -763,34 +764,28 @@ function fitMemo(){const p=$('memoPanel');if(!p.classList.contains('show'))retur
 if(window.visualViewport)['resize','scroll'].forEach(e=>visualViewport.addEventListener(e,fitMemo));
 $('memoPanel').addEventListener('touchmove',e=>{const t=$('memoText');if(e.target!==t||t.scrollHeight<=t.clientHeight)e.preventDefault()},{passive:false});
 // 書きかけを残す（途中でアプリが閉じても消えない）
-function draft(){if(mEdit||!$('memoPanel').classList.contains('show'))return;const t=$('memoText').value;if(t.trim())D.draft={start:mStart,text:t};else delete D.draft;save()}
+function draft(){if(mEdit||!$('memoPanel').classList.contains('show'))return;const t=$('memoText').value;if(t.trim()||phOf(mPh()).length)D.draft={start:mStart,text:t};else delete D.draft;save()}
 $('memoText').addEventListener('input',draft);
-function micOff(){srOn=false;$('memoMic').classList.remove('on');$('memoMic').textContent='マイク';if(sr){const x=sr;sr=null;try{x.stop()}catch(e){}}}
-function micNo(){micOff();$('memoNote').textContent=NB?'キーボードの右上のマイクを押して話してください':'キーボードの右下のマイクを押して話してください';$('memoText').focus()}
-$('memoMic').onclick=()=>{
-  if(srOn){micOff();return}
-  // iPhone のホーム画面のアプリでは音声認識が使えないので、キーボードのマイクを案内する
-  if(navigator.standalone){micNo();return}
-  const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){micNo();return}
-  try{
-    const me=new S();sr=me;me.lang='ja-JP';me.continuous=true;me.interimResults=true;srBase=$('memoText').value;
-    me.onresult=e=>{if(sr!==me)return;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('memoText').value=srBase+t;draft()};
-    me.onerror=e=>{if(sr!==me)return;if(e.error==='no-speech'||e.error==='aborted'){micOff();return}micNo()};
-    me.onend=()=>{if(sr===me)micOff()};
-    me.start();srOn=true;$('memoMic').classList.add('on');$('memoMic').textContent='聞いています';$('memoNote').textContent='話してください。もう一度押すと止まります';
-  }catch(e){micNo()}
-};
-function closeMemo(){micOff();$('memoText').blur();$('memoPanel').classList.remove('show');unlockPage()}
+// メモの写真。無い時はすぐカメラ、ある時は写真の画面を開く
+const mPh=()=>({name:'プチメモ',start:mStart});
+function memoPhN(){const n=phOf(mPh()).length;$('memoPh').textContent=n?'写真 '+n+'枚':'写真';$('memoPh').classList.toggle('on',!!n)}
+$('memoPh').onclick=()=>{if(phBusy)return;$('memoText').blur();draft();if(phOf(mPh()).length)phShow(mPh());else phOpen($('phCam'),mPh())};
+// 書きかけのメモの写真は、メモを保存するまで送らない
+const phWait=p=>p.rn==='プチメモ'&&!D.memos.some(m=>m.start===p.rs);
+function closeMemo(){$('memoText').blur();$('memoPanel').classList.remove('show');unlockPage()}
 $('memoOk').onclick=()=>{
-  const t=$('memoText').value.trim();
+  if(phBusy){$('memoNote').textContent='写真を入れています。少し待ってください';return}
+  const t=$('memoText').value.trim()||(phOf(mPh()).length?'（写真）':'');
   if(!t){$('memoNote').textContent='まだ何も書かれていません';return}
   closeMemo();
   if(mEdit){const m=D.memos.find(x=>x.start===mStart);if(m)m.text=t}
   else{D.memos.push({start:mStart,end:Date.now(),text:t});delete D.draft}
   save();render();if(svOk){toast('メモを保存しました');bz()}};
 $('memoCancel').onclick=()=>{
-  if(!mEdit&&$('memoText').value.trim()&&!confirm('書いたメモを捨てますか？'))return;
-  closeMemo();if(!mEdit){delete D.draft;save()}};
+  if(phBusy){$('memoNote').textContent='写真を入れています。少し待ってください';return}
+  const L=mEdit?[]:phOf(mPh());
+  if(!mEdit&&($('memoText').value.trim()||L.length)&&!confirm(L.length?'書いたメモと写真を捨てますか？':'書いたメモを捨てますか？'))return;
+  closeMemo();if(!mEdit){phDel(L);delete D.draft;save()}};
 function renderBook(){
   const on=!!rn();
   $('bookPanel').classList.toggle('show',!!on);
@@ -915,7 +910,7 @@ window.NBauto=async force=>{
   if(done.length){D.photos.forEach(p=>{if(done.includes(p.fn)&&!p.sent)p.sent=1});save()}
   sweep(st);
   // まだ渡していない写真（記録中の物は、終わってから）
-  for(const p of D.photos)if(!p.auto&&!D.runs.some(r=>r.start===p.rs)){let b=null;try{b=await phGet(p.id)}catch(e){}if(b&&NB.autoPhoto(p.fn,b64(b))){p.auto=1;save()}}
+  for(const p of D.photos)if(!p.auto&&!phWait(p)&&!D.runs.some(r=>r.start===p.rs)){let b=null;try{b=await phGet(p.id)}catch(e){}if(b&&NB.autoPhoto(p.fn,b64(b))){p.auto=1;save()}}
   const c=mkCsv();if(c!==nbLast&&(D.recs.length||D.memos.length||D.scores.length)&&NB.autoCsv('行動記録_'+dayKey(Date.now())+'_自動.csv',c))nbLast=c;
   if(force)NB.autoNow();
   pcShow()};
@@ -926,7 +921,7 @@ function sweep(st){
   if(D.photos.some(p=>p.at<lim&&!p.sent&&p.auto))return; // 渡したのに、届いた印がまだの写真がある
   const keep=new Set(D.photos.filter(p=>!p.sent).map(p=>p.rs)); // 送っていない写真の記録は残す
   const n=[D.recs,D.memos,D.scores].reduce((a,x)=>a+x.length,0),ph=D.photos.filter(p=>p.sent&&p.at<lim);
-  const recs=D.recs.filter(r=>r.end>=lim||keep.has(r.start)),memos=D.memos.filter(m=>(m.end||m.start)>=lim),scores=D.scores.filter(m=>m.start>=lim),log=D.log.filter(m=>m.t>=lim);
+  const recs=D.recs.filter(r=>r.end>=lim||keep.has(r.start)),memos=D.memos.filter(m=>(m.end||m.start)>=lim||keep.has(m.start)),scores=D.scores.filter(m=>m.start>=lim),log=D.log.filter(m=>m.t>=lim);
   const k=n-recs.length-memos.length-scores.length;if(!k&&!ph.length&&log.length===D.log.length)return;
   if(ph.length)phDel(ph);D.recs=recs;D.memos=memos;D.scores=scores;D.log=log;
   if(k||ph.length)note('片付け','1週間より前の記録 '+k+'件・写真 '+ph.length+'枚');save();render()}
@@ -952,7 +947,7 @@ $('send').onclick=async()=>{
   const file=new File([csv],fn,{type:'text/csv'});
   // まだ送っていない写真を、古い方から15枚まで一緒に送る（記録中の物の写真は、記録が終わってから）
   D.photos.forEach(p=>{if(!phDue(p))delete phBuf[p.id]});
-  const W=D.photos.filter(p=>phDue(p)&&phBuf[p.id]&&!D.runs.some(r=>r.start===p.rs)).sort((a,b)=>!!a.sent-!!b.sent),PS=W.slice(0,15),pf=PS.map(p=>new File([phBuf[p.id]],p.fn,{type:'image/jpeg'}));
+  const W=D.photos.filter(p=>phDue(p)&&phBuf[p.id]&&!phWait(p)&&!D.runs.some(r=>r.start===p.rs)).sort((a,b)=>!!a.sent-!!b.sent),PS=W.slice(0,15),pf=PS.map(p=>new File([phBuf[p.id]],p.fn,{type:'image/jpeg'}));
   try{
     if(pf.length&&!phSkip&&navigator.canShare&&navigator.canShare({files:[file,...pf]})){await navigator.share({files:[file,...pf]});
       PS.forEach(p=>{if(!p.sent)p.sent=Date.now()});D.recs.forEach(r=>r.sent=true);save();toast('写真'+PS.length+'枚と一緒に出しました'+(W.length>PS.length?'（残り'+(W.length-PS.length)+'枚は次）':''),3000);return}
