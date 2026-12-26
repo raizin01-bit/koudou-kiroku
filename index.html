@@ -130,8 +130,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .two{display:flex;gap:10px;margin:18px 0 10px}
 .two button{flex:1;height:52px;border:0;border-radius:12px;font-size:18px;font-weight:900;font-family:inherit;background:#636366;color:#fff;white-space:nowrap}
 #memoPh{flex:1.2;background:#fff;color:#1c1c1e}#memoPh.on{background:#d6f0d6}#memoOk{background:#007aff}
-#fmPanel{overflow:hidden;overscroll-behavior:none;bottom:auto;height:100%;z-index:31}#fmPanel.show{display:flex;flex-direction:column}#fmPanel>*{flex:none}#fmPanel .two{margin:10px 0 10px}#fmOk{background:#007aff!important}#fmRow{display:flex;gap:8px;flex:1 1 0!important;min-height:60px}#fmTh{display:none;flex:none;width:150px;flex-direction:column;gap:6px;overflow:hidden}#fmTh.show{display:flex}#fmTh div{border-radius:10px;overflow:hidden;flex:0 1 auto;min-height:0}#fmTh img{display:block;width:100%;height:100%;object-fit:cover}#fmText{display:block;flex:1 1 0;min-width:0;height:100%;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
-#fmBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:27;background:#1c1c1e;border:1px solid #8e8e93;border-radius:18px;padding:10px 10px 10px 16px;align-items:center;gap:12px;color:#fff;font-size:17px;font-weight:700}#fmBar.on{display:flex}#fmBar span{flex:1}#fmBar button{height:58px;padding:0 22px;border:0;border-radius:14px;background:#fff3a8;color:#1c1c1e;font-size:21px;font-weight:900;font-family:inherit}
+#fmPanel{overflow:hidden;overscroll-behavior:none;bottom:auto;height:100%;z-index:31}#fmPanel.show{display:flex;flex-direction:column}#fmPanel>*{flex:none}#fmPanel h3{margin:4px 0 10px;text-align:center}#fmPanel .two{margin:12px 0 0}#fmPanel .two button{height:54px;font-size:20px}#fmPanel #fmOk{height:64px;background:#007aff;font-size:24px}#fmPanel [hidden],#fmPanel.kb #fmSub{display:none}#fmTh{display:flex;gap:8px;flex:1 1 0!important;min-height:0}#fmTh div{flex:1 1 0;min-width:0;height:100%}#fmTh img{display:block;width:100%;height:100%;object-fit:contain}#fmText{display:block;width:100%;height:104px;margin-top:12px;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
 #phPanel #phMemo{flex:none;display:block;width:100%;min-height:54px;margin:0 0 14px;padding:10px 14px;background:#fff3a8;color:#1c1c1e;border-radius:12px;font-size:19px;line-height:27px;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow-y:auto}#phPanel #phMemo.has{background:#fffbe0;text-align:left;font-weight:500}#phMemo[hidden]{display:none!important}
 #alV .fm{margin:-8px 0 0;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
 #memoPanel{overflow:hidden;overscroll-behavior:none;bottom:auto;height:100%}
@@ -289,8 +288,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="memoNote" class="note"></div>
  <div id="memoRow"><textarea id="memoText" placeholder="今の思いを書く"></textarea><div id="memoTh"></div></div>
 </div>
-<div id="fmPanel" class="pick"><h3 id="fmTitle"></h3><div class="two"><button id="fmOk">保存</button><button id="fmNo">やめる</button></div><div id="fmRow"><textarea id="fmText" placeholder="例：味がこい"></textarea><div id="fmTh"></div></div></div>
-<div id="fmBar"><span>写真を入れました</span><button id="fmGo">メモを書く</button></div>
+<div id="fmPanel" class="pick"><h3 id="fmTitle"></h3><div id="fmTh"></div><textarea id="fmText" placeholder="メモ（書かなくてもよい）"></textarea><div class="two" id="fmSub"><button id="fmRe">撮り直す</button><button id="fmAdd">撮り足す</button></div><div class="two"><button id="fmNo">やめる</button><button id="fmOk">保存</button></div></div>
 <div id="scan">
  <h3>本のバーコードを写す</h3>
  <video id="scanVideo" playsinline muted></video>
@@ -301,7 +299,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v60';
+const VER='v61';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -588,17 +586,17 @@ async function phShrink(file,name){
     c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',ql));if(!b)throw new Error('小さくできない');return await b.arrayBuffer()}
   finally{URL.revokeObjectURL(u)}}
-let phTo=null,phBusy=false;
-function phOpen(input,to){if(phBusy)return;phTo={name:to.name,start:to.start};input.value='';input.click()}
+let phTo=null,phBusy=false,phX='';
+function phOpen(input,to){if(phBusy)return;phX='';phTo={name:to.name,start:to.start};input.value='';input.click()}
 async function phTake(input){
   const f=input.files&&input.files[0],to=phTo;if(!f||!to||phBusy)return;phBusy=true;toast('写真を入れています…',9000);
   try{const b=await phShrink(f,to.name),d=new Date(to.start);
     const base=dayKey(to.start)+'_'+p2(d.getHours())+p2(d.getMinutes())+'_'+to.name.replace(/[\/\\:*?"<>|]/g,'');let n=1,fn;
-    do{fn=base+(n>1?'_'+n:'')+'.jpg';n++}while(D.photos.some(p=>p.fn===fn));
+    do{fn=base+(n>1?'_'+n:'')+'.jpg';n++}while(D.photos.some(p=>p.fn===fn&&p.id!==phX));
     const id=Date.now()+'_'+Math.random().toString(36).slice(2,7);await phDo('readwrite',s=>s.put(b,id));phBuf[id]=b;
-    D.photos.push({id,fn,rs:to.start,rn:to.name,at:Date.now()});if(D.pask&&D.pask.start===to.start)delete D.pask;
+    D.photos.push({id,fn,rs:to.start,rn:to.name,at:Date.now()});if(phX){phDel(D.photos.filter(p=>p.id===phX));phX=''}if(D.pask&&D.pask.start===to.start)delete D.pask;
     if($('memoPanel').classList.contains('show')){draft();memoPhN()}
-    save();render();if($('phPanel').classList.contains('show')){phShow(to);toast('写真を入れました')}else if(PHO[to.name]&&fmR(to)){$('msg').style.display='none';fmBar(to)}else toast('写真を入れました')}
+    save();render();if($('phPanel').classList.contains('show')){phShow(to);toast('写真を入れました')}else if(PHO[to.name]&&fmR(to)){$('msg').style.display='none';fmOpen(to,1)}else toast('写真を入れました')}
   catch(e){note('写真の失敗',String(e&&(e.message||e.name)||e));save();toast('写真を入れられませんでした。もう一度撮ってください',4000)}
   phBusy=false;if($('memoPanel').classList.contains('show')&&!$('phPanel').classList.contains('show'))$('memoText').focus()}
 $('phCam').onchange=()=>phTake($('phCam'));$('phLib').onchange=()=>phTake($('phLib'));
@@ -618,24 +616,27 @@ $('phMore').onclick=()=>phR&&phOpen($('phCam'),phR);$('phPick').onclick=()=>phR&
 // 食事・薬のメモ。その行動の記録に付ける（CSV の「メモ」の列に入る）
 const fmR=k=>D.runs.concat(D.recs).find(r=>!r.b&&r.start===k.start&&r.name===k.name),fmT=p=>(fmR({name:p.rn,start:p.rs})||{}).text||p.ft||'';
 function phMemoN(){const b=$('phMemo'),r=phR&&PHO[phR.name]&&fmR(phR);b.hidden=!r;if(r){b.textContent=r.text||'メモを書く';b.classList.toggle('has',!!r.text)}}
-let fm=null,fmO='',fmTm=0,fmDr=0;
-function fmBar(k){clearTimeout(fmTm);$('fmGo').onclick=()=>{fmHide();fmOpen(k)};$('fmBar').classList.add('on');fmTm=setTimeout(fmHide,10000)}
-function fmHide(){clearTimeout(fmTm);$('fmBar').classList.remove('on')}
-// 右に写真を出して、見ながら書く（新しい方から3枚まで。押すと大きく見る）
+let fm=null,fmO='',fmDr=0,fmC=0;
+// 写真を見ながら書く（新しい方から3枚まで。押すと大きく見る）
 let fmU=[];
-async function fmTh(k){fmU.forEach(u=>URL.revokeObjectURL(u));fmU=[];const T=$('fmTh');T.replaceChildren();T.classList.remove('show');
+async function fmTh(k){fmU.forEach(u=>URL.revokeObjectURL(u));fmU=[];const T=$('fmTh');T.replaceChildren();
   for(const p of phOf(k).slice(-3)){let b=null;try{b=await phGet(p.id)}catch(e){}if(!b)continue;if(!fm||fm.start!==k.start)return;
-    const d=document.createElement('div'),im=document.createElement('img');im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));fmU.push(im.src);d.appendChild(im);T.appendChild(d);T.classList.add('show');
+    const d=document.createElement('div'),im=document.createElement('img');im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));fmU.push(im.src);d.appendChild(im);T.appendChild(d);
     d.onclick=()=>{$('fmText').blur();setTimeout(()=>zmOpen(im),350)}}}
-function fmOpen(k){const r=fmR(k);if(!r)return;fm={name:k.name,start:k.start};fmO=r.text||'';$('fmTitle').textContent=lb(r.name)+' '+hm(r.start)+' のメモ';$('fmText').value=fmO;lockPage();$('fmPanel').classList.add('show');fitFm();fmTh(fm);$('fmText').focus()}
+// c＝撮った直後の確認。書かずに「このままでいい」で終われる。あとから開いた時は「やめる・保存」
+function fmBtn(){$('fmOk').textContent=fmC&&!$('fmText').value.trim()?'このままでいい':'保存';$('fmNo').hidden=!!fmC;$('fmSub').hidden=!fmC}
+function fmOpen(k,c){const r=fmR(k);if(!r)return;fm={name:k.name,start:k.start};fmO=r.text||'';fmC=c?1:0;$('fmTitle').textContent=lb(r.name)+' '+hm(r.start);$('fmText').value=fmO;fmBtn();lockPage();$('fmPanel').classList.add('show');fitFm();fmTh(fm);if(!c)$('fmText').focus()}
 // 書いている途中でアプリが閉じても残るように、0.5秒止まるたびに入れておく
 function fmPut(t){clearTimeout(fmDr);fmDr=0;const r=fm&&fmR(fm);if(!r)return;t=t.trim();if((r.text||'')===t)return;if(t)r.text=t;else delete r.text;save()}
-$('fmText').addEventListener('input',()=>{clearTimeout(fmDr);fmDr=setTimeout(()=>fmPut($('fmText').value),500)});
+$('fmText').addEventListener('input',()=>{fmBtn();clearTimeout(fmDr);fmDr=setTimeout(()=>fmPut($('fmText').value),500)});
 function fmEnd(t){fmPut(t);fm=null;$('fmText').blur();$('fmPanel').classList.remove('show');unlockPage();render();if($('phPanel').classList.contains('show'))phMemoN()}
 $('fmOk').onclick=()=>{const t=$('fmText').value.trim(),z=t!==fmO;fmEnd(t);if(svOk&&z){toast(t?'メモを保存しました':'メモを消しました');bz()}};
 $('fmNo').onclick=()=>{if($('fmText').value.trim()!==fmO&&!confirm('書いたメモを捨てますか？'))return;fmEnd(fmO)};
+// 撮り直す：新しい写真が入ってから、前の1枚と入れ替える（カメラをやめた時は、前の写真のまま）
+const fmCam=re=>{if(phBusy||!fm)return;fmPut($('fmText').value);$('fmText').blur();phOpen($('phCam'),fm);const l=phOf(fm).slice(-1)[0];phX=re&&l?l.id:''};
+$('fmRe').onclick=()=>fmCam(1);$('fmAdd').onclick=()=>fmCam(0);
 $('phMemo').onclick=()=>phR&&fmOpen(phR);
-function fitFm(){const p=$('fmPanel'),v=window.visualViewport;if(!v||!p.classList.contains('show'))return;p.style.top=v.offsetTop+'px';p.style.height=v.height+'px';p.style.paddingBottom=v.height<window.innerHeight-100||v.height<screen.height-200?'10px':''}
+function fitFm(){const p=$('fmPanel'),v=window.visualViewport;if(!v||!p.classList.contains('show'))return;p.style.top=v.offsetTop+'px';p.style.height=v.height+'px';const kb=v.height<window.innerHeight-100||v.height<screen.height-200;p.style.paddingBottom=kb?'10px':'';p.classList.toggle('kb',kb)}
 if(window.visualViewport)['resize','scroll'].forEach(e=>visualViewport.addEventListener(e,fitFm));
 $('fmPanel').addEventListener('touchmove',e=>{const t=$('fmText');if(e.target!==t||t.scrollHeight<=t.clientHeight)e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&fm)fmPut($('fmText').value)},true);
