@@ -220,8 +220,11 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #yl h4{margin:16px 0 4px;font-size:15px;color:#444}#yl h4.t{color:#d92d20}#yl p{font-size:16px;color:#444}
 #yl .w{display:flex;align-items:center;min-height:48px;border-bottom:1px solid #ddd}#yl .w span{flex:1;min-width:0;font-size:17px;line-height:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:10px;padding:10px 0}
 #yl .w button{flex:none;width:56px;height:36px;padding:0;border:0;border-radius:9px;background:#e8e8ed;color:#1c1c1e;font-size:16px;font-weight:900;font-family:inherit}
-#yl .w.t,#yl .w.d{margin:0 -8px 4px;padding:0 8px;border:0;border-radius:9px;background:#fde7e5}#yl .w.t button{background:#d92d20;color:#fff}
-#yl .w.d{background:#dff2e0}#yl .w.d span{color:#6b6b70;text-decoration:line-through}#yl .w.d button{background:#fff;color:#2f7d4a;box-shadow:inset 0 0 0 2px #2f7d4a}
+#yl .w.t{margin:0 -8px 4px;padding:0 8px;border:0;border-radius:9px;background:#fde7e5}#yl .w.t button{background:#d92d20;color:#fff}
+#yl h4.z{margin-top:28px;color:#a0a0a6}#yl .w.d{border-bottom-color:#eee}#yl .w.d span{color:#b0b0b6;font-weight:500;text-decoration:line-through}#yl .w.d button{background:none;color:#a0a0a6;box-shadow:inset 0 0 0 1px #d0d0d5}
+/* 指を置いて並べ替え */
+#yl .w.fl{position:fixed;left:10px;right:10px;z-index:3;margin:0;padding:0 8px 0 10px;border:0;border-radius:12px;background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 2px #007aff;pointer-events:none}
+#yl .sp{height:48px;margin:2px 0;border-radius:10px;background:#e3f0ff;box-shadow:inset 0 0 0 1.5px #8cc0ff}#yl h4.hi{color:#007aff}
 /* バーコード読み取り */
 #scan{display:none;position:fixed;inset:0;background:#000;z-index:20;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #scan.show{display:flex;flex-direction:column}
@@ -323,7 +326,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v70';
+const VER='v71';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -976,11 +979,12 @@ function ydDate(t,at){
   if(!c.length)return null;c.sort((x,y)=>x[0]-y[0]);const[i,l,d]=c[0];
   // 頭の「土曜日に」は、日を別に出すので文から外す
   const z=t.slice(l),v=T.length===t.length&&i===0&&!/^(の(?![朝昼夕夜晩午])|[もかでこ])/.test(z)&&z.replace(/^(まで(?:には?)?|には?|は|の)?[、,\s　]*/,'')||t;return{d,t:v}}
-function ydAll(){const td=new Date();td.setHours(0,0,0,0);return D.td.filter(x=>!x.x&&(!x.at||x.at>=+td&&x.at>x.id)).map(x=>({k:x.id,p:x.p,t:x.t,d:x.d,due:!!x.d&&x.d<=+td,n:x.d?Math.round((td-x.d)/864e5):0,y:x.at}))}
+function ydAll(){const td=new Date();td.setHours(0,0,0,0);return D.td.filter(x=>!x.x&&(!x.at||x.at>=+td&&x.at>x.id)).map(x=>({k:x.id,p:x.p,t:x.t,d:x.d,o:x.o,due:!!x.d&&x.d<=+td,n:x.d?Math.round((td-x.d)/864e5):0,y:x.at}))}
 // 「やること取り込み」で始まる文：1行に1件「2026-12-24 14:57:56 高 …」。メモには残さない
 function ydIn(t){let n=0;t.split('\n').forEach(l=>{const m=l.trim().match(/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)[\s　]+([高中低])[\s　]+(.+)$/);if(!m)return;const k=+new Date(m[1],m[2]-1,m[3],m[4],m[5],m[6]);
   if(D.td.some(x=>Math.floor(x.id/1000)*1000===k))return;D.td.push(ydNew(k,m[7],m[8]));n++});return n}
-const ydSort=l=>l.sort((a,b)=>'高中低'.indexOf(a.p)-'高中低'.indexOf(b.p)||a.k-b.k);
+// 並び：手で並べた順（o）が先、まだの物は後ろに書いた順・日の順
+const ydO=x=>x.o||(x.due?x.d:x.k),ydSort=l=>l.sort((a,b)=>'高中低'.indexOf(a.p)-'高中低'.indexOf(b.p)||ydO(a)-ydO(b));
 // 「○○ 解決」と書いたメモ：当てはまる物が1つだけの時、済にする
 function ydSolve(t,at){const m=t.normalize('NFKC').match(/^([\s\S]*?)[\s、。をはがの]*解決/);if(!m)return'';const n=x=>x.normalize('NFKC').replace(/[\s、。,.・!?]/g,''),q=n(m[1]);if(q.length<2)return'';
   const g=[];for(let i=0;i<q.length-1;i++)g.push(q.slice(i,i+2));const h=ydAll().filter(x=>!x.y).filter(x=>{const z=n(x.t);return g.filter(w=>z.includes(w)).length/g.length>=.7});
@@ -998,7 +1002,7 @@ function yeOpen(k){const z=k?D.td.find(x=>x.id===k):null;yeK=k||0;yeP=z?z.p:'高
   $('yeNo').onclick=()=>{if($('yeTx').value.trim()!==ye0&&!confirm('書いた物を捨てますか？'))return;yeClose()};
   if(z)$('yeDel').onclick=()=>{if(!confirm('消しますか？\n'+z.t.slice(0,40)))return;z.x=Date.now();yeClose();save();render();bz()};
   $('yeOk').onclick=()=>{const t=$('yeTx').value.replace(/\s*\n\s*/g,' ').trim();if(!t){toast('まだ何も書かれていません');return}
-    if(z){z.p=yeP;z.t=t;z.d=yeD}else{let id=Date.now();while(D.td.some(x=>x.id===id))id++;const v=ydNew(id,yeP,t);if(yeT){v.t=t;v.d=yeD}D.td.push(v)}
+    if(z){if(z.p!==yeP||z.d!==yeD)delete z.o;z.p=yeP;z.t=t;z.d=yeD}else{let id=Date.now();while(D.td.some(x=>x.id===id))id++;const v=ydNew(id,yeP,t);if(yeT){v.t=t;v.d=yeD}D.td.push(v)}
     yeClose();save();render();if(svOk){toast(z?'直しました':'やることに足しました');bz()}}}
 const yeClose=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();$('ye').classList.remove('show')};
 function yeBtn(){const td=new Date();td.setHours(0,0,0,0);const day=n=>{const d=new Date(td);d.setDate(d.getDate()+n);return+d},w=td.getDay();
@@ -1007,13 +1011,41 @@ function yeBtn(){const td=new Date();td.setHours(0,0,0,0);const day=n=>{const d=
   const b=document.createElement('button'),i=document.createElement('input');b.textContent=hit?'日を選ぶ':md(yeD);b.className=hit?'':'on';i.type='date';i.value=yeD?ymd(yeD):'';i.onclick=()=>{try{i.showPicker()}catch(e){}};
   i.onchange=()=>{const m=i.value.match(/^(\d{4})-(\d\d)-(\d\d)$/);yeD=m?+new Date(m[1],m[2]-1,m[3]):0;yeT=true;yeBtn()};b.append(i);$('yeH').replaceChildren(...Q,b)}
 const md=t=>{const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+wd[d.getDay()]};
-function ydList(){const l=ydAll(),y=$('yl'),s0=y.scrollTop;y.replaceChildren();
+const YH={due:'日が来ている物',day:'日が決まっている物',高:'優先度 高',中:'優先度 中',低:'優先度 低'};
+let yg=null,ygT=0; // 並べ替え中の行、終わった時刻
+function ydList(){if(yg)return;const l=ydAll(),y=$('yl'),s0=y.scrollTop;y.replaceChildren();
   const h=document.createElement('div');h.className='hd';h.innerHTML='<b>やること</b><button class="ad">＋追加</button><button>閉じる</button>';h.children[1].onclick=()=>yeOpen(0);h.lastChild.onclick=()=>{y.classList.remove('show');unlockPage()};y.append(h);
-  const sec=(n,L,c)=>{if(!L.length)return;const e=document.createElement('h4');e.textContent=n;if(c)e.className='t';y.append(e);L.forEach(x=>{const w=document.createElement('div'),a=document.createElement('span'),b=document.createElement('button');
-    w.className='w'+(x.y?' d':c?' t':'');a.textContent=x.t+(x.d?'（'+md(x.d)+'）':'');if(!x.y)a.onclick=()=>yeOpen(x.k);b.textContent=x.y?'戻す':'済';b.onclick=()=>ydSet(x.k);w.append(a,b);y.append(w)})};
-  sec('日が来ている物',l.filter(x=>x.due).sort((a,b)=>a.d-b.d),1);sec('日が決まっている物',l.filter(x=>x.d&&!x.due).sort((a,b)=>a.d-b.d));
-  ['高','中','低'].forEach(p=>sec('優先度 '+p,ydSort(l.filter(x=>!x.d&&x.p===p))));
-  if(!l.length){const p=document.createElement('p');p.textContent='今は、ありません。「＋追加」を押すか、プチメモに「優先度高　土曜日に○○」のように書くと、ここに出ます。';y.append(p)}y.scrollTop=s0}
+  const sec=(id,L)=>{if(!L.length)return;y.append(ydH4(id));L.forEach(x=>{const w=document.createElement('div'),a=document.createElement('span'),b=document.createElement('button');
+    w.className='w'+(x.y?' d':id==='due'?' t':'');w.dataset.k=x.k;a.textContent=x.t+(x.d&&!x.y?'（'+md(x.d)+'）':'');b.textContent=x.y?'戻す':'済';b.onclick=()=>ydSet(x.k);
+    if(!x.y){a.onclick=()=>{if(Date.now()-ygT>400)yeOpen(x.k)};w.addEventListener('pointerdown',e=>{if(e.target!==b)ygWait(e,w,x.k)})}w.append(a,b);y.append(w)})};
+  const t=l.filter(x=>!x.y);sec('due',t.filter(x=>x.due).sort((a,b)=>ydO(a)-ydO(b)));sec('day',t.filter(x=>x.d&&!x.due).sort((a,b)=>a.d-b.d||a.k-b.k));
+  ['高','中','低'].forEach(p=>sec(p,ydSort(t.filter(x=>!x.d&&x.p===p))));
+  if(!t.length){const p=document.createElement('p');p.textContent='今は、ありません。「＋追加」を押すか、プチメモに「優先度高　土曜日に○○」のように書くと、ここに出ます。';y.append(p)}
+  sec('done',l.filter(x=>x.y).sort((a,b)=>b.y-a.y));y.scrollTop=s0}
+function ydH4(id){const e=document.createElement('h4');e.textContent=YH[id]||'今日 済んだ物';e.dataset.s=id;e.className=id==='due'?'t':id==='done'?'z':'';return e}
+// 行に指を0.4秒置くと浮く。その前に動いたら、画面の送り
+function ygWait(e,w,k){const x0=e.clientX,y0=e.clientY;let my=y0;const tm=setTimeout(()=>{off();ygStart(w,k,my)},400);
+  const mv=v=>{my=v.clientY;if(Math.max(Math.abs(v.clientX-x0),Math.abs(v.clientY-y0))>9)off()},off=()=>{clearTimeout(tm);window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',off);window.removeEventListener('pointercancel',off)};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',off);window.addEventListener('pointercancel',off)}
+function ygStart(w,k,py){const y=$('yl');if(document.hidden||!w.isConnected||$('ye').classList.contains('show'))return;
+  const t0=w.getBoundingClientRect().top,sp=document.createElement('div');sp.className='sp';w.before(sp);yg={k,w,sp,dy:py-t0,y:py};w.classList.add('fl');
+  // 空のカテゴリも見出しを出して、入れられるようにする（指の下の行はずらさない）
+  let at=y.querySelector('.hd');Object.keys(YH).forEach(id=>{let h=y.querySelector('h4[data-s="'+id+'"]');if(!h){h=ydH4(id);h.dataset.n=1;at.after(h)}at=h;while(at.nextSibling&&at.nextSibling.tagName!=='H4'&&at.nextSibling.tagName!=='P')at=at.nextSibling});
+  y.scrollTop+=sp.getBoundingClientRect().top-t0;
+  const mv=v=>{yg.y=v.clientY;ygMove()},end=ok=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cn);cancelAnimationFrame(yg.q);const g=yg;yg=null;ygT=Date.now();if(ok)ygDrop(g);else ydList()},up=()=>end(true),cn=()=>end(false);
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',cn);
+  const go=()=>{if(!yg)return;const r=y.getBoundingClientRect(),a=yg.y-r.top,b=r.bottom-yg.y,v=a<80?-(80-a)/7:b<80?(80-b)/7:0;if(v){y.scrollTop+=v;ygMove()}yg.q=requestAnimationFrame(go)};go();ygMove();bz()}
+function ygMove(){const y=$('yl'),g=yg;g.w.style.top=g.y-g.dy+'px';const c=g.y-g.dy+24;let at=null;
+  for(const e of y.children){if(e===g.w||e===g.sp||e.className==='hd'||e.tagName==='P')continue;if(e.dataset.s==='done')break;const r=e.getBoundingClientRect();if(!at||r.top+r.height/2<c)at=e;else break}
+  if(at&&at.nextSibling!==g.sp&&!(at.nextSibling===g.w&&g.w.nextSibling===g.sp))at.after(g.sp);
+  const h=ygSec(g.sp);y.querySelectorAll('h4').forEach(e=>e.classList.toggle('hi',e===h))}
+const ygSec=e=>{while(e&&e.tagName!=='H4')e=e.previousSibling;return e};
+function ygDrop(g){const h=ygSec(g.sp),id=h&&h.dataset.s,z=D.td.find(x=>x.id===g.k),td=new Date();td.setHours(0,0,0,0);if(!z||!id){ydList();return}
+  if(id==='day'){ydList();if(!(z.d>+td)){yeOpen(z.id);toast('「いつ」で日を選んで、保存してください')}return}
+  const K=[];for(let e=h.nextSibling;e&&e.tagName!=='H4';e=e.nextSibling)if(e===g.sp)K.push(z.id);else if(e!==g.w&&e.dataset.k)K.push(+e.dataset.k);
+  if(id==='due'){if(!z.d||z.d>+td)z.d=+td}else{z.p=id;z.d=0}
+  K.forEach((k,i)=>{const x=D.td.find(v=>v.id===k);if(x)x.o=i+1});save();render();bz()}
+$('yl').addEventListener('touchmove',e=>{if(yg)e.preventDefault()},{passive:false});$('yl').addEventListener('contextmenu',e=>e.preventDefault());
 // 電光掲示板：右から左へ流し続ける。軽く押すと止まって先頭から、もう一度で流れる。長押しで一覧
 const LN=19,LP=1.36;let ledK='',ledA=[],ledT=0,ledO=0,ledS=0,ledZ=null,ledQ=0;
 const ledW=()=>$('led').clientWidth/LP;
@@ -1024,7 +1056,7 @@ function ledStrip(t,c){const S=Math.min(3,window.devicePixelRatio||2),m=document
   o.w=w;return o}
 function ydShow(){
   if($('yl').classList.contains('show'))ydList();
-  const l=ydAll().filter(x=>!x.y),u=l.filter(x=>x.due).sort((a,b)=>a.d-b.d),c=u.length?'255,59,40':'255,166,33';
+  const l=ydAll().filter(x=>!x.y),u=l.filter(x=>x.due).sort((a,b)=>ydO(a)-ydO(b)),c=u.length?'255,59,40':'255,166,33';
   const X=u.length?u.map(x=>(x.n?x.n===1?'昨日の分':x.n+'日前の分':'今日やること')+'　'+x.t):['やること '+l.length+'件'].concat(ydSort(l.filter(x=>x.p==='高')).map(x=>x.t+(x.d?'（'+md(x.d)+'）':'')));
   const L=ledW(),k=c+L+X.join('|');if(k===ledK||L<50)return;ledK=k;ledZ=null;ledM=null;ledA=[];ledT=0;const e=$('led');e.replaceChildren();
   const S=2,bg=document.createElement('canvas'),q=LP*S;bg.width=Math.ceil(L*q);bg.height=Math.ceil(LN*q);bg.style.width=L*LP+'px';bg.style.height=LN*LP+'px';const g=bg.getContext('2d');g.fillStyle='#2b2320';for(let i=0;i<L;i++)for(let j=0;j<LN;j++){g.beginPath();g.arc((i+.5)*q,(j+.5)*q,q*.4,0,7);g.fill()}e.append(bg);
