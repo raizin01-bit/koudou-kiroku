@@ -16,7 +16,7 @@
 html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 75px)}
+body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 84px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 #ver{font-size:13px;font-weight:700;color:#6e6e73;margin-left:8px}
@@ -97,17 +97,17 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  font-size:18px;font-family:inherit;padding:0 12px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 #addNote{color:#ff9f0a;font-size:15px;min-height:22px;margin-top:12px}
 /* 体調・精神状態：上の固定の所。数字は2本の間に1行だけ。名前は帯の中で、丸と反対の側に出す */
-#sc{margin-top:10px}
+#sc{position:relative;margin:10px 80px 0 0}
 /* 記録中の帯の右にメモのボタン。スライダーと4つのボタンの間を広くとる */
 #bm{display:flex;gap:8px;margin-top:6px}#bm #bar{flex:1;min-width:0;margin-top:0}#bm #memoBtn{flex:none;width:72px;height:94px;margin-top:0;padding:0;font-size:22px;line-height:28px}
 #bar .row{padding:0 7px 0 9px}#bar .k{width:30px}#bar .t{font-size:22px;padding-left:4px}#bar .stop{flex:none;margin-left:6px;width:46px;font-size:16px}
 #bar .row.long .l1{font-size:18px}#bar .row.xl .l1,#bar .row.kbn.xl .l1{font-size:14px}#bar .row.two2 .l1{font-size:14px}#bar .row.xl .t{font-size:20px}
-@media(max-width:405px){#bar .k{display:none}#bm #memoBtn{width:62px;font-size:19px}#bar .t{font-size:20px}}
+@media(max-width:405px){#bar .k{display:none}#bm #memoBtn{width:62px;font-size:19px}#sc{margin-right:70px}#jp{right:-70px;width:62px;font-size:16px}#bar .t{font-size:20px}}
 .sl{position:relative;height:34px;touch-action:pan-y;cursor:pointer}
 .sl .tr{position:absolute;left:0;right:0;top:3px;height:28px;border-radius:14px;background:#dcdce1}
-.sl .lb{position:absolute;top:3px;left:14px;line-height:28px;font-size:16px;font-weight:900;color:#1c1c1e;white-space:nowrap;pointer-events:none}
-.sl .lb.R{left:auto;right:14px}
-.sl .lb small{margin-left:8px;font-size:14px;font-weight:700;color:#55555a}.sl .lb.no small{color:#c2410c;font-weight:900}.sl.due .tr{background:#ffe04d}.sl.due .lb small{color:#b42318;font-size:16px}.sl.due .lb.R small{font-size:14px}
+.sl .lb{position:absolute;top:3px;left:10px;line-height:28px;font-size:15px;font-weight:900;color:#1c1c1e;white-space:nowrap;pointer-events:none}
+.sl .lb.R{left:auto;right:9px}
+.sl .lb small{margin-left:5px;font-size:13px;font-weight:700;color:#55555a}.sl .lb.no small{color:#c2410c;font-weight:900}.sl.due .tr{background:#ffe04d}.sl.due .lb small{color:#b42318;font-size:13px}.sl.due .lb.R small{margin-left:4px;font-size:11px}
 .sl .kn{position:absolute;top:0;width:44px;height:34px;margin-left:-22px;border-radius:17px;background:#1f9d61;color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .sl .kn.none{background:#8e8e93}
 .sl.drag .kn{transform:scale(1.12)}
@@ -198,11 +198,15 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 /* 固定の所の一番下の4つ。手のひら側（右）から、よく使う物2つ、さっき使った物2つ */
 #qk{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:26px}
 #qk .b{height:54px;padding:0;min-width:0}#qk .b .n{white-space:pre;text-align:center;max-width:100%;overflow:visible}#qk .b.nil{visibility:hidden}
-#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 64px);transform:translateX(-50%);
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 58px);transform:translateX(-50%);
  background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
 /* やること：画面の下に固定した電光掲示板と、長押しで開く一覧 */
-#yb{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px)}
-#led{position:relative;height:27px;border-radius:6px;background:#120d0b;border:2px solid #2c2c2e;overflow:hidden;touch-action:manipulation}#led canvas{position:absolute;left:0;top:0;pointer-events:none}
+#yb{position:fixed;left:0;right:0;bottom:0;z-index:6;pointer-events:none;background:linear-gradient(rgba(58,58,60,0),#3a3a3c 45%);padding:20px 16px calc(env(safe-area-inset-bottom) + 6px)}
+#bd{position:relative;pointer-events:auto;padding:5px 15px;background:linear-gradient(#8f9296,#5d6064 12%,#3c3e41 50%,#2a2b2d 88%,#17181a);box-shadow:0 3px 9px rgba(0,0,0,.65),inset 0 0 0 1px #1a1b1c;touch-action:manipulation}
+#bd i{position:absolute;top:50%;left:3.5px;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8eaec,#8b8e92 45%,#3f4144)}#bd i+div+i{left:auto;right:3.5px}#bd i::after{content:'';position:absolute;left:1px;right:1px;top:3.4px;height:1.2px;background:#2a2b2d;transform:rotate(35deg)}
+#led{position:relative;height:25.84px;background:#080606;overflow:hidden}#led canvas{position:absolute;left:0;top:0;pointer-events:none}#led::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.02) 42%,transparent 43%);box-shadow:inset 0 2px 5px rgba(0,0,0,.8);pointer-events:none}
+/* スライダーの右：今日の記録へ飛ぶ・上へ戻る */
+#jp{position:absolute;right:-80px;top:0;width:72px;height:84px;padding:0;border:0;border-radius:12px;background:#ffe3e8;box-shadow:inset 0 0 0 1.5px #f0b3bf;color:#d92d20;font-size:18px;line-height:23px;font-weight:900;font-family:inherit;white-space:pre;touch-action:manipulation}
 #yl{display:none;position:fixed;inset:0;z-index:26;background:#fff;color:#1c1c1e;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px)}#yl.show{display:block}
 #yl .hd{display:flex;align-items:center;justify-content:space-between}#yl .hd b{font-size:24px;font-weight:900}#yl .hd button{width:89px;height:40px;border:0;border-radius:10px;background:#007aff;color:#fff;font-size:17px;font-weight:900;font-family:inherit}
 #yl h4{margin:16px 0 4px;font-size:15px;color:#444}#yl h4.t{color:#d92d20}#yl p{font-size:16px;color:#444}
@@ -251,7 +255,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="bookList"></div>
 </div>
 <div id="grid"></div>
-<div id="yb"><div id="led"></div></div><div id="yl"></div>
+<div id="yb"><div id="bd"><i></i><div id="led"></div><i></i></div></div><div id="yl"></div>
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <button id="alBtn" hidden></button><button id="foBtn" hidden></button>
 <div id="album"><div id="alV"></div><button id="alClose">閉じる</button></div>
@@ -311,7 +315,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v68';
+const VER='v69';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -380,6 +384,7 @@ function fix(){
   if(D.kb===undefined)D.kb='';  // 今の工番
   if(!D.scores)D.scores=[]; // 体調・精神状態の点数
   if(!D.memos)D.memos=[];  // プチメモ
+  if(!D.ye)D.ye=[];        // やることのうち、プチメモに無い物（取り込んだ分）
   if(!D.yd)D.yd={};        // やることの済（メモの開始の時刻 → 済にした時刻）
   if(!D.ydS){D.ydS=1;D.memos.forEach(m=>{if(YDS.includes(ydH(m.text))&&!D.yd[m.start])D.yd[m.start]={at:m.start}})}
   if(!D.syms)D.syms=SYM_DEF.slice();
@@ -935,6 +940,7 @@ $('memoOk').onclick=()=>{
   if(phBusy){$('memoNote').textContent='写真を入れています。少し待ってください';return}
   const t=$('memoText').value.trim()||(phOf(mPh()).length?'（写真）':'');
   if(!t){$('memoNote').textContent='まだ何も書かれていません';return}
+  if(!mEdit&&/^やること取り込み/.test(t)){const n=ydIn(t);closeMemo();delete D.draft;save();render();toast(n?'やることを '+n+'件 入れました':'新しい物はありませんでした');if(n)bz();return}
   closeMemo();
   if(mEdit){const m=D.memos.find(x=>x.start===mStart);if(m&&m.text!==t){m.text=t;polaRe(mPh())}}
   else{D.memos.push({start:mStart,end:Date.now(),text:t});delete D.draft}
@@ -959,8 +965,11 @@ function ydDate(t,at){
   if(!c.length)return null;c.sort((x,y)=>x[0]-y[0]);const[i,l,d]=c[0];
   // 頭の「土曜日に」は、日を別に出すので文から外す
   const z=t.slice(l),v=T.length===t.length&&i===0&&!/^(の(?![朝昼夕夜晩午])|[もかでこ])/.test(z)&&z.replace(/^(まで(?:には?)?|には?|は|の)?[、,\s　]*/,'')||t;return{d,t:v}}
-function ydAll(){const td=new Date();td.setHours(0,0,0,0);return D.memos.map(m=>{const p=ydPick(m.text);if(!p)return null;const e=ydDate(p[1],m.start),y=D.yd[m.start];
+function ydAll(){const td=new Date();td.setHours(0,0,0,0);return D.memos.concat(D.ye).map(m=>{const p=ydPick(m.text);if(!p)return null;const e=ydDate(p[1],m.start),y=D.yd[m.start];
   return{k:m.start,p:p[0],full:p[1],t:(e?e.t:p[1]).replace(/(.)。$/,'$1'),d:e?e.d:0,due:!!e&&e.d<=+td,n:e?Math.round((td-e.d)/864e5):0,y}}).filter(x=>x&&(!x.y||x.y.at>=+td&&x.y.at>x.k))}
+// 「やること取り込み」で始まる文：1行に1件「2026-12-24 14:57:56 高 …」。メモには残さない
+function ydIn(t){let n=0;t.split('\n').forEach(l=>{const m=l.trim().match(/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)[\s　]+([高中低])[\s　]+(.+)$/);if(!m)return;const k=+new Date(m[1],m[2]-1,m[3],m[4],m[5],m[6]);
+  if(D.memos.concat(D.ye).some(x=>Math.floor(x.start/1000)*1000===k&&ydPick(x.text)))return;let s=k;while(D.ye.some(x=>x.start===s))s++;D.ye.push({start:s,text:'優先度'+m[7]+'。'+m[8]});n++});return n}
 const ydSort=l=>l.sort((a,b)=>'高中低'.indexOf(a.p)-'高中低'.indexOf(b.p)||a.k-b.k);
 // 「○○ 解決」と書いたメモ：当てはまる物が1つだけの時、済にする
 function ydSolve(t,at){const m=t.normalize('NFKC').match(/^([\s\S]*?)[\s、。をはがの]*解決/);if(!m)return'';const n=x=>x.normalize('NFKC').replace(/[\s、。,.・!?]/g,''),q=n(m[1]);if(q.length<2)return'';
@@ -979,18 +988,19 @@ function ydList(){const l=ydAll(),y=$('yl'),o=[...y.querySelectorAll('.op')].map
   ['高','中','低'].forEach(p=>sec('優先度 '+p,ydSort(l.filter(x=>!x.d&&x.p===p))));
   if(!l.length){const p=document.createElement('p');p.textContent='今は、ありません。プチメモに「優先度高　土曜日に○○」のように書くと、ここに出ます。';y.append(p)}}
 // 電光掲示板：右から左へ流し続ける。軽く押すと止まって先頭から、もう一度で流れる。長押しで一覧
-const LN=17,LP=1.36;let ledK='',ledA=[],ledT=0,ledO=0,ledS=0,ledZ=null,ledQ=0;
+const LN=19,LP=1.36;let ledK='',ledA=[],ledT=0,ledO=0,ledS=0,ledZ=null,ledQ=0;
 const ledW=()=>$('led').clientWidth/LP;
-function ledStrip(t,c){const S=Math.min(3,window.devicePixelRatio||2),m=document.createElement('canvas');let x=m.getContext('2d',{willReadFrequently:true});const f='600 15.5px '+getComputedStyle(document.body).fontFamily;x.font=f;const w=Math.ceil(x.measureText(t).width)+2;m.width=w;m.height=LN;x.font=f;x.textBaseline='middle';x.fillStyle='#fff';x.fillText(t,1,LN/2+1);
+function ledStrip(t,c){const S=Math.min(3,window.devicePixelRatio||2),m=document.createElement('canvas');let x=m.getContext('2d',{willReadFrequently:true});const f='600 15.5px '+getComputedStyle(document.body).fontFamily;x.font=f;const w=Math.ceil(x.measureText(t).width)+2;m.width=w;m.height=LN;x.font=f;x.textBaseline='middle';x.fillStyle='#fff';x.fillText(t,1,LN/2+.6);
   const d=x.getImageData(0,0,w,LN).data,o=document.createElement('canvas'),k=LP*S;o.width=Math.ceil(w*k);o.height=Math.ceil(LN*k);o.style.width=w*LP+'px';o.style.height=LN*LP+'px';const g=o.getContext('2d');
-  for(let i=0;i<w;i++)for(let j=0;j<LN;j++){const a=d[(j*w+i)*4+3]/255;if(a<.18)continue;g.fillStyle='rgba('+c+','+Math.min(1,.2+a*1.1)+')';g.beginPath();g.arc((i+.5)*k,(j+.5)*k,k*.52,0,7);g.fill()}
+  // にじむ光・点・点のまん中の明るい所、の順に3回重ねる
+  [[c,.13,1.25,.3],[c,1,.47,.18],[c==='255,59,40'?'255,176,154':'255,236,176',.9,.24,.55]].forEach(([q,al,rr,lo])=>{for(let i=0;i<w;i++)for(let j=0;j<LN;j++){const a=d[(j*w+i)*4+3]/255;if(a<lo)continue;g.fillStyle='rgba('+q+','+al*Math.min(1,.15+a*1.05)+')';g.beginPath();g.arc((i+.5)*k,(j+.5)*k,k*rr,0,7);g.fill()}});
   o.w=w;return o}
 function ydShow(){
   if($('yl').classList.contains('show'))ydList();
   const l=ydAll().filter(x=>!x.y),u=l.filter(x=>x.due).sort((a,b)=>a.d-b.d),c=u.length?'255,59,40':'255,166,33';
   const X=u.length?u.map(x=>(x.n?x.n===1?'昨日の分':x.n+'日前の分':'今日やること')+'　'+x.t):['やること '+l.length+'件'].concat(ydSort(l.filter(x=>x.p==='高')).map(x=>x.t+(x.d?'（'+md(x.d)+'）':'')));
   const L=ledW(),k=c+L+X.join('|');if(k===ledK||L<50)return;ledK=k;ledZ=null;ledA=[];ledT=0;const e=$('led');e.replaceChildren();
-  const S=2,bg=document.createElement('canvas'),q=LP*S;bg.width=Math.ceil(L*q);bg.height=Math.ceil(LN*q);bg.style.width=L*LP+'px';bg.style.height=LN*LP+'px';const g=bg.getContext('2d');g.fillStyle='rgba(255,255,255,.075)';for(let i=0;i<L;i++)for(let j=0;j<LN;j++){g.beginPath();g.arc((i+.5)*q,(j+.5)*q,q*.4,0,7);g.fill()}e.append(bg);
+  const S=2,bg=document.createElement('canvas'),q=LP*S;bg.width=Math.ceil(L*q);bg.height=Math.ceil(LN*q);bg.style.width=L*LP+'px';bg.style.height=LN*LP+'px';const g=bg.getContext('2d');g.fillStyle='#2b2320';for(let i=0;i<L;i++)for(let j=0;j<LN;j++){g.beginPath();g.arc((i+.5)*q,(j+.5)*q,q*.4,0,7);g.fill()}e.append(bg);
   const it=X.map(t=>ledStrip(t,c)),mx=Math.max(...it.map(z=>z.w))+48;
   do it.forEach((z,n)=>{let v=z;if(ledA.length>=it.length){v=z.cloneNode();v.getContext('2d').drawImage(z,0,0);v.w=z.w}e.append(v);ledA.push({v,x:ledT,t:X[n],c});ledT+=z.w+48});while(ledT<L+mx);
   ledO=0;ledS=performance.now();if(!ledQ)ledQ=requestAnimationFrame(ledGo)}
@@ -1001,7 +1011,7 @@ function ledTap(){
   if(!ledA.length)return;const L=ledW(),v=a=>Math.min(a.at+a.v.w,L)-Math.max(a.at,0),a=ledA.reduce((m,z)=>v(z)>v(m)?z:m);
   let q=ledStrip(a.t,a.c),n=a.t.length;while(q.w>L-10&&n>1)q=ledStrip(a.t.slice(0,--n)+'…',a.c);
   q.style.transform='translateX('+5*LP+'px)';ledA.forEach(z=>z.v.style.visibility='hidden');$('led').append(q);ledZ={a,q}}
-{const e=$('yb');let h=0,x0=0,y0=0,on=0;const no=()=>{clearTimeout(h);h=0;on=0};
+{const e=$('bd');let h=0,x0=0,y0=0,on=0;const no=()=>{clearTimeout(h);h=0;on=0};
   e.addEventListener('contextmenu',v=>v.preventDefault());
   e.addEventListener('pointerdown',v=>{no();on=1;x0=v.clientX;y0=v.clientY;h=setTimeout(()=>{no();if(document.hidden)return;lockPage();$('yl').classList.add('show');$('yl').scrollTop=0;ydList();bz()},400)});
   e.addEventListener('pointermove',v=>{if(on&&Math.max(Math.abs(v.clientX-x0),Math.abs(v.clientY-y0))>12)no()});
@@ -1030,7 +1040,13 @@ function tick(){
   const bt=$('bar').querySelector('.base .t');if(bt&&D.base)bt.textContent=dur(Date.now()-D.base.start);
 }
 setInterval(tick,250);setInterval(kbTick,1000);
-const stuck=()=>$('top').classList.toggle('stuck',window.scrollY>4);window.addEventListener('scroll',stuck,{passive:true});
+// 今日の記録へ飛ぶボタン。記録の所まで来たら「上へ戻る」に変わる
+const jp=document.createElement('button');jp.id='jp';$('sc').appendChild(jp);
+const jpY=()=>Math.max(0,Math.min($('listHead').getBoundingClientRect().top+window.scrollY-$('top').offsetHeight-12,document.documentElement.scrollHeight-window.innerHeight));
+const jpAt=()=>window.scrollY>40&&window.scrollY>=jpY()-60;
+const jpShow=()=>{if(lockY!==null)return;const t=jpAt()?'上へ\n戻る\n▲':'今日の\n記録\n▼';if(jp.textContent!==t)jp.textContent=t};
+jp.onclick=()=>{window.scrollTo(0,jpAt()?0:jpY());jpShow()};jpShow();
+const stuck=()=>{$('top').classList.toggle('stuck',window.scrollY>4);jpShow()};window.addEventListener('scroll',stuck,{passive:true});
 let lastDay=dayKey(Date.now());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){const mem=markOf(D);D=load();fix();check('',mem);render()}});
 setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}else scEls.forEach(([n,t,w])=>scDue(lastScore(n),t,w))},60000);
