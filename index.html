@@ -142,7 +142,6 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #memoTh div{position:relative;border-radius:10px;overflow:hidden;flex:0 1 auto;min-height:0}#memoTh img{display:block;width:100%;height:100%;object-fit:cover}
 #memoTh b{position:absolute;right:6px;bottom:6px;padding:2px 8px;border-radius:9px;background:rgba(0,0,0,.65);color:#fff;font-size:15px}
 #memoText{display:block;flex:1 1 0;min-width:0;height:100%;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
-.r.memo{grid-template-columns:1fr 46px 32px}
 .r.memo .nm{color:#000;text-decoration:none}
 /* 病院の下地を始めた時の確認。「持った」を押すまで出しておく（記録はもう始まっている） */
 #askPanel{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:28;padding:0 20px calc(env(safe-area-inset-bottom) + 20px);flex-direction:column;justify-content:center;align-items:stretch;text-align:center}
@@ -299,7 +298,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v65';
+const VER='v66';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -703,11 +702,11 @@ function render(){
   rows.sort((a,b)=>b.r.start-a.r.start);
   if(!rows.length){L.innerHTML='<div id="empty">まだありません</div>';return}
   rows.forEach(o=>{const d=document.createElement('div');
-    if(o.sc){d.className='r memo';d.innerHTML='<span class="nm"></span><span>'+hm(o.r.start)+'</span><button class="x">✕</button>';
+    if(o.sc){d.className='r memo';d.innerHTML='<span class="nm"></span><span>'+hm(o.r.start)+'</span><span></span><span></span><button class="x">✕</button>';
       d.firstChild.textContent=o.r.kind+' '+o.r.score+'点';
       d.lastChild.onclick=()=>{if(confirm(o.r.kind+' '+o.r.score+'点（'+hm(o.r.start)+'）を消しますか？')){D.scores=D.scores.filter(m=>!(m.start===o.r.start&&m.kind===o.r.kind));save();render()}};
       L.appendChild(d);return}
-    if(o.memo){d.className='r memo';d.innerHTML='<span class="nm edit"></span><span>'+hm(o.r.start)+'</span><button class="x">✕</button>';
+    if(o.memo){d.className='r memo';d.innerHTML='<span class="nm edit"></span><span>'+hm(o.r.start)+'</span><span></span><span></span><button class="x">✕</button>';
       const n=phOf({name:'プチメモ',start:o.r.start}).length;d.firstChild.textContent='メモ'+(n?'＋写真'+n+'枚':'')+'：'+o.r.text;d.firstChild.onclick=()=>openMemo(o.r.start);
       d.lastChild.onclick=()=>{if(confirm('このメモを消しますか？'+(n?'（写真も消えます）':'')+'\n'+o.r.text.slice(0,40))){phDel(phOf({name:'プチメモ',start:o.r.start}));D.memos=D.memos.filter(m=>m.start!==o.r.start);save();render()}};
       L.appendChild(d);return}
@@ -736,9 +735,8 @@ function render(){
     if(o.r.name==='不調就寝'){nm.textContent=o.r.sub?'不調就寝：'+o.r.sub:'不調就寝＋症状';nm.classList.add('edit');nm.onclick=()=>openSym(o.r)}
     // 仕事内容は、あとから工番を変えられる
     if(KB.has(o.r.name)&&(o.r.kb||kbOver(o.r.start,o.r.end||Date.now(),o.r.bs))){nm.textContent=lb(o.r.name)+(o.r.kb?'：'+o.r.kb:'＋工番');nm.classList.add('edit');nm.onclick=()=>openKb(o.r)}
-    if(TWO[o.r.name]&&!o.r.b){nm.textContent=TWO[o.r.name];nm.classList.add('two2')}
     // 写真を見る・あとから撮る
-    if(PHO[o.r.name]&&!o.r.b){const n=phOf(o.r).length;nm.textContent=lb(o.r.name)+(n?'：写真'+n+'枚':'＋写真')+(o.r.text?'✎':'');if(nm.textContent.length>8)nm.style.fontSize='12px';nm.classList.add('edit');nm.onclick=()=>phShow(o.r)}
+    if(PHO[o.r.name]&&!o.r.b){const n=phOf(o.r).length;nm.textContent=lb(o.r.name)+(n?'：写真'+n+'枚':'＋写真')+(o.r.text?'✎':'');nm.classList.add('edit');nm.onclick=()=>phShow(o.r)}
     // 「その他」で記録した物は、あとで名前を変えられる
     if(o.k>=0&&(o.r.name==='e.t.c'||o.r.name==='その他'||o.r.orig==='e.t.c'||o.r.orig==='その他')){
       nm.classList.add('edit');
@@ -750,7 +748,7 @@ function render(){
     d.appendChild(x);
     // 行のメモ：押した時の動きがまだ無い行は、行を押すとメモの画面。書いた言葉は名前の後ろに、入る所まで出す
     if(!o.r.b&&!nm.onclick&&!nm.firstElementChild){nm.classList.add('edit');d.onclick=e=>{if(e.target!==x)fmOpen(o.r)};
-      if(o.r.text){nm.classList.remove('two2');nm.textContent=lb(o.r.name)+'：'+o.r.text.replace(/\s+/g,' ')}}
+      if(o.r.text){nm.textContent=lb(o.r.name)+'：'+o.r.text.replace(/\s+/g,' ')}}
     L.appendChild(d)});
 }
 // 症状を選ぶ画面
