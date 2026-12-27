@@ -16,7 +16,7 @@
 html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 75px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 #ver{font-size:13px;font-weight:700;color:#6e6e73;margin-left:8px}
@@ -198,8 +198,18 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 /* 固定の所の一番下の4つ。手のひら側（右）から、よく使う物2つ、さっき使った物2つ */
 #qk{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:26px}
 #qk .b{height:54px;padding:0;min-width:0}#qk .b .n{white-space:pre;text-align:center;max-width:100%;overflow:visible}#qk .b.nil{visibility:hidden}
-#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 64px);transform:translateX(-50%);
  background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
+/* やること：画面の下に固定した電光掲示板と、長押しで開く一覧 */
+#yb{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px)}
+#led{position:relative;height:27px;border-radius:6px;background:#120d0b;border:2px solid #2c2c2e;overflow:hidden;touch-action:manipulation}#led canvas{position:absolute;left:0;top:0;pointer-events:none}
+#yl{display:none;position:fixed;inset:0;z-index:26;background:#fff;color:#1c1c1e;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px)}#yl.show{display:block}
+#yl .hd{display:flex;align-items:center;justify-content:space-between}#yl .hd b{font-size:24px;font-weight:900}#yl .hd button{width:89px;height:40px;border:0;border-radius:10px;background:#007aff;color:#fff;font-size:17px;font-weight:900;font-family:inherit}
+#yl h4{margin:16px 0 4px;font-size:15px;color:#444}#yl h4.t{color:#d92d20}#yl p{font-size:16px;color:#444}
+#yl .w{display:flex;align-items:center;min-height:48px;border-bottom:1px solid #ddd}#yl .w span{flex:1;min-width:0;font-size:17px;line-height:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:10px;padding:10px 0}#yl .w.op span{white-space:normal;overflow-wrap:anywhere}
+#yl .w button{flex:none;width:56px;height:36px;padding:0;border:0;border-radius:9px;background:#e8e8ed;color:#1c1c1e;font-size:16px;font-weight:900;font-family:inherit}
+#yl .w.t,#yl .w.d{margin:0 -8px 4px;padding:0 8px;border:0;border-radius:9px;background:#fde7e5}#yl .w.t button{background:#d92d20;color:#fff}
+#yl .w.d{background:#dff2e0}#yl .w.d span{color:#6b6b70;text-decoration:line-through}#yl .w.d button{background:#fff;color:#2f7d4a;box-shadow:inset 0 0 0 2px #2f7d4a}
 /* バーコード読み取り */
 #scan{display:none;position:fixed;inset:0;background:#000;z-index:20;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #scan.show{display:flex;flex-direction:column}
@@ -241,6 +251,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="bookList"></div>
 </div>
 <div id="grid"></div>
+<div id="yb"><div id="led"></div></div><div id="yl"></div>
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <button id="alBtn" hidden></button><button id="foBtn" hidden></button>
 <div id="album"><div id="alV"></div><button id="alClose">閉じる</button></div>
@@ -300,7 +311,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v67';
+const VER='v68';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -353,6 +364,9 @@ const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GR
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
 const NAMES_VER=17;
+// 済になっているメモの目印（文そのものは入れない）
+const YDS=[2377657089,984433383,164581743,2526438107,3660451239,1861576982,1777767692,2556224305,3421996127,459726538];
+function ydH(t){let h=2166136261;for(let i=0;i<String(t).length;i++){const c=String(t).charCodeAt(i);h=Math.imul(h^(c&255),16777619)>>>0;h=Math.imul(h^(c>>8),16777619)>>>0}return h}
 const KEY='koudou_kiroku';
 let badLoad='';
 function load(){let raw=null;try{raw=NB&&NB.load()||localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.recs)return d}catch(e){}
@@ -366,6 +380,8 @@ function fix(){
   if(D.kb===undefined)D.kb='';  // 今の工番
   if(!D.scores)D.scores=[]; // 体調・精神状態の点数
   if(!D.memos)D.memos=[];  // プチメモ
+  if(!D.yd)D.yd={};        // やることの済（メモの開始の時刻 → 済にした時刻）
+  if(!D.ydS){D.ydS=1;D.memos.forEach(m=>{if(YDS.includes(ydH(m.text))&&!D.yd[m.start])D.yd[m.start]={at:m.start}})}
   if(!D.syms)D.syms=SYM_DEF.slice();
   if(!D.gos)D.gos=['市内に買い物','出雲大社']; // 外出の目的の一覧
   if(D.photos&&!D.phFix)D.photos.forEach(p=>{p.sent=0}); // v33 で送り直せなかった分を、もう一度だけ送る
@@ -691,7 +707,7 @@ function render(){
     if(r){if(l2){w.classList.add('kbn');const q=document.createElement('div');q.className='l2';q.textContent=l2;w.children[1].appendChild(q)}
       hold(w,f=>i?press(r.name,'上の帯',f):pressBase(r.name,'上の帯',f))}
     B.appendChild(w)});
-  renderBook();qkShow();alShow();
+  renderBook();qkShow();alShow();ydShow();
   // 下へ動かしている時に本の欄が出入りしても、ボタンの位置が動かないようにする
   const dy=$('grid').offsetTop-gy;if(dy&&window.scrollY>60&&lockY===null)window.scrollBy(0,dy);
   tick();
@@ -922,12 +938,75 @@ $('memoOk').onclick=()=>{
   closeMemo();
   if(mEdit){const m=D.memos.find(x=>x.start===mStart);if(m&&m.text!==t){m.text=t;polaRe(mPh())}}
   else{D.memos.push({start:mStart,end:Date.now(),text:t});delete D.draft}
-  save();render();if(svOk){toast('メモを保存しました');bz()}};
+  const ys=mEdit?'':ydSolve(t,mStart);save();render();if(svOk){toast(ys?'「'+ys.slice(0,14)+'」に済を付けました':'メモを保存しました');bz()}};
 $('memoCancel').onclick=()=>{
   if(phBusy){$('memoNote').textContent='写真を入れています。少し待ってください';return}
   const L=mEdit?[]:phOf(mPh());
   if(!mEdit&&($('memoText').value.trim()||L.length)&&!confirm(L.length?'書いたメモと写真を捨てますか？':'書いたメモを捨てますか？'))return;
   closeMemo();if(!mEdit){phDel(L);delete D.draft;save()}};
+// やること：プチメモの「優先度 高・中・低」を集める。パソコン側（プチメモ書き足し.py）と同じ読み方
+const YS='[\\s　、。，．,.:：・]',YR=[[new RegExp('^(?:やること'+YS+'*)?(?:優先度'+YS+'*)?([高中低])'+YS+'+(.+)$'),1,2],[new RegExp('^(?:やること'+YS+'*)?優先度'+YS+'*([高中低])(.+)$'),1,2],[new RegExp('^(.+?)'+YS+'+(?:優先度'+YS+'*)?([高中低])。?$'),2,1],[new RegExp('^(.+?)優先度'+YS+'*([高中低])。?$'),2,1]];
+function ydPick(t){t=String(t||'').replace(/\s*\n\s*/g,' ').trim();if(/解決[。！!]*$/.test(t))return null;for(const[x,p,q]of YR){const m=t.match(x);if(m)return[m[p],m[q].trim()]}return null}
+// 文の中の日（土曜日に・12/30に・30日に・明日…）。書いた日から先の日として読む
+function ydDate(t,at){
+  const b=new Date(at);b.setHours(0,0,0,0);const day=(n)=>{const d=new Date(b);d.setDate(d.getDate()+n);return d},T=t.normalize('NFKC'),c=[];let m;
+  const add=(x,d)=>{if(x&&d&&!isNaN(d))c.push([x.index,x[0].length,+d])};
+  m=T.match(/(\d{1,2})(?:\/|月)(\d{1,2})日?(?!\d)/);if(m&&m[1]>0&&m[1]<13&&m[2]>0&&m[2]<32){const d=new Date(b.getFullYear(),m[1]-1,+m[2]);if(d<day(-60))d.setFullYear(d.getFullYear()+1);add(m,d)}
+  m=T.match(/(?<![\d月\/.])(\d{1,2})日(?![間目前後分ご以おぶ]|に?\d)/);if(m&&m[1]>0&&m[1]<32){const d=new Date(b.getFullYear(),b.getMonth()+(+m[1]<b.getDate()?1:0),+m[1]);add(m,d)}
+  add(T.match(/明後日|あさって/),day(2));add(T.match(/明日|あした/),day(1));add(T.match(/今日|本日|今夜|今晩/),day(0));
+  m=T.match(/(来週の?|今週の?|次の)?([月火水木金土日])曜日?/);if(m){const w='日月火水木金土'.indexOf(m[2]),k=(b.getDay()+6)%7,z=(w+6)%7;add(m,m[1]&&m[1][0]==='来'?day(7-k+z):day((z-k+7)%7))}
+  else{m=T.match(/(来週の?|今週の?)?週末/);if(m)add(m,day(m[1]&&m[1][0]==='来'?12-(b.getDay()+6)%7:(12-(b.getDay()+6)%7)%7))}
+  if(!c.length)return null;c.sort((x,y)=>x[0]-y[0]);const[i,l,d]=c[0];
+  // 頭の「土曜日に」は、日を別に出すので文から外す
+  const z=t.slice(l),v=T.length===t.length&&i===0&&!/^(の(?![朝昼夕夜晩午])|[もかでこ])/.test(z)&&z.replace(/^(まで(?:には?)?|には?|は|の)?[、,\s　]*/,'')||t;return{d,t:v}}
+function ydAll(){const td=new Date();td.setHours(0,0,0,0);return D.memos.map(m=>{const p=ydPick(m.text);if(!p)return null;const e=ydDate(p[1],m.start),y=D.yd[m.start];
+  return{k:m.start,p:p[0],full:p[1],t:(e?e.t:p[1]).replace(/(.)。$/,'$1'),d:e?e.d:0,due:!!e&&e.d<=+td,n:e?Math.round((td-e.d)/864e5):0,y}}).filter(x=>x&&(!x.y||x.y.at>=+td&&x.y.at>x.k))}
+const ydSort=l=>l.sort((a,b)=>'高中低'.indexOf(a.p)-'高中低'.indexOf(b.p)||a.k-b.k);
+// 「○○ 解決」と書いたメモ：当てはまる物が1つだけの時、済にする
+function ydSolve(t,at){const m=t.normalize('NFKC').match(/^([\s\S]*?)[\s、。をはがの]*解決/);if(!m)return'';const n=x=>x.normalize('NFKC').replace(/[\s、。,.・!?]/g,''),q=n(m[1]);if(q.length<2)return'';
+  const g=[];for(let i=0;i<q.length-1;i++)g.push(q.slice(i,i+2));const h=ydAll().filter(x=>!x.y).filter(x=>{const z=n(x.full);return g.filter(w=>z.includes(w)).length/g.length>=.7});
+  if(h.length!==1)return'';D.yd[h[0].k]={at:Date.now(),m:at};return h[0].t}
+function ydSet(k,full){const y=D.yd[k];
+  if(y){if(y.a)D.memos=D.memos.filter(m=>m.start!==y.m);delete D.yd[k]}
+  else{let s=Date.now();while(D.memos.some(m=>m.start===s))s++;D.memos.push({start:s,end:s,text:full.replace(/[。\s]*$/,'')+'。解決'});D.yd[k]={at:s,m:s,a:1}}
+  save();render();bz()}
+const md=t=>{const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+wd[d.getDay()]};
+function ydList(){const l=ydAll(),y=$('yl'),o=[...y.querySelectorAll('.op')].map(e=>+e.dataset.k);y.replaceChildren();
+  const h=document.createElement('div');h.className='hd';h.innerHTML='<b>やること</b><button>閉じる</button>';h.lastChild.onclick=()=>{y.classList.remove('show');unlockPage()};y.append(h);
+  const sec=(n,L,c)=>{if(!L.length)return;const e=document.createElement('h4');e.textContent=n;if(c)e.className='t';y.append(e);L.forEach(x=>{const w=document.createElement('div'),a=document.createElement('span'),b=document.createElement('button');
+    w.className='w'+(x.y?' d':c?' t':'')+(o.includes(x.k)?' op':'');w.dataset.k=x.k;a.textContent=x.t+(x.d?'（'+md(x.d)+'）':'');a.onclick=()=>w.classList.toggle('op');b.textContent=x.y?'戻す':'済';b.onclick=()=>ydSet(x.k,x.full);w.append(a,b);y.append(w)})};
+  sec('日が来ている物',l.filter(x=>x.due).sort((a,b)=>a.d-b.d),1);sec('日が決まっている物',l.filter(x=>x.d&&!x.due).sort((a,b)=>a.d-b.d));
+  ['高','中','低'].forEach(p=>sec('優先度 '+p,ydSort(l.filter(x=>!x.d&&x.p===p))));
+  if(!l.length){const p=document.createElement('p');p.textContent='今は、ありません。プチメモに「優先度高　土曜日に○○」のように書くと、ここに出ます。';y.append(p)}}
+// 電光掲示板：右から左へ流し続ける。軽く押すと止まって先頭から、もう一度で流れる。長押しで一覧
+const LN=17,LP=1.36;let ledK='',ledA=[],ledT=0,ledO=0,ledS=0,ledZ=null,ledQ=0;
+const ledW=()=>$('led').clientWidth/LP;
+function ledStrip(t,c){const S=Math.min(3,window.devicePixelRatio||2),m=document.createElement('canvas');let x=m.getContext('2d',{willReadFrequently:true});const f='600 15.5px '+getComputedStyle(document.body).fontFamily;x.font=f;const w=Math.ceil(x.measureText(t).width)+2;m.width=w;m.height=LN;x.font=f;x.textBaseline='middle';x.fillStyle='#fff';x.fillText(t,1,LN/2+1);
+  const d=x.getImageData(0,0,w,LN).data,o=document.createElement('canvas'),k=LP*S;o.width=Math.ceil(w*k);o.height=Math.ceil(LN*k);o.style.width=w*LP+'px';o.style.height=LN*LP+'px';const g=o.getContext('2d');
+  for(let i=0;i<w;i++)for(let j=0;j<LN;j++){const a=d[(j*w+i)*4+3]/255;if(a<.18)continue;g.fillStyle='rgba('+c+','+Math.min(1,.2+a*1.1)+')';g.beginPath();g.arc((i+.5)*k,(j+.5)*k,k*.52,0,7);g.fill()}
+  o.w=w;return o}
+function ydShow(){
+  if($('yl').classList.contains('show'))ydList();
+  const l=ydAll().filter(x=>!x.y),u=l.filter(x=>x.due).sort((a,b)=>a.d-b.d),c=u.length?'255,59,40':'255,166,33';
+  const X=u.length?u.map(x=>(x.n?x.n===1?'昨日の分':x.n+'日前の分':'今日やること')+'　'+x.t):['やること '+l.length+'件'].concat(ydSort(l.filter(x=>x.p==='高')).map(x=>x.t+(x.d?'（'+md(x.d)+'）':'')));
+  const L=ledW(),k=c+L+X.join('|');if(k===ledK||L<50)return;ledK=k;ledZ=null;ledA=[];ledT=0;const e=$('led');e.replaceChildren();
+  const S=2,bg=document.createElement('canvas'),q=LP*S;bg.width=Math.ceil(L*q);bg.height=Math.ceil(LN*q);bg.style.width=L*LP+'px';bg.style.height=LN*LP+'px';const g=bg.getContext('2d');g.fillStyle='rgba(255,255,255,.075)';for(let i=0;i<L;i++)for(let j=0;j<LN;j++){g.beginPath();g.arc((i+.5)*q,(j+.5)*q,q*.4,0,7);g.fill()}e.append(bg);
+  const it=X.map(t=>ledStrip(t,c)),mx=Math.max(...it.map(z=>z.w))+48;
+  do it.forEach((z,n)=>{let v=z;if(ledA.length>=it.length){v=z.cloneNode();v.getContext('2d').drawImage(z,0,0);v.w=z.w}e.append(v);ledA.push({v,x:ledT,t:X[n],c});ledT+=z.w+48});while(ledT<L+mx);
+  ledO=0;ledS=performance.now();if(!ledQ)ledQ=requestAnimationFrame(ledGo)}
+function ledGo(){ledQ=requestAnimationFrame(ledGo);if(ledZ||!ledA.length||lockY!==null)return;const o=(ledO+(performance.now()-ledS)/1000*38)%ledT;
+  ledA.forEach(a=>{let x=a.x-o;if(x<-a.v.w-5)x+=ledT;x=Math.round(x+5);if(x!==a.at){a.at=x;a.v.style.transform='translateX('+x*LP+'px)'}})}
+function ledTap(){
+  if(ledZ){ledZ.q.remove();ledA.forEach(a=>a.v.style.visibility='');ledO=ledZ.a.x;ledS=performance.now();ledZ=null;return}
+  if(!ledA.length)return;const L=ledW(),v=a=>Math.min(a.at+a.v.w,L)-Math.max(a.at,0),a=ledA.reduce((m,z)=>v(z)>v(m)?z:m);
+  let q=ledStrip(a.t,a.c),n=a.t.length;while(q.w>L-10&&n>1)q=ledStrip(a.t.slice(0,--n)+'…',a.c);
+  q.style.transform='translateX('+5*LP+'px)';ledA.forEach(z=>z.v.style.visibility='hidden');$('led').append(q);ledZ={a,q}}
+{const e=$('yb');let h=0,x0=0,y0=0,on=0;const no=()=>{clearTimeout(h);h=0;on=0};
+  e.addEventListener('contextmenu',v=>v.preventDefault());
+  e.addEventListener('pointerdown',v=>{no();on=1;x0=v.clientX;y0=v.clientY;h=setTimeout(()=>{no();if(document.hidden)return;lockPage();$('yl').classList.add('show');$('yl').scrollTop=0;ydList();bz()},400)});
+  e.addEventListener('pointermove',v=>{if(on&&Math.max(Math.abs(v.clientX-x0),Math.abs(v.clientY-y0))>12)no()});
+  ['pointercancel','pointerleave'].forEach(n=>e.addEventListener(n,no));e.addEventListener('pointerup',()=>{if(on){no();ledTap()}});
+  window.addEventListener('resize',()=>{if(lockY===null)ydShow()})}
 function renderBook(){
   const on=!!rn();
   $('bookPanel').classList.toggle('show',!!on);
