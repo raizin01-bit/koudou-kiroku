@@ -106,7 +106,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .sl .tr{position:absolute;left:0;right:0;top:3px;height:28px;border-radius:14px;background:#dcdce1}
 .sl .lb{position:absolute;top:3px;left:14px;line-height:28px;font-size:16px;font-weight:900;color:#1c1c1e;white-space:nowrap;pointer-events:none}
 .sl .lb.R{left:auto;right:14px}
-.sl .lb small{margin-left:8px;font-size:14px;font-weight:700;color:#55555a}.sl .lb.no small{color:#c2410c;font-weight:900}.sl.due .tr{background:#ffe04d}.sl.due .lb small{color:#b42318;font-size:16px}
+.sl .lb small{margin-left:8px;font-size:14px;font-weight:700;color:#55555a}.sl .lb.no small{color:#c2410c;font-weight:900}.sl.due .tr{background:#ffe04d}.sl.due .lb small{color:#b42318;font-size:16px}.sl.due .lb.R small{font-size:14px}
 .sl .kn{position:absolute;top:0;width:44px;height:34px;margin-left:-22px;border-radius:17px;background:#1f9d61;color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .sl .kn.none{background:#8e8e93}
 .sl.drag .kn{transform:scale(1.12)}
@@ -299,7 +299,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v64';
+const VER='v65';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -667,8 +667,8 @@ function qkShow(){const N=qkNames();qkB.forEach((b,i)=>{const n=N[i]||'';b.datas
   const long=!q&&w>5,x=long?t.slice(0,Math.ceil(t.length/2))+'\n'+t.slice(Math.ceil(t.length/2)):t,m=long?Math.ceil(t.length/2):w; // 6文字からは2行に分ける
   const e=b.firstChild,z=Math.min(long||q?19:26,Math.floor(80/m));e.textContent=x;e.style.fontSize=z+'px';e.style.lineHeight=Math.round(z*1.15)+'px';
   b.className='b '+(BCLS[n]||(n?GROUPS[GRP[D.names.indexOf(n)]][1]:''))+(n&&runOf(n)?' on':'')+(n?'':' nil')})}
-// 前の点数から4時間たったら、黄色と「○時間前」で気づけるようにする（音・振動は無し）
-function scDue(l,t,w){const h=l?Math.floor((Date.now()-l.start)/3600000):0,due=!l||h>=4;w.classList.toggle('due',due);if(due&&l)t.lastChild.textContent=h+'時間前'}
+// 前の点数から1時間半たったら、黄色と「○時間前」で気づけるようにする（音・振動は無し）
+function scDue(l,t,w){const h=l?Math.floor((Date.now()-l.start)/1800000):0,due=!l||h>=3;w.classList.toggle('due',due);if(due&&l)t.lastChild.textContent=(h>>1)+'時間'+(h%2?'半':'')+'前'}
 function render(){
   $('phAsk').classList.toggle('show',!!D.pask);$('phWhat').textContent=D.pask?lb(D.pask.name)+' を始めました':'';
   $('askPanel').classList.toggle('show',!!(D.ask&&D.base));$('askWhat').textContent=D.base?bl(D.base.name)+' を始めました':'';$('askQ').textContent=D.base&&ASK[D.base.name]||'';
