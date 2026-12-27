@@ -23,6 +23,7 @@ header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 #send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
 /* 題名・送る・記録中の帯は画面の一番上に固定（引っぱっても動かない）。帯の高さはいつも同じ（増えたり減ったりでボタンが動かないように） */
 #top{position:fixed;left:0;right:0;top:0;z-index:8;padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;background:linear-gradient(#3a3a3c env(safe-area-inset-top),#fff env(safe-area-inset-top))}
+#bodyNg{display:none;width:100%;margin:2px 0 6px;padding:8px 10px;border:0;border-radius:12px;background:#d92d20;color:#fff;font-size:16px;line-height:22px;font-weight:800}#bodyNg.show2{display:block;white-space:nowrap}body.ng{padding-top:calc(env(safe-area-inset-top) + 400px)}
 #top.stuck{box-shadow:0 5px 10px rgba(0,0,0,.4)}
 #grid,#bookPanel{overflow-anchor:none}
 #bar{margin-top:6px;height:94px;display:flex;flex-direction:column;border-radius:12px;background:#636366;color:#fff;overflow:hidden}
@@ -229,6 +230,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 </head>
 <body>
 <div id="top">
+<button id="bodyNg"></button>
 <header><h1>行動記録<span id="ver"></span></h1><button id="send">送る</button></header>
 <div id="bm"><div id="bar"></div><button id="memoBtn">プチ<br>メモ</button></div>
 <div id="sc"></div>
@@ -298,7 +300,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v66';
+const VER='v67';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -1068,7 +1070,10 @@ function sweep(st){
   const k=n-recs.length-memos.length-scores.length;if(!k&&!ph.length&&log.length===D.log.length)return;
   if(ph.length)phDel(ph);D.recs=recs;D.memos=memos;D.scores=scores;D.log=log;
   if(k||ph.length)note('片付け','1週間より前の記録 '+k+'件・写真 '+ph.length+'枚');save();render()}
-function pcShow(){if(!nbA)return;let st={};try{st=JSON.parse(NB.autoState())}catch(e){return}if(!st.pc)return;
+function pcShow(){if(!nbA)return;let st={};try{st=JSON.parse(NB.autoState())}catch(e){return}
+  // 体のデータ（血圧・体重など）が止まった時は、黙っていないで赤く出す
+  const ng=st.body||0,bn=$('bodyNg');bn.textContent=ng===1?'血圧・体重が止まっています。押して許可する':'血圧・体重を読めていません（Claude へ）';bn.classList.toggle('show2',!!ng);document.body.classList.toggle('ng',!!ng);bn.onclick=ng===1&&NB.bodyAsk?()=>NB.bodyAsk():null;
+  if(!st.pc)return;
   const w=[st.csv?'記録':'',st.jpg?'写真'+st.jpg+'枚':''].filter(Boolean).join('・');
   $('pcLine').textContent='パソコンへ：'+(st.at?(dayKey(st.at)===dayKey(Date.now())?'':dayKey(st.at).slice(5).replace('-','/')+' ')+hm(st.at)+' に送りました':'まだ送っていません')+(w?'\n待っている物：'+w+'（家の Wi-Fi で送ります）':'')+(w&&st.err?'\n'+st.err:'')}
 const nbSoon=()=>{if(nbA){clearTimeout(nbT);nbT=setTimeout(()=>NBauto(),2500)}};
