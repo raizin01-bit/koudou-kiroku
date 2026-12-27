@@ -328,7 +328,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v73';
+const VER='v74';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -1072,7 +1072,7 @@ function ydShow(){
   ledO=0;ledS=performance.now();if(!ledQ)ledQ=requestAnimationFrame(ledGo)}
 let ledM=null;
 const ledLay=o=>ledA.forEach(a=>{let x=a.x-o;if(x<-a.v.w-5)x+=ledT;x=Math.round(x+5);if(x!==a.at){a.at=x;a.v.style.transform='translateX('+x*LP+'px)'}});
-const ledNow=()=>(ledO+(performance.now()-ledS)/1000*76)%ledT;
+const ledNow=()=>(ledO+(performance.now()-ledS)/1000*57)%ledT;
 function ledGo(){ledQ=requestAnimationFrame(ledGo);if(ledZ||!ledA.length||lockY!==null)return;
   if(ledM){const p=Math.min(1,(performance.now()-ledM.s)/320),o=ledM.f+ledM.d*(1-(1-p)**3);ledLay((o%ledT+ledT)%ledT);if(p===1){const a=ledM.a;ledM=null;ledStop(a)}return}
   ledLay(ledNow())}
@@ -1114,10 +1114,10 @@ function tick(){
   const bt=$('bar').querySelector('.base .t');if(bt&&D.base)bt.textContent=dur(Date.now()-D.base.start);
 }
 setInterval(tick,250);setInterval(kbTick,1000);
-// 今日の記録へ飛ぶボタン。記録の所まで来たら「上へ戻る」に変わる
+// 今日の記録へ飛ぶボタン。一番上（日常）から記録までの半分を過ぎたら「上へ戻る」に変わる
 const jp=document.createElement('button');jp.id='jp';$('sc').appendChild(jp);
 const jpY=()=>Math.max(0,Math.min($('listHead').getBoundingClientRect().top+window.scrollY-$('top').offsetHeight-12,document.documentElement.scrollHeight-window.innerHeight));
-const jpAt=()=>window.scrollY>40&&window.scrollY>=jpY()-60;
+const jpAt=()=>window.scrollY>40&&window.scrollY>=jpY()/2;
 const jpShow=()=>{if(lockY!==null)return;const t=jpAt()?'上へ\n戻る\n▲':'今日の\n記録\n▼';if(jp.textContent!==t)jp.textContent=t};
 jp.onclick=()=>{window.scrollTo(0,jpAt()?0:jpY());jpShow()};jpShow();
 const stuck=()=>{$('top').classList.toggle('stuck',window.scrollY>4);jpShow()};window.addEventListener('scroll',stuck,{passive:true});
