@@ -299,7 +299,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v62';
+const VER='v63';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -747,8 +747,8 @@ function render(){
     if(o.k>=0)x.onclick=()=>{if(confirm(lb(o.r.name)+' '+hm(o.r.start)+'〜'+hm(o.r.end)+' を消しますか？'+(phOf(o.r).length?'（写真も消えます）':''))){phDel(phOf(o.r));if(D.pask&&D.pask.start===o.r.start)delete D.pask;D.recs.splice(o.k,1);save();render()}};
     d.appendChild(x);
     // 行のメモ：押した時の動きがまだ無い行は、行を押すとメモの画面。書いた言葉は名前の後ろに、入る所まで出す
-    if(!o.r.b&&!nm.onclick&&!nm.firstElementChild){d.onclick=e=>{if(e.target!==x)fmOpen(o.r)};
-      if(o.r.text){nm.classList.remove('two2');nm.classList.add('edit');nm.textContent=lb(o.r.name)+'：'+o.r.text.replace(/\s+/g,' ')}}
+    if(!o.r.b&&!nm.onclick&&!nm.firstElementChild){nm.classList.add('edit');d.onclick=e=>{if(e.target!==x)fmOpen(o.r)};
+      if(o.r.text){nm.classList.remove('two2');nm.textContent=lb(o.r.name)+'：'+o.r.text.replace(/\s+/g,' ')}}
     L.appendChild(d)});
 }
 // 症状を選ぶ画面
