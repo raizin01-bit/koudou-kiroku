@@ -20,6 +20,7 @@ body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inse
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
 #ver{font-size:13px;font-weight:700;color:#6e6e73;margin-left:8px}
+#hd{font-size:18px;font-weight:900;color:#1c1c1e;white-space:nowrap;font-variant-numeric:tabular-nums}
 #send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
 /* 題名・送る・記録中の帯は画面の一番上に固定（引っぱっても動かない）。帯の高さはいつも同じ（増えたり減ったりでボタンが動かないように） */
 #top{position:fixed;left:0;right:0;top:0;z-index:8;padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;background:linear-gradient(#3a3a3c env(safe-area-inset-top),#fff env(safe-area-inset-top))}
@@ -123,6 +124,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 .pick{display:none;position:fixed;inset:0;background:#2c2c2e;z-index:25;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 .pick.show{display:block}
 .pick h3{color:#fff;font-size:22px;margin:14px 0 4px}
+#memoPanel{z-index:31}
 #memoWhen{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap}#memoCnt{font-size:17px;color:#d1d1d6}#memoCnt.over{color:#ff6961}
 .note{color:#d1d1d6;font-size:15px;min-height:22px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -133,6 +135,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #memoPh{flex:1.2;background:#fff;color:#1c1c1e}#memoPh.on{background:#d6f0d6}#memoOk{background:#007aff}
 #fmPanel{overflow:hidden;overscroll-behavior:none;bottom:auto;height:100%;z-index:31}#fmPanel.show{display:flex;flex-direction:column}#fmPanel>*{flex:none}#fmPanel h3{margin:4px 0 10px;text-align:center}#fmPanel .two{margin:12px 0 0}#fmPanel .two button{height:54px;font-size:20px}#fmPanel #fmOk{height:64px;background:#007aff;font-size:24px}#fmPanel #fmNo{height:64px}#fmPanel.np #fmTh{display:none}#fmPanel.np #fmText{flex:1 1 0;height:auto;min-height:60px}#fmPanel [hidden],#fmPanel.kb #fmSub{display:none}#fmTh{display:flex;gap:8px;flex:1 1 0!important;min-height:0}#fmTh div{flex:1 1 0;min-width:0;height:100%}#fmTh img{display:block;width:100%;height:100%;object-fit:contain}#fmText{display:block;width:100%;height:104px;margin-top:12px;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:12px;background:#fffbe0;color:#000;font-size:20px;line-height:30px;font-family:inherit;padding:12px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
 #phPanel #phMemo{flex:none;display:block;width:100%;min-height:54px;margin:0 0 14px;padding:10px 14px;background:#fff3a8;color:#1c1c1e;border-radius:12px;font-size:19px;line-height:27px;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow-y:auto}#phPanel #phMemo.has{background:#fffbe0;text-align:left;font-weight:500}#phMemo[hidden]{display:none!important}
+#alV .fm u{color:#007aff;font-weight:700}#alV .me,#alV .me p{background:#fff4bf}
 #alV .fm{margin:-8px 0 0;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
 #memoPanel{overflow:hidden;overscroll-behavior:none;bottom:auto;height:100%}
 #memoPanel.show{display:flex;flex-direction:column}
@@ -201,8 +204,9 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 58px);transform:translateX(-50%);
  background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
 /* やること：画面の下に固定した電光掲示板と、長押しで開く一覧 */
-#yb{position:fixed;left:0;right:0;bottom:0;z-index:6;pointer-events:none;background:linear-gradient(rgba(58,58,60,0),#3a3a3c 45%);padding:20px 16px calc(env(safe-area-inset-bottom) + 6px)}
-#bd{position:relative;pointer-events:auto;padding:5px 15px;background:linear-gradient(#8f9296,#5d6064 12%,#3c3e41 50%,#2a2b2d 88%,#17181a);box-shadow:0 3px 9px rgba(0,0,0,.65),inset 0 0 0 1px #1a1b1c;touch-action:none}
+#yb{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:6;touch-action:none;background:linear-gradient(rgba(58,58,60,0),#3a3a3c 45%);padding:20px 16px calc(env(safe-area-inset-bottom) + 6px)}
+#ybL{flex:none;width:72px;padding:0;border:0;border-radius:12px;background:#ffe3e8;box-shadow:inset 0 0 0 1.5px #f0b3bf;color:#d92d20;font-size:18px;font-weight:900;font-family:inherit;touch-action:manipulation}
+#bd{flex:1;min-width:0;position:relative;padding:5px 15px;background:linear-gradient(#8f9296,#5d6064 12%,#3c3e41 50%,#2a2b2d 88%,#17181a);box-shadow:0 3px 9px rgba(0,0,0,.65),inset 0 0 0 1px #1a1b1c;touch-action:none}
 #bd i{position:absolute;top:50%;left:3.5px;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8eaec,#8b8e92 45%,#3f4144)}#bd i+div+i{left:auto;right:3.5px}#bd i::after{content:'';position:absolute;left:1px;right:1px;top:3.4px;height:1.2px;background:#2a2b2d;transform:rotate(35deg)}
 #led{position:relative;height:25.84px;background:#080606;overflow:hidden}#led canvas{position:absolute;left:0;top:0;pointer-events:none}#led::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.02) 42%,transparent 43%);box-shadow:inset 0 2px 5px rgba(0,0,0,.8);pointer-events:none}
 /* やることの追加・直し */
@@ -258,7 +262,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <body>
 <div id="top">
 <button id="bodyNg"></button>
-<header><h1>行動記録<span id="ver"></span></h1><button id="send">送る</button></header>
+<header><h1>行動記録<span id="ver"></span></h1><b id="hd"></b><button id="send">送る</button></header>
 <div id="bm"><div id="bar"></div><button id="memoBtn">プチ<br>メモ</button></div>
 <div id="sc"></div>
 <div id="qk"></div></div>
@@ -268,7 +272,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <div id="bookList"></div>
 </div>
 <div id="grid"></div>
-<div id="yb"><div id="bd"><i></i><div id="led"></div><i></i></div></div><div id="yl"></div><div id="ye"></div>
+<div id="yb"><div id="bd"><i></i><div id="led"></div><i></i></div><button id="ybL">一覧</button></div><div id="yl"></div><div id="ye"></div>
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <button id="alBtn" hidden></button><button id="foBtn" hidden></button>
 <div id="album"><div id="alV"></div><button id="alClose">閉じる</button></div>
@@ -328,7 +332,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v74';
+const VER='v75';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -345,7 +349,7 @@ if(NB){
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
 const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','おやつ','薬/サプリ','準備','歯磨き','着替え','ふとん','料理','皿洗い','洗濯','買い物','そうじ','片付け','整理整頓','探し物','風呂','家計簿','日記','メモ','待機','雑談','診察','マック投薬','作業','e.t.c']],
- ['仕事','c2',['通勤','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','仕事その他']],
+ ['仕事','c2',['通勤','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','再検査','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
  ['楽しみ','c5',['読書１','読書２','テレビ','映画','飲酒']],
@@ -358,7 +362,7 @@ const BASES=['日常','仕事','健康','勉強','調べもの','作る','楽し
 // 工番を付けられる仕事内容
 // 始めた時に忘れ物を聞く下地
 const ASK={'病院人':'診察券は\n持った？','病院犬':'診察券は\n持った？','献血':'ハンカチを\n持った？\n忘れ物は\nない？','外出':'ハンカチを\n持った？\n忘れ物は\nない？'};
-const KB=new Set(['通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','仕事その他']);
+const KB=new Set(['通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','再検査','仕事その他']);
 // 始めた時に写真を聞く行動。数字は残す大きさ（長い辺）と画質
 const PHO={'ごはん':[1600,.8],'お茶':[1600,.8],'おやつ':[1600,.8],'薬/サプリ':[2400,.85]};
 // 勤務時間（分）。工番はこの中だけ。下地が「残業」の間は、いつでも付く
@@ -380,7 +384,7 @@ const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=17;
+const NAMES_VER=18;
 // やること：プチメモの「優先度 高・中・低」の読み方。パソコン側（プチメモ書き足し.py）と同じ
 const YS='[\\s　、。，．,.:：・]',YR=[[new RegExp('^(?:やること'+YS+'*)?(?:優先度'+YS+'*)?([高中低])'+YS+'+(.+)$'),1,2],[new RegExp('^(?:やること'+YS+'*)?優先度'+YS+'*([高中低])(.+)$'),1,2],[new RegExp('^(.+?)'+YS+'+(?:優先度'+YS+'*)?([高中低])。?$'),2,1],[new RegExp('^(.+?)優先度'+YS+'*([高中低])。?$'),2,1]];
 function ydNew(id,p,t){const e=ydDate(t,id);return{id,p,t:(e?e.t:t).replace(/(.)。$/,'$1'),d:e?e.d:0}}
@@ -559,9 +563,9 @@ SC.forEach((k,x)=>{
   w.querySelector('.lb span').textContent=k;
   if(x){const n=document.createElement('div');n.id='scN';for(let i=1;i<=10;i++){const t=document.createElement('i');t.textContent=i;t.style.left=pos(i);n.appendChild(t)}$('sc').appendChild(n)}
   let v=0;const at=e=>{const r=w.getBoundingClientRect();v=Math.min(10,Math.max(1,Math.round((1+9*(e.clientX-r.left-22)/(r.width-44))*2)/2));setKnob(w,v)};
-  // 触れただけでは動かない。横に動かすか、0.3秒押さえた時だけ
+  // 丸をつまんで横に動かした時だけ動く。丸から離れた所は反応しない
   let p=null,ht=0;const go=()=>{clearTimeout(ht);if(p){w.classList.add('drag');at(p)}},off=()=>{clearTimeout(ht);p=null;w.classList.remove('drag')};
-  w.addEventListener('pointerdown',e=>{if(p)return;try{w.setPointerCapture(e.pointerId)}catch(_){}p={x:e.clientX,y:e.clientY,clientX:e.clientX,id:e.pointerId};ht=setTimeout(go,300)});
+  w.addEventListener('pointerdown',e=>{if(p)return;try{w.setPointerCapture(e.pointerId)}catch(_){}const q=w.querySelector('.kn').getBoundingClientRect(),near=Math.abs(e.clientX-q.left-q.width/2)<=q.width/2+14;if(!near)return;p={x:e.clientX,y:e.clientY,clientX:e.clientX,id:e.pointerId};ht=setTimeout(go,300)});
   w.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;if(w.classList.contains('drag')){at(e);return}
     const a=Math.abs(e.clientX-p.x),b=Math.abs(e.clientY-p.y);p.clientX=e.clientX;if(b>10&&b>=a)off();else if(a>8&&a>b)go()});
   w.addEventListener('pointerup',e=>{if(!p||e.pointerId!==p.id)return;const d=w.classList.contains('drag');off();if(d)score(k,v)});
@@ -647,17 +651,18 @@ $('phNo').onclick=()=>{if(!D.pask||phBusy||Date.now()-D.pask.start<700)return;no
 let phR=null,phUrls=[];
 async function phShow(r){phR={name:r.name,start:r.start};phUrls.forEach(u=>URL.revokeObjectURL(u));phUrls=[];
   $('phTitle').textContent=lb(r.name)+' '+hm(r.start)+' の写真';const V=$('phView'),L=phOf(r);$('phPanel').classList.add('show');phMemoN();
-  const els=[];for(const p of L){const d=document.createElement('div');let b=null,mm=false;try{b=await phGet(p.id)}catch(e){}
-    if(b){const im=document.createElement('img');mm=p.rn==='プチメモ';let v=b;if(mm)try{const mo=$('memoPanel').classList.contains('show');v=await pola(b,mo?$('memoText').value:(polaM(p)||{}).text,p.rs)}catch(e){}im.src=URL.createObjectURL(new Blob([v],{type:'image/jpeg'}));phUrls.push(im.src);im.onclick=()=>zmOpen(im);d.appendChild(im)}else{const q=document.createElement('p');q.textContent='この写真は読めませんでした';d.appendChild(q)}
+  const els=[];for(const p of L){const d=document.createElement('div');let b=null;try{b=await phGet(p.id)}catch(e){}
+    if(b){const im=document.createElement('img');im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));phUrls.push(im.src);im.onclick=()=>zmOpen(im);d.appendChild(im)}else{const q=document.createElement('p');q.textContent='この写真は読めませんでした';d.appendChild(q)}
     const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{if(confirm('この写真を消しますか？')){phDel([p]);if($('memoPanel').classList.contains('show')){draft();memoPhN()}save();render();phShow(r)}};d.appendChild(x);
-    if(b){const y=document.createElement('button'),w=()=>{y.className='rs'+(p.sent?'':' w');y.textContent=p.sent?'もう一度送る':'次の「送る」で出ます'};w();if(mm){y.style.top='8px';y.style.bottom='auto'}y.onclick=()=>{if(!p.sent)return;p.sent=0;phBuf[p.id]=b;save();w();toast('次の「送る」で一緒に出ます')};d.appendChild(y)}
+    if(b){const y=document.createElement('button'),w=()=>{y.className='rs'+(p.sent?'':' w');y.textContent=p.sent?'もう一度送る':'次の「送る」で出ます'};w();y.onclick=()=>{if(!p.sent)return;p.sent=0;phBuf[p.id]=b;save();w();toast('次の「送る」で一緒に出ます')};d.appendChild(y)}
     els.push(d)}
   if(!phR||phR.start!==r.start)return;V.replaceChildren(...els);if(!L.length)V.innerHTML='<p>まだ写真はありません</p>';$('phMore').textContent=L.length?'撮り足す':'写真を撮る'}
 function phDel(L){L.forEach(p=>{delete phPol[p.id];D.photos=D.photos.filter(x=>x.id!==p.id);delete phBuf[p.id];phDo('readwrite',s=>s.delete(p.id)).catch(()=>{})})}
 $('phMore').onclick=()=>phR&&phOpen($('phCam'),phR);$('phPick').onclick=()=>phR&&phOpen($('phLib'),phR);
 // 食事・薬のメモ。その行動の記録に付ける（CSV の「メモ」の列に入る）
 const fmR=k=>D.runs.concat(D.recs).find(r=>!r.b&&r.start===k.start&&r.name===k.name),fmT=p=>(fmR({name:p.rn,start:p.rs})||{}).text||p.ft||'';
-function phMemoN(){const b=$('phMemo'),r=phR&&PHO[phR.name]&&fmR(phR);b.hidden=!r;if(r){b.textContent=r.text||'メモを書く';b.classList.toggle('has',!!r.text)}}
+const phM=()=>phR&&phR.name==='プチメモ'&&!$('memoPanel').classList.contains('show')&&D.memos.find(m=>m.start===phR.start);
+function phMemoN(){const b=$('phMemo'),r=phM()||phR&&PHO[phR.name]&&fmR(phR);b.hidden=!r;if(r){b.textContent=r.text||'メモを書く';b.classList.toggle('has',!!r.text)}}
 let fm=null,fmO='',fmDr=0,fmC=0;
 // 写真を見ながら書く（新しい方から3枚まで。押すと大きく見る）
 let fmU=[];
@@ -677,7 +682,7 @@ $('fmNo').onclick=()=>{if($('fmText').value.trim()!==fmO&&!confirm('書いたメ
 // 撮り直す：新しい写真が入ってから、前の1枚と入れ替える（カメラをやめた時は、前の写真のまま）
 const fmCam=re=>{if(phBusy||!fm)return;fmPut($('fmText').value);$('fmText').blur();phOpen($('phCam'),fm);const l=phOf(fm).slice(-1)[0];phX=re&&l?l.id:''};
 $('fmRe').onclick=()=>fmCam(1);$('fmAdd').onclick=()=>fmCam(0);
-$('phMemo').onclick=()=>phR&&fmOpen(phR);
+$('phMemo').onclick=()=>{if(!phR)return;if(phM()){const k=phR.start;$('phClose').click();openMemo(k)}else fmOpen(phR)};
 function fitFm(){const p=$('fmPanel'),v=window.visualViewport;if(!v||!p.classList.contains('show'))return;p.style.top=v.offsetTop+'px';p.style.height=v.height+'px';const kb=v.height<window.innerHeight-100||v.height<screen.height-200;p.style.paddingBottom=kb?'10px':'';p.classList.toggle('kb',kb)}
 if(window.visualViewport)['resize','scroll'].forEach(e=>visualViewport.addEventListener(e,fitFm));
 $('fmPanel').addEventListener('touchmove',e=>{const t=$('fmText');if(e.target!==t||t.scrollHeight<=t.clientHeight)e.preventDefault()},{passive:false});
@@ -712,6 +717,7 @@ function qkShow(){const N=qkNames();qkB.forEach((b,i)=>{const n=N[i]||'';b.datas
 // 前の点数から1時間半たったら、黄色と「○時間前」で気づけるようにする（音・振動は無し）
 function scDue(l,t,w){const h=l?Math.floor((Date.now()-l.start)/1800000):0,due=!l||h>=3;w.classList.toggle('due',due);if(due&&l)t.lastChild.textContent=(h>>1)+'時間'+(h%2?'半':'')+'前'}
 function render(){
+  {const d=new Date();$('hd').textContent=(d.getMonth()+1)+'/'+d.getDate()+'('+wd[d.getDay()]+')'}
   $('phAsk').classList.toggle('show',!!D.pask);$('phWhat').textContent=D.pask?lb(D.pask.name)+' を始めました':'';
   $('askPanel').classList.toggle('show',!!(D.ask&&D.base));$('askWhat').textContent=D.base?bl(D.base.name)+' を始めました':'';$('askQ').textContent=D.base&&ASK[D.base.name]||'';
   $('askPanel').classList.toggle('go',isGo());$('askNo').textContent=isGo()?'押しまちがい（外出を取り消す）':'今回はいらない';$('askYes').classList.toggle('off',isGo()&&!D.base.sub);drawFor();
@@ -732,7 +738,7 @@ function render(){
     if(r){if(l2){w.classList.add('kbn');const q=document.createElement('div');q.className='l2';q.textContent=l2;w.children[1].appendChild(q)}
       hold(w,f=>i?press(r.name,'上の帯',f):pressBase(r.name,'上の帯',f))}
     B.appendChild(w)});
-  renderBook();qkShow();alShow();ydShow();
+  renderBook();qkShow();alShow();alRe();ydShow();
   // 下へ動かしている時に本の欄が出入りしても、ボタンの位置が動かないようにする
   const dy=$('grid').offsetTop-gy;if(dy&&window.scrollY>60&&lockY===null)window.scrollBy(0,dy);
   tick();
@@ -859,7 +865,7 @@ function openMemo(start){
 // 後ろの画面を止める。閉じたら元の位置に戻す
 let lockY=null;
 function lockPage(){if(lockY!==null)return;lockY=window.scrollY;const b=document.body.style;b.position='fixed';b.top=-lockY+'px';b.left='0';b.width='100%'}
-function unlockPage(){if(lockY===null)return;const b=document.body.style;b.position=b.top=b.left=b.width='';window.scrollTo(0,lockY);lockY=null}
+function unlockPage(){if(lockY===null||$('album').classList.contains('show'))return;const b=document.body.style;b.position=b.top=b.left=b.width='';window.scrollTo(0,lockY);lockY=null}
 // キーボードが出ても、画面を見えている範囲に合わせ続ける
 function fitMemo(){const p=$('memoPanel');if(!p.classList.contains('show'))return;const v=window.visualViewport;if(!v)return;
   p.style.top=v.offsetTop+'px';p.style.height=v.height+'px';
@@ -902,7 +908,7 @@ async function pola(buf,text,at,mx){
     const c=document.createElement('canvas'),g=c.getContext('2d'),F=x=>x+'px "Noto Sans CJK JP","Noto Sans JP",sans-serif',ds=Math.round(34*S);
     const area=Math.round((yk?w/28*4:w/20*5)*LH),y0=m+h+Math.round(m*.65); // 白い所の広さは、文の長さによらず同じ
     c.width=w+m*2;c.height=y0+area+Math.round(ds*1.5)+Math.round(m*.55);
-    g.fillStyle='#fdfcf8';g.fillRect(0,0,c.width,c.height);g.drawImage(im,m,m,w,h);
+    g.fillStyle='#fff4bf';g.fillRect(0,0,c.width,c.height);g.drawImage(im,m,m,w,h);
     g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=Math.max(1,S*2);g.strokeRect(m,m,w,h);
     // 「。、」は行の外へ出し、小さい字や「ー」が行の頭に来る時は前の1字も一緒に送る。入り切らない時だけ、送るのをやめる
     let L,fs;const cut=k=>{const o=[];let q=[];for(const ch of t){if(q.length&&g.measureText(q.join('')+ch).width>w+1&&!'。、'.includes(ch)){
@@ -918,17 +924,22 @@ async function pola(buf,text,at,mx){
 const alL=f=>D.photos.filter(p=>f?PHO[p.rn]:p.rn==='プチメモ'&&!phWait(p)).sort((a,b)=>b.rs-a.rs||(a.at-b.at));
 function alShow(){const n=alL().length;$('alBtn').hidden=!n;$('alBtn').textContent='メモの写真を見る（'+n+'枚）';const m=alL(1).length;$('foBtn').hidden=!m;$('foBtn').textContent='食事・薬の写真を見る（'+m+'枚）'}
 const alCap=p=>{const d=new Date(p.rs);return lb(p.rn)+'　'+(d.getMonth()+1)+'/'+d.getDate()+'（'+'日月火水木金土'[d.getDay()]+'）'+hm(p.rs)};
-let alO=null,alQ=Promise.resolve();
+let alO=null;
 $('alBtn').onclick=()=>alOpen(0);$('foBtn').onclick=()=>alOpen(1);
+// 写真の下の文。押すと直せる
+const alT=p=>{const t=p.rn==='プチメモ'?(polaM(p)||p).text||p.tx||'':fmT(p);return t==='（写真）'?'':t};
+function alCapt(d){const p=d.p,ok=p.rn==='プチメモ'?polaM(p):fmR({name:p.rn,start:p.rs}),t=alT(p);d.querySelectorAll('p').forEach(x=>x.remove());
+  const c=document.createElement('p');c.textContent=alCap(p);d.appendChild(c);if(!t&&!ok)return;
+  const q=document.createElement('p');q.className='fm';q.textContent=t;if(ok){const a=document.createElement('u');a.textContent=t?'直す':'コメントを書く';q.append(t?'　':'',a);q.onclick=()=>p.rn==='プチメモ'?openMemo(p.rs):fmOpen({name:p.rn,start:p.rs})}d.appendChild(q)}
+const alRe=()=>{if(alO)[...$('alV').children].forEach(d=>{if(d.u)alCapt(d)})};
 function alOpen(fo){const V=$('alV'),L=alL(fo);lockPage();$('album').classList.add('show');V.scrollTop=0;
   const al=alO=new IntersectionObserver(es=>es.forEach(e=>{const d=e.target;d.near=e.isIntersecting;
     if(!d.near){if(d.u){d.style.height=d.offsetHeight+'px';d.replaceChildren();URL.revokeObjectURL(d.u);d.u=''}return}
-    alQ=alQ.then(async()=>{if(!d.near||d.u||alO!==al)return;const p=d.p;let b=null;
-      try{b=await phDo('readonly',s=>s.get(p.id));if(b&&!fo)b=await pola(b,(polaM(p)||p).text||p.tx,p.rs,1200)}catch(e){}
-      if(alO!==al)return;if(!b){d.remove();return}
-      const im=document.createElement('img');d.u=im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));try{await im.decode()}catch(e){}
-      d.replaceChildren(im);if(fo){const c=document.createElement('p');c.textContent=alCap(p);d.appendChild(c);const t=fmT(p);if(t){const q=document.createElement('p');q.className='fm';q.textContent=t;d.appendChild(q)}}d.style.height=''})}),{root:V,rootMargin:'900px 0px'});
-  V.replaceChildren(...L.map(p=>{const d=document.createElement('div');d.p=p;d.onclick=e=>{if(e.target.tagName==='IMG')zmOpen(e.target,p)};d.style.height='150vw';al.observe(d);return d}))}
+    if(d.u||d.go)return;d.go=1;(async()=>{const p=d.p;let b=null,ng=0;
+      for(let k=0;k<4&&!b;k++){try{b=await phGet(p.id);ng=0;if(!b)break}catch(e){ng=1;await new Promise(z=>setTimeout(z,250))}}
+      d.go=0;if(alO!==al||!d.near||d.u)return;if(!b){if(!ng)d.remove();else d.textContent='読めませんでした。閉じて、もう一度開いてください';return}
+      const im=document.createElement('img');d.u=im.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));im.onload=()=>{d.style.height=''};d.replaceChildren(im);alCapt(d)})()}),{root:V,rootMargin:'900px 0px'});
+  V.replaceChildren(...L.map(p=>{const d=document.createElement('div');d.p=p;d.onclick=e=>{if(e.target.tagName==='IMG')zmOpen(e.target,p)};if(p.rn==='プチメモ')d.className='me';d.style.height='110vw';al.observe(d);return d}))}
 $('alClose').onclick=()=>{if(alO)alO.disconnect();alO=null;[...$('alV').children].forEach(d=>{if(d.u)URL.revokeObjectURL(d.u)});$('alV').replaceChildren();$('album').classList.remove('show');unlockPage()};
 // 写真を大きく見る：指2本で広げる・縮める、1本で動かす、2回たたくと2.5倍と元の大きさ
 let zm=null;
@@ -939,9 +950,7 @@ function zmOpen(src,p){
   if(zm||!src.naturalWidth)return;const V=$('zmV'),im=document.createElement('img');$('zoom').classList.add('show');
   const k=Math.min(V.clientWidth/src.naturalWidth,V.clientHeight/src.naturalHeight),z=zm={V,im,w:src.naturalWidth*k,h:src.naturalHeight*k,k:1,x:0,y:0,u:'',t:0};
   im.src=src.src;im.style.width=z.w+'px';im.style.height=z.h+'px';V.replaceChildren(im);zmDraw();
-  // メモの写真は、細かい所まで見えるように大きい物へ入れ替える
-  if(p&&p.rn==='プチメモ')(async()=>{let b=await phDo('readonly',s=>s.get(p.id));if(!b)return;b=await pola(b,(polaM(p)||p).text||p.tx,p.rs);if(zm!==z)return;
-    const u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'})),q=new Image();q.src=u;try{await q.decode()}catch(e){}if(zm!==z){URL.revokeObjectURL(u);return}z.u=u;im.src=u})().catch(()=>{})}
+}
 {const V=$('zmV'),at=e=>{const r=V.getBoundingClientRect();return [...e.touches].slice(0,2).map(t=>[t.clientX-r.left,t.clientY-r.top])},
   mid=T=>T.length>1?[(T[0][0]+T[1][0])/2,(T[0][1]+T[1][1])/2]:T[0],far=T=>T.length>1?Math.hypot(T[0][0]-T[1][0],T[0][1]-T[1][1]):0;
   let L=null,D0=0,mv=0;
@@ -1085,9 +1094,10 @@ function ledTap(){if(ledM||!ledA.length)return;if(ledZ)ledFree();else ledStop(le
 // 左右に払う：次・前の件まで速く流して、先頭で止める（g＝1 次、-1 前）
 function ledSwipe(g){if(!ledA.length)return;const n=ledA.length,c=ledM?ledM.a:ledZ?ledZ.a:ledSee();let o=ledZ?ledZ.a.x:ledM?ledM.f+ledM.d:ledNow();if(ledZ)ledFree();
   const a=ledA[(ledA.indexOf(c)+g+n)%n];let d=((a.x-o)%ledT+ledT)%ledT;if(g<0)d=d?d-ledT:-ledT;else if(!d)d=ledT;ledM={f:o,d,a,s:performance.now()}}
-{const e=$('bd');let h=0,x0=0,y0=0,on=0;const no=()=>{clearTimeout(h);h=0;on=0};
+const ylOpen=()=>{lockPage();$('yl').classList.add('show');ydList();$('yl').scrollTop=0;bz()};$('ybL').onclick=ylOpen;
+{const e=$('bd');$('yb').addEventListener('contextmenu',v=>v.preventDefault());let h=0,x0=0,y0=0,on=0;const no=()=>{clearTimeout(h);h=0;on=0};
   e.addEventListener('contextmenu',v=>v.preventDefault());
-  e.addEventListener('pointerdown',v=>{no();on=1;x0=v.clientX;y0=v.clientY;try{e.setPointerCapture(v.pointerId)}catch(_){}h=setTimeout(()=>{no();if(document.hidden)return;lockPage();$('yl').classList.add('show');ydList();$('yl').scrollTop=0;bz()},400)});
+  e.addEventListener('pointerdown',v=>{no();on=1;x0=v.clientX;y0=v.clientY;try{e.setPointerCapture(v.pointerId)}catch(_){}h=setTimeout(()=>{no();if(!document.hidden)ylOpen()},400)});
   e.addEventListener('pointermove',v=>{if(!on)return;const a=v.clientX-x0,b=v.clientY-y0;if(Math.max(Math.abs(a),Math.abs(b))>12){clearTimeout(h);on=2}if(Math.abs(a)>28&&Math.abs(a)>Math.abs(b)){no();ledSwipe(a<0?1:-1)}});
   e.addEventListener('pointercancel',no);e.addEventListener('pointerup',()=>{const t=on===1;no();if(t)ledTap()});
   window.addEventListener('resize',()=>{if(lockY===null)ydShow()})}
