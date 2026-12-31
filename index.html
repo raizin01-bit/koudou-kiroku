@@ -45,16 +45,24 @@ header h1{font-size:15px;font-weight:900;margin:0;color:#1c1c1e}
 #bar .row.hold::after{width:100%;transition:width .4s linear}
 /* 読書の本 */
 #bookPanel{display:none;margin-top:8px;background:#fff;color:#000;border-radius:12px;padding:10px 12px}
-#bookPanel.show{display:block}
 #bookTitle{font-size:16px;font-weight:700;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bookBtns{display:flex;gap:8px;margin-top:8px}
-#bookBtns button{flex:1;height:36px;border:0;border-radius:8px;background:#e5e5ea;color:#000;font-size:15px;font-weight:700}
-#bookBtns button:disabled{color:#aeaeb2}
-#bookList{margin-top:8px;display:none}
-#bookList.show{display:block}
-#bookList button{display:block;width:100%;height:40px;margin-top:6px;border:1px solid #c7c7cc;border-radius:8px;background:#fff;
- color:#000;font-size:15px;text-align:left;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bookList button.cur{border-color:#ff9500;color:#ff9500;font-weight:700}
+#bookPanel.show{display:flex;align-items:center;gap:10px}#bookTitle{flex:1;min-width:0}
+#bkChange{flex:none;width:112px;height:40px;border:0;border-radius:10px;background:#e5e5ea;color:#1c1c1e;font-size:16px;font-weight:900;font-family:inherit}
+/* 読書のボタン：上に小さく「読書１」、下に書名を書けるだけ */
+.b.rd .k{font-size:13px;line-height:16px;font-weight:700}.b.rd .n{font-size:18px;line-height:25px}.b.rd.no .n{color:#5f7a80}
+.b.rd.on .k{align-self:flex-start;margin-left:12px}.b.rd.on .e{position:absolute;right:12px;top:7px;font-size:14px;line-height:16px;font-weight:700}
+.b.bkb{background:#fff;font-family:inherit;padding:0;width:100%}.b.bkb .n{font-size:24px}
+/* 本の登録 */
+#bk{display:none;position:fixed;inset:0;z-index:26;background:#fff;color:#1c1c1e;overflow-y:auto;overscroll-behavior:none;padding:0 16px calc(env(safe-area-inset-bottom) + 24px)}#bk.show{display:block}
+#bk button{border:0;padding:0;font-weight:900;font-family:inherit;color:#1c1c1e;touch-action:manipulation}
+#bk .hd{position:sticky;top:0;z-index:2;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;background:#fff;box-shadow:0 1px 0 #c9c9ce,0 4px 8px rgba(0,0,0,.08);display:flex;align-items:center;gap:8px}
+#bk .hd b{flex:1;font-size:22px;font-weight:900;white-space:nowrap}#bk .hd button{width:89px;height:40px;border-radius:10px;background:#007aff;color:#fff;font-size:17px}
+#bk .ad{display:block;width:100%;height:56px;margin-top:14px;border-radius:14px;background:#1f9d61;color:#fff;font-size:21px}
+#bk h4{display:flex;align-items:center;margin:18px -16px 0;padding:6px 16px;font-size:18px;line-height:24px;font-weight:900;background:#12606b;color:#fff}#bk h4 em{margin-left:auto;font-style:normal;font-size:15px}#bk h4.z{background:#e3e3e8;color:#55555a}
+#bk p{font-size:17px;line-height:26px;color:#444;margin:14px 0}
+#bk .w{padding:12px 0;border-bottom:1px solid #d5d5da}#bk .w .t{font-size:19px;line-height:26px;font-weight:900;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#bk .w .a{font-size:14px;line-height:20px;color:#6e6e73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bk .g{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:8px}#bk .g button{height:44px;border-radius:11px;background:#e8e8ed;font-size:17px}#bk .g button.on{background:#ff9500;color:#fff}#bk .g button.d{background:#d6f0d6}#bk .g button.x{background:#fde7e5;color:#d92d20}
+#bk button.pk{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;background:#d2f0f5;text-align:left}#bk .pk .t{font-size:20px;line-height:27px;font-weight:900;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#bk .pk .a{font-size:14px;line-height:20px;font-weight:700;color:#3d5a60}#bk .pk.on{background:#ff9500;color:#fff}#bk .pk.on .a{color:#fff}
 #grid{margin-top:4px}
 .gh{font-size:14px;font-weight:700;color:#d1d1d6;margin:14px 2px 6px}
 .gg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
@@ -234,7 +242,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #yl .w.fl{position:fixed;left:10px;right:10px;z-index:3;margin:0;padding:0 8px 0 10px;border:0;border-radius:12px;background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 2px #007aff;pointer-events:none}
 #yl .sp{height:48px;margin:2px 0;border-radius:10px;background:#e3f0ff;box-shadow:inset 0 0 0 1.5px #8cc0ff}#yl h4.hi{box-shadow:inset 0 0 0 3px #007aff}
 /* バーコード読み取り */
-#scan{display:none;position:fixed;inset:0;background:#000;z-index:20;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#scan{display:none;position:fixed;inset:0;background:#000;z-index:29;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #scan.show{display:flex;flex-direction:column}
 #scan h3{color:#fff;font-size:18px;margin:14px 0 8px}
 #scanVideo{width:100%;aspect-ratio:4/3;background:#222;border-radius:12px;object-fit:cover}
@@ -270,11 +278,10 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="qk"></div></div>
 <div id="bookPanel">
  <div id="bookTitle"></div>
- <div id="bookBtns"><button id="bkChange">本の一覧</button><button id="bkNew">新しい本</button><button id="bkDone">読了</button></div>
- <div id="bookList"></div>
+ <button id="bkChange">本を変える</button>
 </div>
 <div id="grid"></div>
-<div id="yb"><div id="bd"><i></i><div id="led"></div><i></i></div></div><div id="yl"></div><div id="ye"></div>
+<div id="yb"><div id="bd"><i></i><div id="led"></div><i></i></div></div><div id="yl"></div><div id="ye"></div><div id="bk"></div>
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <button id="alBtn" hidden></button><button id="foBtn" hidden></button>
 <div id="album"><div id="alV"></div><button id="alClose">閉じる</button></div>
@@ -334,7 +341,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v82';
+const VER='v83';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -399,7 +406,7 @@ function load(){let raw=null;try{raw=NB&&NB.load()||localStorage.getItem(KEY);co
   return{names:DEF.slice(),recs:[],runs:[]}}
 function fix(){
   if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
-  if(!D.books)D.books=[];
+  if(!D.books)D.books=[];else D.books=D.books.filter(b=>!(b.added<+new Date(2027,0,1,6,55))); // 登録し直すため、1/1 朝の試しの2冊を外す
   if(!D.subs)D.subs=SUB_DEF.slice();
   if(!D.kbs)D.kbs=[];      // 工番の一覧（この iPhone の中だけ）
   if(D.kb===undefined)D.kb='';  // 今の工番
@@ -470,8 +477,12 @@ const runOf=n=>D.runs.find(r=>r.name===n)||null;
 const readRun=()=>D.runs.filter(r=>isRead(r.name)).sort((a,b)=>b.start-a.start)[0]||null;
 const rn=()=>{const r=readRun();return r?r.name:null};
 const curOf=n=>n?D.books.find(b=>b.isbn===D.cur[n]&&!b.done)||null:null;
-const curBook=()=>curOf(rn());
-function setCur(isbn,title){const n=rn();if(!n)return;D.cur[n]=isbn;const r=runOf(n);if(title)r.book=title;else delete r.book}
+// 本を「読書１」「読書２」に入れる。1冊は、どちらか片方だけ。読んでいる途中なら、その記録の書名も変える
+const RD=['読書１','読書２'],slotOf=b=>RD.find(n=>D.cur[n]===b.isbn)||'';
+function setBook(n,b){RD.forEach(k=>{if(D.cur[k]===b.isbn)D.cur[k]=null});D.cur[n]=b.isbn;const r=runOf(n);if(r)r.book=b.title}
+const outBook=b=>RD.forEach(k=>{if(D.cur[k]===b.isbn)D.cur[k]=null});
+// ボタンに出す短い書名（副題は外す）
+const bkS=t=>String(t).split(/\s+[:：]\s*|[:：]\s+/)[0].trim()||String(t);
 
 // why＝終わり方、f＝その時の指のようす
 function stopRun(name,t,why,f){
@@ -510,12 +521,11 @@ function pressBase(name,via,f){
     toast(bl(name)+' 開始'+(end.length?'\n'+end.join('・')+' 終了':''),end.length?4000:0)}
   save();render();
 }
-// 読書を始めたら、指を離した時にいちばん上へ。本の欄（新しい本・本の一覧）が見えるようにする
-function rdTop(f){const go=()=>{window.removeEventListener('pointerup',go);window.removeEventListener('pointercancel',go);setTimeout(()=>window.scrollTo(0,0),60)};
-  if(f){window.addEventListener('pointerup',go);window.addEventListener('pointercancel',go)}else go()}
 // 押したボタンの開始・終了
 function press(name,via,f){
   via=via||'ボタン';
+  // 本が入っていない読書は、先に本を選ぶ。選んだ時から数える
+  if(isRead(name)&&!runOf(name)&&!curOf(name)){bkOpen(name,()=>press(name,via,f));return'open'}
   const now=Date.now();
   if(runOf(name)){
     // 行動を終えても、下地は続く
@@ -524,13 +534,12 @@ function press(name,via,f){
   else{
     const ended=D.runs.slice();ended.forEach(r=>stopRun(r.name,now,'切り替え「'+name+'」',f));
     const r={name,start:now,how:via};if(D.base)r.bs=D.base.name;if(f)r.hf=f;
-    if(isRead(name)){const b=curOf(name);if(b)r.book=b.title;rdTop(f)}
+    if(isRead(name)){const b=curOf(name);if(b)r.book=b.title}
     if(KB.has(name)&&D.kb&&kbOK())r.kb=D.kb;
     D.runs.push(r);if(PHO[name])D.pask={name,start:now};
     toast(lb(name)+' 開始'+(r.kb?'（'+r.kb+'）':'')+(ended.length?'\n'+ended.map(r=>lb(r.name)).join('・')+' 終了':''));
     if(KB.has(name)&&!r.kb&&kbOK())setTimeout(()=>openKb(),0);
   }
-  $('bookList').classList.remove('show');
   save();render();
 }
 // 長押し（0.4秒）で反応。動いたら（スクロール）取り消し
@@ -549,7 +558,7 @@ function hold(b,fn){
       f={s:0,m:mv};if(sc)f.c=1;
       const z=()=>D.runs.concat(D.base||[]).map(r=>r.start+r.name),z0=NB?z():0; // 振動：始まったら1回、終わっただけなら2回
       const g=f;const done=()=>{window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',done);if(f===g)up()};
-      window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done);fn(g);if(NB){if(NB.api()>=3)NB.hap(z().some(x=>!z0.includes(x))?1:2);else NB.buzz(25)}},400)});
+      window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done);const rr=fn(g);if(NB){if(NB.api()>=3)NB.hap(rr==='open'||z().some(x=>!z0.includes(x))?1:2);else NB.buzz(25)}},400)});
   b.addEventListener('pointermove',e=>{const m=Math.round(Math.max(Math.abs(e.clientX-sx),Math.abs(e.clientY-sy)));if(m>mv)mv=m;if(tm&&m>10)cancel()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(tm)cancel()}));
   b.addEventListener('contextmenu',e=>e.preventDefault());
@@ -598,8 +607,11 @@ D.names.forEach((n,i)=>{
   b.innerHTML='<div class="n"></div><div class="e" style="display:none"></div>';
   if(lb(n).length>=6)b.classList.add('long');if(lb(n).length>=7)b.classList.add('xl');
   hold(b,f=>press(n,'ボタン',f));
+  if(isRead(n)){b.classList.add('rd');const k=document.createElement('div');k.className='k';k.textContent=lb(n);b.prepend(k)}
   gEls[GRP[i]].appendChild(b);btns.push(b);
 });
+// 本の登録（楽しみの最後）。1回押すだけで開く。時間は数えない。記録中の物も止めない
+{const b=document.createElement('button');b.className='b bkb';b.id='bkBtn';b.innerHTML='<div class="n">本の登録</div>';b.onclick=()=>bkOpen('');gEls[GROUPS.findIndex(g=>g[0]==='楽しみ')].appendChild(b)}
 // 今の工番（仕事の一番上）。押すと一覧
 const kbBar=document.createElement('button');kbBar.id='kbBar';kbBar.onclick=()=>openKb();
 gEls[1].insertBefore(kbBar,gEls[1].firstChild);
@@ -730,7 +742,7 @@ function render(){
   scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.lastChild.textContent=l?hm(l.start):'まだ';t.classList.toggle('no',!l);scDue(l,t,w);
     if(!w.classList.contains('drag'))setKnob(w,l?l.score:0)});
   kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);showKb();
-  D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=TWO[n]||BTXT[n]||lb(n);b.classList.toggle('two2',!!TWO[n]);
+  D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=TWO[n]||BTXT[n]||lb(n);b.classList.toggle('two2',!!TWO[n]);if(isRead(n)){const r=runOf(n),c=curOf(n),t=r&&r.book||c&&c.title||'',e=b.querySelector('.n'),x=t?bkS(t):r?'本なし':'本を選ぶ';e.textContent=x;e.style.fontSize=Math.max(14,Math.min(20,Math.floor(172/Math.max(1,x.replace(/[ -~]/g,'').length+x.replace(/[^ -~]/g,'').length*.6))))+'px';b.classList.toggle('no',!t)}
     const on=!!runOf(n);b.classList.toggle('on',on);b.querySelector('.e').style.display=on?'':'none'});
   BASES.forEach(n=>bsEls[n].classList.toggle('on',!!D.base&&D.base.name===n));
   // 記録中の帯：上の段が下地、下の段が行動。段を長押しすると、それだけ終わる
@@ -1151,13 +1163,8 @@ const ylOpen=()=>{lockPage();$('yl').classList.add('show');ydList();$('yl').scro
   e.addEventListener('pointercancel',no);e.addEventListener('pointerup',()=>{const t=on===1;no();if(t)ledTap()});
   window.addEventListener('resize',()=>{if(lockY===null)ydShow()})}
 function renderBook(){
-  const on=!!rn();
-  $('bookPanel').classList.toggle('show',!!on);
-  if(!on){$('bookList').classList.remove('show');return}
-  const r=readRun(),h=D.runs.filter(x=>isRead(x.name)).length>1?lb(r.name)+'の本：':'本：';
-  $('bookTitle').textContent=r.book?h+r.book:h+'まだ選んでいません（本の一覧・新しい本）';
-  const cb=curBook();$('bkChange').disabled=!reading().length||(reading().length===1&&!!cb);
-  $('bkDone').disabled=!curBook();
+  const r=readRun();$('bookPanel').classList.toggle('show',!!r);
+  if(r)$('bookTitle').textContent=r.book?bkS(r.book):'本を選んでいません';
 }
 // 工番の欄は、付けてよい時間だけ出す。上へ動かした先で出入りしても、見ているボタンは動かさない
 let kbNow=null;
@@ -1184,31 +1191,34 @@ let lastDay=dayKey(Date.now());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){const mem=markOf(D);D=load();fix();check('',mem);render();window.NBhw()}});
 setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}else scEls.forEach(([n,t,w])=>scDue(lastScore(n),t,w))},60000);
 
-// 読んでる本の一覧（本を変える）
-$('bkChange').onclick=()=>{
-  const L=$('bookList');
-  if(L.classList.contains('show')){L.classList.remove('show');return}
-  L.innerHTML='';
-  const cb0=curBook();
-  reading().forEach(b=>{const x=document.createElement('button');x.textContent=b.title;if(cb0&&b.isbn===cb0.isbn)x.className='cur';
-    x.onclick=()=>{setCur(b.isbn,b.title);L.classList.remove('show');save();render();toast('『'+b.title+'』に変えました')};
-    L.appendChild(x)});
-  L.classList.add('show');
-};
-// 読了
-$('bkDone').onclick=()=>{
-  const b=curBook();if(!b)return;
-  if(!confirm('『'+b.title+'』を読了にしますか？（読んでる本の一覧から外れます）'))return;
-  b.done=true;b.doneAt=Date.now();
-  const n=rn();Object.keys(D.cur).forEach(k=>{if(D.cur[k]===b.isbn)D.cur[k]=null});
-  const other=Object.keys(D.cur).filter(k=>k!==n).map(k=>D.cur[k]);
-  const rest=reading().filter(x=>!other.includes(x.isbn));const nx=rest.length?rest[rest.length-1]:null;
-  setCur(nx?nx.isbn:null,nx?nx.title:null);
-  save();render();toast('『'+b.title+'』読了');
-};
+// 本の登録の画面。bkN＝空なら登録と整理、'読書１' などなら、その本を選ぶ画面
+let bkN='',bkGo=null;
+$('bkChange').onclick=()=>{const n=rn();if(n)bkOpen(n,null)};
+function bkOpen(n,go){bkN=n||'';bkGo=go||null;lockPage();$('bk').classList.add('show');bkDraw();$('bk').scrollTop=0;if(!n)bz()}
+function bkClose(){bkGo=null;$('bk').classList.remove('show');unlockPage()}
+// 最後に読んだ時。まだなら登録した時
+const bkLast=b=>D.recs.concat(D.runs).reduce((m,r)=>r.book===b.title&&r.start>m?r.start:m,b.added||0);
+function bkDraw(){const K=$('bk'),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},s0=K.scrollTop;K.replaceChildren();
+  const h=mk('div','hd'),c=mk('button','',bkN?'やめる':'閉じる');h.append(mk('b','',bkN?lb(bkN)+(bkGo?'の本を選ぶ':'の本を変える'):'本の登録'),c);c.onclick=bkClose;K.append(h);
+  const L=reading().sort((a,b)=>bkLast(b)-bkLast(a)),Z=D.books.filter(b=>b.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)),a=mk('button','ad','＋ 本を登録（バーコード）');a.onclick=()=>openScan();
+  const re=t=>{save();render();bkDraw();if(svOk){toast(t);bz()}};
+  if(bkN){
+    if(!L.length)K.append(mk('p','','まだ本がありません。下のボタンで登録してください。'));
+    L.forEach(b=>{const w=mk('button','pk'),o=slotOf(b);if(o===bkN)w.classList.add('on');w.append(mk('div','t',b.title),mk('div','a',(b.author||'')+(o?(b.author?'　':'')+'今は '+lb(o):'')));
+      w.onclick=()=>{const n=bkN,go=bkGo;setBook(n,b);bkClose();if(go){go();bz()}else{save();render();toast('『'+bkS(b.title)+'』に変えました');bz()}};K.append(w)});
+    K.append(a);return}
+  K.append(a);
+  const H=(t,n,z)=>{const e=mk('h4',z,t);e.append(mk('em','',n+'冊'));K.append(e)};
+  H('読んでいる本',L.length);if(!L.length)K.append(mk('p','','まだありません。'));
+  const off=(b,g)=>{const x=mk('button','x','抹消');x.onclick=()=>{if(!confirm('『'+b.title+'』を一覧から消しますか？\n（これまでの読書の記録は残ります）'))return;outBook(b);D.books=D.books.filter(y=>y!==b);re('一覧から消しました')};g.append(x)};
+  L.forEach(b=>{const w=mk('div','w'),g=mk('div','g');w.append(mk('div','t',b.title),mk('div','a',b.author||''),g);
+    RD.forEach(n=>{const on=D.cur[n]===b.isbn,x=mk('button',on?'on':'',on?lb(n):lb(n)+'へ');x.onclick=()=>{if(on)outBook(b);else setBook(n,b);re(on?lb(n)+'から外しました':lb(n)+'に入れました')};g.append(x)});
+    const d=mk('button','d','読了');d.onclick=()=>{if(!confirm('『'+b.title+'』を読了にしますか？'))return;b.done=true;b.doneAt=Date.now();outBook(b);re('読了にしました')};g.append(d);off(b,g);K.append(w)});
+  if(Z.length){H('読み終わった本',Z.length,'z');Z.forEach(b=>{const w=mk('div','w'),g=mk('div','g');w.append(mk('div','t',b.title),mk('div','a',(b.author||'')+(b.doneAt?'　'+md(b.doneAt)+' 読了':'')),g);g.append(mk('span'),mk('span'));
+    const k=mk('button','','戻す');k.onclick=()=>{b.done=false;delete b.doneAt;re('読んでいる本に戻しました')};g.append(k);off(b,g);K.append(w)})}
+  K.scrollTop=s0}
 // 新しい本：バーコードを写す
 let reader=null;
-$('bkNew').onclick=()=>openScan();
 function openScan(){
   $('scan').classList.add('show');$('isbnBox').value='';$('scanNote').textContent='978 で始まるバーコードを枠に入れてください';
   try{
@@ -1237,15 +1247,16 @@ async function lookup(isbn){
 }
 async function addBook(isbn){
   const have=D.books.find(b=>b.isbn===isbn);
-  if(have&&!have.done){setCur(isbn,have.title);save();render();toast('『'+have.title+'』は登録ずみです');return}
+  if(have&&!have.done){toast('『'+have.title+'』は登録ずみです',4000);return}
   toast('本を調べています…');
   let info=await lookup(isbn);
   let title=info?info.title:'';
   const v=prompt(info?'この本を登録します（書名は直せます）':'本が見つかりませんでした。書名を入れてください',title);
   if(v===null)return;title=v.trim();if(!title)return;
-  if(have){have.done=false;have.title=title}else D.books.push({isbn,title,author:info?info.author:'',added:Date.now(),done:false});
-  setCur(isbn,title);
-  save();render();toast('『'+title+'』を登録しました');
+  if(have){have.done=false;delete have.doneAt;have.title=title}else D.books.push({isbn,title,author:info?info.author:'',added:Date.now(),done:false});
+  // 登録だけの時は、空いている読書のボタンに入れておく（選ぶ画面から来た時は、このあと本人が選ぶ）
+  const b=D.books.find(x=>x.isbn===isbn),n=bkN?'':RD.find(k=>!curOf(k)&&!runOf(k));if(n)setBook(n,b);
+  save();render();if($('bk').classList.contains('show'))bkDraw();toast('登録しました'+(n?'（'+lb(n)+'に入れました）':''),3000);bz();
 }
 
 // 送る：記録をCSVファイルにする
