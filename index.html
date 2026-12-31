@@ -334,7 +334,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v81';
+const VER='v82';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -510,6 +510,9 @@ function pressBase(name,via,f){
     toast(bl(name)+' 開始'+(end.length?'\n'+end.join('・')+' 終了':''),end.length?4000:0)}
   save();render();
 }
+// 読書を始めたら、指を離した時にいちばん上へ。本の欄（新しい本・本の一覧）が見えるようにする
+function rdTop(f){const go=()=>{window.removeEventListener('pointerup',go);window.removeEventListener('pointercancel',go);setTimeout(()=>window.scrollTo(0,0),60)};
+  if(f){window.addEventListener('pointerup',go);window.addEventListener('pointercancel',go)}else go()}
 // 押したボタンの開始・終了
 function press(name,via,f){
   via=via||'ボタン';
@@ -521,7 +524,7 @@ function press(name,via,f){
   else{
     const ended=D.runs.slice();ended.forEach(r=>stopRun(r.name,now,'切り替え「'+name+'」',f));
     const r={name,start:now,how:via};if(D.base)r.bs=D.base.name;if(f)r.hf=f;
-    if(isRead(name)){const b=curOf(name);if(b)r.book=b.title}
+    if(isRead(name)){const b=curOf(name);if(b)r.book=b.title;rdTop(f)}
     if(KB.has(name)&&D.kb&&kbOK())r.kb=D.kb;
     D.runs.push(r);if(PHO[name])D.pask={name,start:now};
     toast(lb(name)+' 開始'+(r.kb?'（'+r.kb+'）':'')+(ended.length?'\n'+ended.map(r=>lb(r.name)).join('・')+' 終了':''));
