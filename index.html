@@ -212,10 +212,10 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #yl .hd .ad{width:96px;background:#1f9d61}
 #ye{display:none;position:fixed;inset:0;z-index:27;background:#fff;color:#1c1c1e;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px)}#ye.show{display:block}
 #ye>b{font-size:24px;font-weight:900}#ye button{border:0;padding:0;font-weight:900;font-family:inherit;color:#1c1c1e;touch-action:manipulation}
-#ye textarea{display:block;width:100%;height:104px;margin:12px 0 4px;border:0;border-radius:12px;background:#fffbe0;box-shadow:inset 0 0 0 1.5px #d9b93a;font-size:20px;line-height:30px;font-family:inherit;padding:10px 12px;color:#000;resize:none;outline:none;-webkit-user-select:text;user-select:text}
-#ye h4{margin:18px 0 8px;font-size:15px;color:#444}#ye .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#ye .g button{position:relative;height:50px;border-radius:12px;background:#e8e8ed;font-size:18px;overflow:hidden}#ye .g button.on{background:#ff9500;color:#fff}#ye .g button.on.hi{background:#d92d20}
+#ye textarea{display:block;width:100%;height:80px;margin:10px 0 0;border:0;border-radius:12px;background:#fffbe0;box-shadow:inset 0 0 0 1.5px #d9b93a;font-size:20px;line-height:30px;font-family:inherit;padding:10px 12px;color:#000;resize:none;outline:none;-webkit-user-select:text;user-select:text}
+#ye h4{margin:12px 0 6px;font-size:15px;color:#444}#ye .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#ye .g button{position:relative;height:46px;border-radius:12px;background:#e8e8ed;font-size:18px;overflow:hidden}#ye .g button.on{background:#ff9500;color:#fff}#ye .g button.on.hi{background:#d92d20}
 #ye .g input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}#ye .g input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
-#ye #yeOk{display:block;width:100%;height:60px;margin-top:24px;border-radius:14px;background:#007aff;color:#fff;font-size:22px}#ye .un{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#ye .un button{height:50px;border-radius:12px;background:#e8e8ed;font-size:17px;grid-column:2}#ye .un #yeDel{color:#d92d20;grid-column:1;grid-row:1}
+#ye .un{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}#ye .un button{height:54px;border-radius:14px;background:#e8e8ed;font-size:20px}#ye .un #yeOk{background:#007aff;color:#fff;font-size:22px}#ye #yeDel{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);width:89px;height:36px;border-radius:10px;background:#fde7e5;color:#d92d20;font-size:17px}
 /* スライダーの右：今日の記録へ飛ぶ・上へ戻る */
 #jp{position:absolute;right:-80px;top:0;width:72px;height:84px;padding:0;border:0;border-radius:12px;background:#ffe3e8;box-shadow:inset 0 0 0 1.5px #f0b3bf;color:#d92d20;font-size:18px;line-height:23px;font-weight:900;font-family:inherit;white-space:pre;touch-action:manipulation}
 #yl{display:none;position:fixed;inset:0;z-index:26;background:#fff;color:#1c1c1e;overflow-y:auto;overscroll-behavior:none;padding:0 16px calc(env(safe-area-inset-bottom) + 24px)}#yl.show{display:block}
@@ -223,6 +223,9 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #yl h4{display:flex;align-items:center;margin:20px -16px 4px;padding:6px 16px;font-size:19px;line-height:24px;font-weight:900;background:#1c5fb0;color:#fff}#yl .hd+h4{margin-top:10px}#yl h4 em{margin-left:auto;font-style:normal;font-size:15px}#yl h4.t{background:#d92d20}
 #yl h4[data-s=高],#yl h4[data-s=中],#yl h4[data-s=低]{color:#3a2a00}#yl h4[data-s=高]{background:#d9a514}#yl h4[data-s=中]{background:#e6c35a}#yl h4[data-s=低]{background:#f1e0a6}
 #yl p{font-size:16px;color:#444}
+#yeC{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#yeC button,#yeC1 button{height:54px;padding:0;border:0;border-radius:12px;background:#d6e6fb;color:#1c1c1e;font-size:23px;font-weight:900;font-family:inherit;white-space:nowrap;overflow:hidden;touch-action:manipulation}#yeC .on{background:#007aff;color:#fff}#yeC button.pl{background:#e8e8ed;font-size:19px}#yeC button.s{font-size:18px}
+#yeC1{display:flex;gap:8px;align-items:center;margin:10px 0 0}#yeC1 b{flex:1;font-size:24px;font-weight:900}#yeC1 button{flex:none;width:130px;height:44px;font-size:18px}#yeC[hidden],#yeC1[hidden],#ye h4[hidden]{display:none}
+#yeA{grid-column:1/-1;display:flex;gap:8px}#yeA input{flex:1;min-width:0;height:54px;border:2px solid #007aff;border-radius:12px;padding:0 12px;font-size:22px;font-weight:700;font-family:inherit;background:#fff;color:#000}#yeC #yeA button{flex:none;width:84px;background:#007aff;color:#fff}
 #yl .w{display:flex;align-items:center;min-height:48px;border-bottom:1px solid #ddd}#yl .w span{flex:1;min-width:0;font-size:17px;line-height:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 0}#yl .w u{flex:none;font-size:15px;font-weight:700;text-decoration:none;color:#55555a}#yl .w button{margin-left:10px}
 #yl .w button{flex:none;width:56px;height:36px;padding:0;border:0;border-radius:9px;background:#e8e8ed;color:#1c1c1e;font-size:16px;font-weight:900;font-family:inherit}
 #yl .w.t{margin:0 -8px 4px;padding:0 8px;border:0;border-radius:9px;background:#fde7e5}#yl .w.t button{background:#d92d20;color:#fff}
@@ -331,7 +334,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v77';
+const VER='v78';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -1008,15 +1011,27 @@ function ydSet(k){const z=D.td.find(x=>x.id===k);if(!z)return;
   else{let s=Date.now();while(D.memos.some(m=>m.start===s))s++;D.memos.push({start:s,end:s,text:z.t.replace(/[。\s]*$/,'')+'。解決'});z.at=s;z.m=s}
   save();render();bz()}
 // 追加・直し
-let yeK=0,yeP='高',yeD=0,yeT=false,ye0='';
+let yeK=0,yeP='高',yeD=0,yeT=false,ye0='',yeCa='',yeS=0;
+// カテゴリー：文の頭に「アプリ　…」の形で入れる（掲示板・CSV・エクセルは今までと同じ形のまま）。D.cats＝自分で足した物
+const CATS=['日常','仕事','アプリ','買物','家計','手続','身体','マック','製作','修理','整理','模型','積読','連絡','調査'],cats=()=>CATS.concat(D.cats||[]);
+const catOf=t=>{const m=String(t).match(/^([^\s　]{1,8})[\s　]+(?=\S)/);return m&&cats().includes(m[1])?[m[1],t.slice(m[0].length)]:['',t]};
+// yeS：1＝選ぶ所を広げている、0＝選んだ物だけ出している
+function yeCat(){const C=$('yeC'),o=$('yeC1');C.hidden=!yeS;$('yeCh').hidden=!yeS;o.hidden=!!yeS;o.firstChild.textContent=yeCa||'カテゴリーなし';if(!yeS)return;
+  C.replaceChildren(...cats().map(n=>{const b=document.createElement('button');b.textContent=n;b.className=(n===yeCa?'on':'')+(n.length>3?' s':'');let h=0,l=0;
+    b.onclick=()=>{if(l){l=0;return}yeCa=n===yeCa?'':n;yeS=yeCa?0:1;yeCat();if(yeCa)$('yeTx').focus()};
+    if(!CATS.includes(n)){const no=()=>clearTimeout(h);b.addEventListener('pointerdown',()=>{l=0;h=setTimeout(()=>{l=1;if(confirm('「'+n+'」を一覧から消しますか？（書いた物は残ります）')){D.cats=D.cats.filter(x=>x!==n);if(yeCa===n)yeCa='';save();yeCat()}setTimeout(()=>l=0,300)},600)});['pointerup','pointercancel','pointerleave'].forEach(e=>b.addEventListener(e,no));b.addEventListener('contextmenu',e=>e.preventDefault())}
+    return b}),yePl())}
+function yePl(){const b=document.createElement('button');b.className='pl';b.textContent='＋足す';b.onclick=()=>{const d=document.createElement('div'),i=document.createElement('input'),k=document.createElement('button');d.id='yeA';i.maxLength=8;i.placeholder='名前（8字まで）';k.textContent='足す';
+    k.onclick=()=>{const n=i.value.replace(/[\s　。、]/g,'');if(!n){i.blur();yeCat();return}if(!cats().includes(n)){(D.cats=D.cats||[]).push(n);save()}yeCa=n;yeS=0;yeCat();$('yeTx').focus()};
+    d.append(i,k);b.replaceWith(d);i.focus()};return b}
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function yeOpen(k){const z=k?D.td.find(x=>x.id===k):null;yeK=k||0;yeP=z?z.p:'高';yeD=z?z.d:0;yeT=!!z;ye0=z?z.t:'';const e=$('ye');
-  e.innerHTML='<b></b><textarea id="yeTx" placeholder="やることを書く"></textarea><h4>優先度</h4><div class="g" id="yeG"></div><h4>いつ（その日に、掲示板が赤になる）</h4><div class="g" id="yeH"></div><button id="yeOk">保存</button><div class="un">'+(z?'<button id="yeDel">消す</button>':'')+'<button id="yeNo">やめる</button></div>';
-  e.firstChild.textContent=z?'やることを直す':'やることを追加';$('yeTx').value=ye0;yeBtn();e.classList.add('show');e.scrollTop=0;if(!z)$('yeTx').focus();
+function yeOpen(k){const z=k?D.td.find(x=>x.id===k):null;yeK=k||0;yeP=z?z.p:'高';yeD=z?z.d:0;yeT=!!z;[yeCa,ye0]=z?catOf(z.t):['',''];yeS=z?0:1;const e=$('ye');
+  e.innerHTML='<b></b><h4>優先度</h4><div class="g" id="yeG"></div><h4 id="yeCh">カテゴリー</h4><div id="yeC"></div><div id="yeC1"><b></b><button>選び直す</button></div><textarea id="yeTx" placeholder="やることを書く"></textarea><h4>いつ（その日に、掲示板が赤になる）</h4><div class="g" id="yeH"></div><div class="un"><button id="yeNo">やめる</button><button id="yeOk">保存</button></div>'+(z?'<button id="yeDel">消す</button>':'');
+  e.firstChild.textContent=z?'やることを直す':'やることを追加';$('yeTx').value=ye0;yeBtn();yeCat();$('yeC1').lastChild.onclick=()=>{$('yeTx').blur();yeS=1;yeCat()};e.classList.add('show');e.scrollTop=0;$('yeTx').onfocus=()=>{if(yeS){yeS=0;yeCat()}};
   $('yeNo').onclick=()=>{if($('yeTx').value.trim()!==ye0&&!confirm('書いた物を捨てますか？'))return;yeClose()};
   if(z)$('yeDel').onclick=()=>{if(!confirm('消しますか？\n'+z.t.slice(0,40)))return;z.x=Date.now();yeClose();save();render();bz()};
   $('yeOk').onclick=()=>{const t=$('yeTx').value.replace(/\s*\n\s*/g,' ').trim();if(!t){toast('まだ何も書かれていません');return}
-    if(z){if(z.p!==yeP||z.d!==yeD)delete z.o;z.p=yeP;z.t=t;z.d=yeD}else{let id=Date.now();while(D.td.some(x=>x.id===id))id++;const v=ydNew(id,yeP,t);if(yeT){v.t=t;v.d=yeD}D.td.push(v)}
+    const c=yeCa&&!t.startsWith(yeCa+'　')?yeCa+'　':'';if(z){if(z.p!==yeP||z.d!==yeD)delete z.o;z.p=yeP;z.t=c+t;z.d=yeD}else{let id=Date.now();while(D.td.some(x=>x.id===id))id++;const v=ydNew(id,yeP,t);if(yeT){v.t=t;v.d=yeD}v.t=c+v.t;D.td.push(v)}
     yeClose();save();render();if(svOk){toast(z?'直しました':'やることに足しました');bz()}}}
 const yeClose=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();$('ye').classList.remove('show')};
 function yeBtn(){const td=new Date();td.setHours(0,0,0,0);const day=n=>{const d=new Date(td);d.setDate(d.getDate()+n);return+d},w=td.getDay();
