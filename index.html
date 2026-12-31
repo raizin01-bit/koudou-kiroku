@@ -334,7 +334,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v78';
+const VER='v81';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -998,6 +998,34 @@ function ydAll(){const td=new Date();td.setHours(0,0,0,0);return D.td.filter(x=>
 // 「やること取り込み」で始まる文：1行に1件「2026-12-24 14:57:56 高 …」。メモには残さない
 function ydIn(t){let n=0;t.split('\n').forEach(l=>{const m=l.trim().match(/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)[\s　]+([高中低])[\s　]+(.+)$/);if(!m)return;const k=+new Date(m[1],m[2]-1,m[3],m[4],m[5],m[6]);
   if(D.td.some(x=>Math.floor(x.id/1000)*1000===k))return;D.td.push(ydNew(k,m[7],m[8]));n++});return n}
+// 録音の中の「宿題、○○。土曜まで」を拾う。文字起こしは変な所で「。」や「？」が入るので、言い切っていない間は次へつなぐ
+const HW=/宿題|しゅくだい|シュクダイ/g,hwW=/^(?:まあ|ま|えっと|えー|あと|それと|優先度|期限は?|締め切りは?|できれば|なるべく)*[、\s]*(?:優先度[はが]?)?[高中低]?[、\s]*(?:(?:\d{1,2}[\/月])?\d{1,2}日|\d{1,2}\/\d{1,2}|(?:来週|今週|次)?の?[月火水木金土日]曜日?|(?:来週|今週)?の?週末|再?来週(?:の?[月火水木金土日]曜日?)?|今週|今日|明日|あした|明後日|あさって|今夜|今晩)?(?:中に?|まで|までには?|には?|に?やる)?[。、\s]*(?:優先度[はが]?[高中低])?$/;
+// 優先度の聞き違い（高→こう、中→宇宙など）と、「MT。5」のように名前の途中に入った「。」を先に直す
+const hwFix=s=>s.replace(/優先(?:度|土|ど)[はがをの]?[、。,\s]*(?:(高い?|こう(?![いしかえ])|コウ|好(?=[、。,\s]))|(中(?![古国学止身])|ちゅう(?!も)|チュウ|宇宙|注(?=[、。,\s]))|(低い?|てい(?!ね)|テイ|体(?=[、。,\s])))/g,(a,x,y)=>'優先度'+(x?'高':y?'中':'低')).replace(/([A-Za-z])[。.]\s*(?=\d)/g,'$1').replace(/MT\s*([45])(の?)印字/g,'MT$1$2インジ').replace(/MT\s+([45])/g,'MT$1');
+// 頭の「優先度高」「日付は1月2日」を先に取る。そこで「。」が入っても、続きを読む
+const hwH1=/^[、。,!?\s]*(?:えっと|えー|あの(?=[、。,\s])|まあ)?[、。,!?\s]*/,hwH2=/^優先度([高中低])(?:で|に)?(?=[、。,!?\s]|[^、。,!?\s])/,hwH3=/^優先(?:度|土|ど)?[のはがを]?[、。,]+/,hwH4=/^(?:日付|日にち|期限|締め切り)[はがを]?[、。,\s]*((?:\d{1,2}[\/月])\d{1,2}日?|\d{1,2}日|今日|明日|あした|明後日|あさって|(?:来週|今週|次)?の?[月火水木金土日]曜日?|(?:来週|今週)?の?週末)(?:まで(?:に)?|に)?/;
+function hwPick(s){
+  s=s.normalize('NFKC').replace(/\r/g,'').replace(/(?<!再)([来今])週末/g,'$1週の週末').replace(/(?<=[^\x00-\x7f]) +| +(?=[^\x00-\x7f])/g,'');s=hwFix(s);const o=[],P=[...s.matchAll(HW)];
+  P.forEach((m,i)=>{const pre=s.slice(0,m.index),end=i+1<P.length?P[i+1].index:s.length;let z=s.slice(m.index+m[0].length,end);
+    // 「今日の宿題」「宿題の仕組み」のような、合図でない物は外す
+    if(/(?<![あぁ])[のはがをも]$/.test(pre)||/^(?:[のがをもにとだじ]|は(?![、。,])|で(?![、。,\s])|って|です|アプリ|という)/.test(z))return;
+    z=z.replace(/^[、。,!?\s]*(?:えっと|えー|あの|まあ)/,'').replace(/^[はで]?[、。,!?\s]*(?:追加)?(?:(?:その)?[一二三四五1-5](?:つ目|個目|番目|つ))?[は、。,!?\s]*/,'');
+    let hp='',hd='';for(let j=0;j<6;j++){z=z.replace(hwH1,'');let y;if(y=z.match(hwH2))hp=y[1];else if(y=z.match(hwH4))hd=y[1];else if(!(y=z.match(hwH3)))break;z=z.slice(y[0].length)}z=z.replace(hwH1,'');
+    const Q=z.split(/(\n+|[。!?])/),A=[];for(let k=0;k<Q.length;k+=2){const t=Q[k].trim();if(t)A.push([t,/\n/.test(Q[k+1]||'')])}
+    let t='',w='',k=0,br=0;
+    for(;k<A.length;k++){const x=A[k][0];if(t&&hwW.test(x))break;t+=(t&&/[\w]$/.test(t)&&/^\w/.test(x)?' ':'')+x;const ci=t.search(/[、,][^、,]*$/),cw=ci>1&&hwW.test(t.slice(ci+1))&&t.slice(ci+1).length>1;if(cw){w=t.slice(ci+1);t=t.slice(0,ci);k++;break}const cut=t.length<2||/[をのにがはでともてへや、,]$/.test(t)&&!/(?:こと|もの)$/.test(t);if(!cut){k++;break}if(A[k][1]&&++br>1){k++;break}if(t.length>60){k++;break}}
+    for(;k<A.length&&w.length<16&&hwW.test(A[k][0]);k++)w+=(w?'、':'')+A[k][0];
+    t=t.replace(/[、,\s]+$/,'');if(t.length>60)t=t.slice(0,59)+'…';if(t.replace(/[^\p{L}\p{N}]/gu,'').length<2||hwW.test(t))return;
+    let p=hp||'中';if(hd)w=hd;[w,t]=[w,t].map(x=>x.replace(/[、,\s]*優先度[はが]?([高中低])[、,で\s]*/,(a,c)=>{p=c;return''}));o.push({t:t.trim(),w,p})});
+  return o}
+const hwH=s=>{let h=5381;for(const c of s.replace(/\s/g,''))h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)+s.length};
+window.NBhw=()=>{if(!NB||!NB.hw)return;let L=[];try{L=JSON.parse(NB.hw())}catch(e){return}if(!L.length)return;let n=0,id=Date.now();const done=[];
+  for(const f of L){const h=hwH(f.t);D.hw=D.hw||[];if(!D.hw.includes(h)){D.hw=D.hw.concat(h).slice(-60);
+      const m=f.n.match(/(\d{4})-(\d\d)-(\d\d)_(\d\d)(\d\d)(\d\d)/),at=m?+new Date(m[1],m[2]-1,m[3],m[4],m[5],m[6]):id;
+      for(const x of hwPick(f.t)){while(D.td.some(v=>Math.floor(v.id/1000)===Math.floor(id/1000)))id+=1000;
+        const far=/再来週/.test(x.w+x.t),a=x.w&&!far?ydDate(x.w,at):null,b=far?null:a||ydDate(x.t,at);if(!a&&/週|月|日|今|明/.test(x.w))x.t+='（'+x.w+'）';D.td.push({id,p:x.p,t:'宿題　'+(a||!b?x.t:b.t),d:b?+b.d:0});n++}}
+    done.push(f.n)}
+  save();if(!svOk)return;done.forEach(x=>NB.hwDone(x));if(n){note('宿題',n+'件');save();render();toast('宿題を '+n+'件、やることに入れました',5000);bz()}};
 // 並び：手で並べた順（o）が先、まだの物は後ろに書いた順・日の順
 const ydO=x=>x.o||(x.due?x.d:x.k),ydSort=l=>l.sort((a,b)=>'高中低'.indexOf(a.p)-'高中低'.indexOf(b.p)||ydO(a)-ydO(b));
 // 一覧と掲示板は、必ずこの3つの同じ並びを使う（来ている物・決まっている物・日の無い物）
@@ -1014,7 +1042,7 @@ function ydSet(k){const z=D.td.find(x=>x.id===k);if(!z)return;
 let yeK=0,yeP='高',yeD=0,yeT=false,ye0='',yeCa='',yeS=0;
 // カテゴリー：文の頭に「アプリ　…」の形で入れる（掲示板・CSV・エクセルは今までと同じ形のまま）。D.cats＝自分で足した物
 const CATS=['日常','仕事','アプリ','買物','家計','手続','身体','マック','製作','修理','整理','模型','積読','連絡','調査'],cats=()=>CATS.concat(D.cats||[]);
-const catOf=t=>{const m=String(t).match(/^([^\s　]{1,8})[\s　]+(?=\S)/);return m&&cats().includes(m[1])?[m[1],t.slice(m[0].length)]:['',t]};
+const catOf=t=>{const m=String(t).match(/^([^\s　]{1,8})[\s　]+(?=\S)/);return m&&(m[1]==='宿題'||cats().includes(m[1]))?[m[1],t.slice(m[0].length)]:['',t]};
 // yeS：1＝選ぶ所を広げている、0＝選んだ物だけ出している
 function yeCat(){const C=$('yeC'),o=$('yeC1');C.hidden=!yeS;$('yeCh').hidden=!yeS;o.hidden=!!yeS;o.firstChild.textContent=yeCa||'カテゴリーなし';if(!yeS)return;
   C.replaceChildren(...cats().map(n=>{const b=document.createElement('button');b.textContent=n;b.className=(n===yeCa?'on':'')+(n.length>3?' s':'');let h=0,l=0;
@@ -1150,7 +1178,7 @@ const jpShow=()=>{if(lockY!==null)return;const t=jpAt()?'上へ\n戻る\n▲':'�
 jp.onclick=()=>{window.scrollTo(0,jpAt()?0:jpY());jpShow()};jpShow();
 const stuck=()=>{$('top').classList.toggle('stuck',window.scrollY>4);jpShow()};window.addEventListener('scroll',stuck,{passive:true});
 let lastDay=dayKey(Date.now());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){const mem=markOf(D);D=load();fix();check('',mem);render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const mem=markOf(D);D=load();fix();check('',mem);render();window.NBhw()}});
 setInterval(()=>{const k=dayKey(Date.now());if(k!==lastDay){lastDay=k;render()}else scEls.forEach(([n,t,w])=>scDue(lastScore(n),t,w))},60000);
 
 // 読んでる本の一覧（本を変える）
@@ -1269,10 +1297,10 @@ function sweep(st){
   if(k||ph.length)note('片付け','1週間より前の記録 '+k+'件・写真 '+ph.length+'枚');save();render()}
 function pcShow(){if(!nbA)return;let st={};try{st=JSON.parse(NB.autoState())}catch(e){return}
   // 体のデータ（血圧・体重など）が止まった時は、黙っていないで赤く出す
-  const ng=st.body||0,bn=$('bodyNg');bn.textContent=ng===1?'血圧・体重が止まっています。押して許可する':'血圧・体重を読めていません（Claude へ）';bn.classList.toggle('show2',!!ng);document.body.classList.toggle('ng',!!ng);bn.onclick=ng===1&&NB.bodyAsk?()=>NB.bodyAsk():null;
+  const cl=st.body?0:st.cal||0,ng=st.body||cl,bn=$('bodyNg');bn.textContent=cl?['','カレンダーに書けません。押して許可する','カレンダーが足りません（Claude へ）','カレンダーに書けていません（Claude へ）','カレンダーを止めています（Claude へ）'][cl]:ng===1?'血圧・体重が止まっています。押して許可する':'血圧・体重を読めていません（Claude へ）';bn.classList.toggle('show2',!!ng);document.body.classList.toggle('ng',!!ng);bn.onclick=cl===1&&NB.calAsk?()=>NB.calAsk():!cl&&ng===1&&NB.bodyAsk?()=>NB.bodyAsk():null;
   if(!st.pc)return;
   const w=[st.csv?'記録':'',st.jpg?'写真'+st.jpg+'枚':''].filter(Boolean).join('・');
-  $('pcLine').textContent='パソコンへ：'+(st.at?(dayKey(st.at)===dayKey(Date.now())?'':dayKey(st.at).slice(5).replace('-','/')+' ')+hm(st.at)+' に送りました':'まだ送っていません')+(w?'\n待っている物：'+w+'（家の Wi-Fi で送ります）':'')+(w&&st.err?'\n'+st.err:'')}
+  $('pcLine').textContent='パソコンへ：'+(st.at?(dayKey(st.at)===dayKey(Date.now())?'':dayKey(st.at).slice(5).replace('-','/')+' ')+hm(st.at)+' に送りました':'まだ送っていません')+(w?'\n待っている物：'+w+'（家の Wi-Fi で送ります）':'')+(w&&st.err?'\n'+st.err:'')+(st.calMiss?'\nカレンダー：足りない物 '+st.calMiss:st.calAt?'\nカレンダーへ：'+(dayKey(st.calAt)===dayKey(Date.now())?'':dayKey(st.calAt).slice(5).replace('-','/')+' ')+hm(st.calAt)+' に書きました':'')}
 const nbSoon=()=>{if(nbA){clearTimeout(nbT);nbT=setTimeout(()=>NBauto(),2500)}};
 if(nbA){setInterval(()=>{if(!document.hidden)pcShow()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(nbT);NBauto()}else nbSoon()})}
 
@@ -1389,7 +1417,7 @@ if(LK){lkBtn();
 
 if(NB)lkSig='-'; // 開いた時は、必ず出し直す
 check('起動');
-render();phLoad();if(NB)setTimeout(NBin,300);
+render();phLoad();if(NB){setTimeout(NBin,300);setTimeout(()=>window.NBhw(),500)}
 
 // 版の番号と、自動の切り替え：開いた時・戻ってきた時に、新しい版が出ていれば読み直す
 $('ver').textContent=VER;
