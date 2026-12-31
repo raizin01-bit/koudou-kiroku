@@ -18,9 +18,9 @@ html,body{margin:0;background:#3a3a3c;color:#fff;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 120px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
-header h1{font-size:22px;font-weight:900;margin:0;color:#1c1c1e}
-#ver{font-size:13px;font-weight:700;color:#6e6e73;margin-left:8px}
-#hd{font-size:18px;font-weight:900;color:#1c1c1e;white-space:nowrap;font-variant-numeric:tabular-nums}
+header h1{font-size:15px;font-weight:900;margin:0;color:#1c1c1e}
+#ver{font-size:11px;font-weight:700;color:#6e6e73;margin-left:5px}
+#hd{font-size:27px;font-weight:900;color:#1c1c1e;white-space:nowrap;font-variant-numeric:tabular-nums}
 #send{width:89px;height:32px;border:0;border-radius:8px;background:#007aff;color:#fff;font-size:16px;font-weight:900}
 /* 題名・送る・記録中の帯は画面の一番上に固定（引っぱっても動かない）。帯の高さはいつも同じ（増えたり減ったりでボタンが動かないように） */
 #top{position:fixed;left:0;right:0;top:0;z-index:8;padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;background:linear-gradient(#3a3a3c env(safe-area-inset-top),#fff env(safe-area-inset-top))}
@@ -331,7 +331,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v76';
+const VER='v77';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -347,7 +347,7 @@ if(NB){
 // 不調就寝の症状（あとから一覧で選ぶ。複数可。CSVの「詳細」に入る）
 const SYM_DEF=['頭痛','だるい','寝不足','腹痛','腰痛','風邪','発熱'];
 const SUB_DEF=['風呂','歯磨き','料理','家事','着替え'];
-const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','おやつ','薬/サプリ','準備','歯磨き','着替え','ふとん','料理','皿洗い','洗濯','買い物','そうじ','片付け','整理整頓','探し物','風呂','家計簿','日記','メモ','待機','雑談','診察','マック投薬','作業','e.t.c']],
+const GROUPS=[['生活','c1',['トイレ','マックしっこ','ごはん','お茶','おやつ','薬/サプリ','準備','歯磨き','着替え','ふとん','料理','皿洗い','洗濯','買い物','そうじ','片付け','整理整頓','探し物','風呂','家計簿','日記','メモ','待機','雑談','診察','マック投薬','作業','e.t.c','リスト']],
  ['仕事','c2',['通勤','通電','図面','治具組立','繋ぎ込み','解線作業','ラベル','外観','電気消込','ブザーチェック','再検査','仕事その他']],
  ['ネット','c9',['YouTube','X','その他ネット','相場']],
  ['頭','c8',['計測','入力','出力','学習','分析','分析・再統合','考える','調査']],
@@ -383,7 +383,7 @@ const lb=n=>LABEL[n]||n;
 const DEF=[];const GRP=[];GROUPS.forEach((g,gi)=>g[2].forEach(n=>{DEF.push(n);GRP.push(gi)}));
 const RENAME={'食事':'ごはん','清掃':'そうじ','整理':'整理整頓','犬散歩':'マック散歩','犬病院':'マック病院','その他':'e.t.c','読書':'読書１'};
 const isRead=n=>n==='読書１'||n==='読書２';
-const NAMES_VER=19;
+const NAMES_VER=20;
 // やること：プチメモの「優先度 高・中・低」の読み方。パソコン側（プチメモ書き足し.py）と同じ
 const YS='[\\s　、。，．,.:：・]',YR=[[new RegExp('^(?:やること'+YS+'*)?(?:優先度'+YS+'*)?([高中低])'+YS+'+(.+)$'),1,2],[new RegExp('^(?:やること'+YS+'*)?優先度'+YS+'*([高中低])(.+)$'),1,2],[new RegExp('^(.+?)'+YS+'+(?:優先度'+YS+'*)?([高中低])。?$'),2,1],[new RegExp('^(.+?)優先度'+YS+'*([高中低])。?$'),2,1]];
 function ydNew(id,p,t){const e=ydDate(t,id);return{id,p,t:(e?e.t:t).replace(/(.)。$/,'$1'),d:e?e.d:0}}
