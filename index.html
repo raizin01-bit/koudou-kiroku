@@ -16,7 +16,7 @@
 html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 146px)}
+body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 170px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:15px;font-weight:900;margin:0;color:#1c1c1e}
 #ver{font-size:11px;font-weight:700;color:#6e6e73;margin-left:5px}
@@ -217,13 +217,13 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 /* 固定の所の一番下の4つ。手のひら側（右）から、よく使う物2つ、さっき使った物2つ */
 #qk{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:26px}
 #qk .b{height:54px;padding:0;min-width:0}#qk .b .n{white-space:pre;text-align:center;max-width:100%;overflow:visible}#qk .b.nil{visibility:hidden}
-#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 108px);transform:translateX(-50%);
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 132px);transform:translateX(-50%);
  background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
 /* やること：画面の下に固定した電光掲示板と、長押しで開く一覧 */
-#yb{position:fixed;left:0;right:0;bottom:0;z-index:6;touch-action:pan-y;background:linear-gradient(rgba(20,20,22,0),rgba(20,20,22,.82) 26%,#161618 34%);padding:24px 16px calc(env(safe-area-inset-bottom) + 6px)}
+#yb{position:fixed;left:0;right:0;bottom:0;z-index:6;touch-action:pan-y;background:linear-gradient(rgba(20,20,22,0),rgba(20,20,22,.82) 26%,#161618 28%);padding:24px 16px calc(env(safe-area-inset-bottom) + 6px)}
 .fr{position:relative;padding:5px 15px;background:linear-gradient(#8f9296,#5d6064 12%,#3c3e41 50%,#2a2b2d 88%,#17181a);box-shadow:0 3px 9px rgba(0,0,0,.65),inset 0 0 0 1px #1a1b1c;touch-action:pan-y}#bd{margin-bottom:4px;touch-action:none}
 .fr>i{position:absolute;top:7px;left:3.5px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8eaec,#8b8e92 45%,#3f4144)}.fr>i:nth-child(2n){left:auto;right:3.5px}.fr>i:nth-child(n+3){top:auto;bottom:7px}.fr>i::after{content:'';position:absolute;left:1px;right:1px;top:3.4px;height:1.2px;background:#2a2b2d;transform:rotate(35deg)}
-#led{position:relative;height:25.84px;background:#080606;overflow:hidden}#led canvas{position:absolute;left:0;top:0;pointer-events:none}#led::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.02) 42%,transparent 43%);box-shadow:inset 0 2px 5px rgba(0,0,0,.8);pointer-events:none}
+#led{position:relative;height:50px;background:#080606;overflow:hidden}#led canvas{position:absolute;left:0;top:0;pointer-events:none}#led::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.02) 42%,transparent 43%);box-shadow:inset 0 2px 5px rgba(0,0,0,.8);pointer-events:none}
 /* やることの追加・直し */
 #yl .hd .ad{width:96px;background:#1f9d61}
 #ye{display:none;position:fixed;inset:0;z-index:27;background:#fff;color:#1c1c1e;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px)}#ye.show{display:block}
@@ -350,7 +350,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v86';
+const VER='v87';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -1130,9 +1130,9 @@ function ygDrop(g){const h=ygSec(g.sp),id=h&&h.dataset.s,z=D.td.find(x=>x.id===g
   K.forEach((k,i)=>{const x=D.td.find(v=>v.id===k);if(x)x.o=i+1});save();render();bz()}
 $('yl').addEventListener('touchmove',e=>{if(yg)e.preventDefault()},{passive:false});$('yl').addEventListener('contextmenu',e=>e.preventDefault());
 // 電光掲示板：右から左へ流し続ける。軽く押すと止まって先頭から、もう一度で流れる。長押しで一覧
-const LN=19,LP=1.36;let ledK='',ledA=[],ledT=0,ledO=0,ledS=0,ledZ=null,ledQ=0;
+const LN=31,LP=50/31;let ledK='',ledA=[],ledT=0,ledO=0,ledS=0,ledZ=null,ledQ=0;
 const ledW=()=>$('led').clientWidth/LP;
-function ledStrip(t,c){const S=Math.min(3,window.devicePixelRatio||2),m=document.createElement('canvas');let x=m.getContext('2d',{willReadFrequently:true});const f='600 15.5px '+getComputedStyle(document.body).fontFamily;x.font=f;const w=Math.ceil(x.measureText(t).width)+2;m.width=w;m.height=LN;x.font=f;x.textBaseline='middle';x.fillStyle='#fff';x.fillText(t,1,LN/2+.6);
+function ledStrip(t,c){const S=Math.min(3,window.devicePixelRatio||2),m=document.createElement('canvas');let x=m.getContext('2d',{willReadFrequently:true});const f='600 18px '+getComputedStyle(document.body).fontFamily;x.font=f;const w=Math.ceil(x.measureText(t).width)+2;m.width=w;m.height=LN;x.font=f;x.textBaseline='middle';x.fillStyle='#fff';x.fillText(t,1,LN/2+.6);
   const d=x.getImageData(0,0,w,LN).data,o=document.createElement('canvas'),k=LP*S;o.width=Math.ceil(w*k);o.height=Math.ceil(LN*k);o.style.width=w*LP+'px';o.style.height=LN*LP+'px';const g=o.getContext('2d');
   // にじむ光・点・点のまん中の明るい所、の順に3回重ねる
   [[c,.13,1.25,.3],[c,1,.47,.18],[c==='255,59,40'?'255,176,154':'255,236,176',.9,.24,.55]].forEach(([q,al,rr,lo])=>{for(let i=0;i<w;i++)for(let j=0;j<LN;j++){const a=d[(j*w+i)*4+3]/255;if(a<lo)continue;g.fillStyle='rgba('+q+','+al*Math.min(1,.15+a*1.05)+')';g.beginPath();g.arc((i+.5)*k,(j+.5)*k,k*rr,0,7);g.fill()}});
@@ -1148,7 +1148,7 @@ function ydShow(){
   ledO=0;ledS=performance.now();if(!ledQ)ledQ=requestAnimationFrame(ledGo)}
 let ledM=null;
 const ledLay=o=>ledA.forEach(a=>{let x=a.x-o;if(x<-a.v.w-5)x+=ledT;x=Math.round(x+5);if(x!==a.at){a.at=x;a.v.style.transform='translateX('+x*LP+'px)'}});
-const ledNow=()=>(ledO+(performance.now()-ledS)/1000*57)%ledT;
+const ledNow=()=>(ledO+(performance.now()-ledS)/1000*62)%ledT;
 function ledGo(){ledQ=requestAnimationFrame(ledGo);if(ledZ||!ledA.length||lockY!==null)return;
   if(ledM){const p=Math.min(1,(performance.now()-ledM.s)/320),o=ledM.f+ledM.d*(1-(1-p)**3);ledLay((o%ledT+ledT)%ledT);if(p===1){const a=ledM.a;ledM=null;ledStop(a)}return}
   ledLay(ledNow())}
