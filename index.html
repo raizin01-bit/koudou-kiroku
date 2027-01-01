@@ -49,9 +49,9 @@ header h1{font-size:15px;font-weight:900;margin:0;color:#1c1c1e}
 #bookPanel.show{display:flex;align-items:center;gap:10px}#bookTitle{flex:1;min-width:0}
 #bkChange{flex:none;width:112px;height:40px;border:0;border-radius:10px;background:#e5e5ea;color:#1c1c1e;font-size:16px;font-weight:900;font-family:inherit}
 /* 読書のボタン：上に小さく「読書１」、下に書名を書けるだけ */
-.b.rd .k{font-size:13px;line-height:16px;font-weight:700}.b.rd .n{font-size:18px;line-height:25px}.b.rd.no .n{color:#5f7a80}
-.b.rd.on .k{align-self:flex-start;margin-left:12px}.b.rd.on .e{position:absolute;right:12px;top:7px;font-size:14px;line-height:16px;font-weight:700}
-.b.bkb{background:#fff;font-family:inherit;padding:0;width:100%}.b.bkb .n{font-size:24px}
+.b.rd .k{font-size:21px;line-height:26px;font-weight:900}.b.rd .n{font-size:14px;line-height:20px}.b.rd.no .n{color:#5f7a80}
+.b.rd.on .k,.b.rd.on .n{align-self:flex-start;margin-left:8px}.b.rd.on .n{max-width:calc(100% - 12px)}.b.rd.on .e{position:absolute;right:10px;top:5px;font-size:18px;line-height:26px;font-weight:700}
+.b.bkb{background:#fff;font-family:inherit;padding:0;width:100%}
 /* 本の登録 */
 #bk{display:none;position:fixed;inset:0;z-index:26;background:#fff;color:#1c1c1e;overflow-y:auto;overscroll-behavior:none;padding:0 16px calc(env(safe-area-inset-bottom) + 24px)}#bk.show{display:block}
 #bk button{border:0;padding:0;font-weight:900;font-family:inherit;color:#1c1c1e;touch-action:manipulation}
@@ -342,7 +342,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v84';
+const VER='v85';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -743,7 +743,7 @@ function render(){
   scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.lastChild.textContent=l?hm(l.start):'まだ';t.classList.toggle('no',!l);scDue(l,t,w);
     if(!w.classList.contains('drag'))setKnob(w,l?l.score:0)});
   kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);showKb();
-  D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=TWO[n]||BTXT[n]||lb(n);b.classList.toggle('two2',!!TWO[n]);if(isRead(n)){const r=runOf(n),c=curOf(n),t=r&&r.book||c&&c.title||'',e=b.querySelector('.n'),x=t?bkS(t):r?'本なし':'本を選ぶ';e.textContent=x;e.style.fontSize=Math.max(14,Math.min(20,Math.floor(172/Math.max(1,x.replace(/[ -~]/g,'').length+x.replace(/[^ -~]/g,'').length*.6))))+'px';b.classList.toggle('no',!t)}
+  D.names.forEach((n,i)=>{const b=btns[i];b.querySelector('.n').textContent=TWO[n]||BTXT[n]||lb(n);b.classList.toggle('two2',!!TWO[n]);if(isRead(n)){const r=runOf(n),c=curOf(n),t=r&&r.book||c&&c.title||'',e=b.querySelector('.n'),x=t?bkS(t):r?'本なし':'本を選ぶ';e.textContent=x;b.classList.toggle('no',!t)}
     const on=!!runOf(n);b.classList.toggle('on',on);b.querySelector('.e').style.display=on?'':'none'});
   BASES.forEach(n=>bsEls[n].classList.toggle('on',!!D.base&&D.base.name===n));
   // 記録中の帯：上の段が下地、下の段が行動。段を長押しすると、それだけ終わる
