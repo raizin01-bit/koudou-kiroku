@@ -16,7 +16,7 @@
 html,body{margin:0;background:#3a3a3c;color:#fff;
  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 120px)}
+body{padding:calc(env(safe-area-inset-top) + 354px) 16px calc(env(safe-area-inset-bottom) + 146px)}
 header{display:flex;align-items:center;justify-content:space-between;height:44px}
 header h1{font-size:15px;font-weight:900;margin:0;color:#1c1c1e}
 #ver{font-size:11px;font-weight:700;color:#6e6e73;margin-left:5px}
@@ -53,16 +53,24 @@ header h1{font-size:15px;font-weight:900;margin:0;color:#1c1c1e}
 .b.rd.on .k,.b.rd.on .n{align-self:flex-start;margin-left:8px}.b.rd.on .n{max-width:calc(100% - 12px)}.b.rd.on .e{position:absolute;right:10px;top:5px;font-size:18px;line-height:26px;font-weight:700}
 .b.bkb{background:#fff;font-family:inherit;padding:0;width:100%}
 /* 本の登録 */
-#bk{display:none;position:fixed;inset:0;z-index:26;background:#fff;color:#1c1c1e;overflow-y:auto;overscroll-behavior:none;padding:0 16px calc(env(safe-area-inset-bottom) + 24px)}#bk.show{display:block}
-#bk button{border:0;padding:0;font-weight:900;font-family:inherit;color:#1c1c1e;touch-action:manipulation}
-#bk .hd{position:sticky;top:0;z-index:2;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;background:#fff;box-shadow:0 1px 0 #c9c9ce,0 4px 8px rgba(0,0,0,.08);display:flex;align-items:center;gap:8px}
-#bk .hd b{flex:1;font-size:22px;font-weight:900;white-space:nowrap}#bk .hd button{width:89px;height:40px;border-radius:10px;background:#007aff;color:#fff;font-size:17px}
-#bk .ad{display:block;width:100%;height:56px;margin-top:14px;border-radius:14px;background:#1f9d61;color:#fff;font-size:21px}
-#bk h4{display:flex;align-items:center;margin:18px -16px 0;padding:6px 16px;font-size:18px;line-height:24px;font-weight:900;background:#12606b;color:#fff}#bk h4 em{margin-left:auto;font-style:normal;font-size:15px}#bk h4.z{background:#e3e3e8;color:#55555a}
-#bk p{font-size:17px;line-height:26px;color:#444;margin:14px 0}
-#bk .w{padding:12px 0;border-bottom:1px solid #d5d5da}#bk .w .t{font-size:19px;line-height:26px;font-weight:900;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#bk .w .a{font-size:14px;line-height:20px;color:#6e6e73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bk .g{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:8px}#bk .g button{height:44px;border-radius:11px;background:#e8e8ed;font-size:17px}#bk .g button.on{background:#ff9500;color:#fff}#bk .g button.d{background:#d6f0d6}#bk .g button.x{background:#fde7e5;color:#d92d20}
-#bk button.pk{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;background:#d2f0f5;text-align:left}#bk .pk .t{font-size:20px;line-height:27px;font-weight:900;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#bk .pk .a{font-size:14px;line-height:20px;font-weight:700;color:#3d5a60}#bk .pk.on{background:#ff9500;color:#fff}#bk .pk.on .a{color:#fff}
+:is(#bk,#gs){display:none;position:fixed;inset:0;z-index:26;background:#fff;color:#1c1c1e;overflow-y:auto;overscroll-behavior:none;padding:0 16px calc(env(safe-area-inset-bottom) + 24px)}:is(#bk,#gs).show{display:block}
+:is(#bk,#gs) button{border:0;padding:0;font-weight:900;font-family:inherit;color:#1c1c1e;touch-action:manipulation}
+:is(#bk,#gs) .hd{position:sticky;top:0;z-index:2;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;background:#fff;box-shadow:0 1px 0 #c9c9ce,0 4px 8px rgba(0,0,0,.08);display:flex;align-items:center;gap:8px}
+:is(#bk,#gs) .hd b{flex:1;font-size:22px;font-weight:900;white-space:nowrap}:is(#bk,#gs) .hd button{width:89px;height:40px;border-radius:10px;background:#007aff;color:#fff;font-size:17px}
+:is(#bk,#gs) .ad{display:block;width:100%;height:56px;margin-top:14px;border-radius:14px;background:#1f9d61;color:#fff;font-size:21px}
+:is(#bk,#gs) h4{display:flex;align-items:center;margin:18px -16px 0;padding:6px 16px;font-size:18px;line-height:24px;font-weight:900;background:#12606b;color:#fff}:is(#bk,#gs) h4 em{margin-left:auto;font-style:normal;font-size:15px}:is(#bk,#gs) h4.z{background:#e3e3e8;color:#55555a}
+:is(#bk,#gs) p{font-size:17px;line-height:26px;color:#444;margin:14px 0}
+:is(#bk,#gs) .w{padding:12px 0;border-bottom:1px solid #d5d5da}:is(#bk,#gs) .w .t{font-size:19px;line-height:26px;font-weight:900;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}:is(#bk,#gs) .w .a{font-size:14px;line-height:20px;color:#6e6e73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#bk,#gs) .g{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:8px}:is(#bk,#gs) .g button{height:44px;border-radius:11px;background:#e8e8ed;font-size:17px}:is(#bk,#gs) .g button.on{background:#ff9500;color:#fff}:is(#bk,#gs) .g button.d{background:#d6f0d6}:is(#bk,#gs) .g button.x{background:#fde7e5;color:#d92d20}
+:is(#bk,#gs) button.pk{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;background:#d2f0f5;text-align:left}:is(#bk,#gs) .pk .t{font-size:20px;line-height:27px;font-weight:900;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}:is(#bk,#gs) .pk .a{font-size:14px;line-height:20px;font-weight:700;color:#3d5a60}:is(#bk,#gs) .pk.on{background:#ff9500;color:#fff}:is(#bk,#gs) .pk.on .a{color:#fff}
+/* 3か月の作戦：上の欄と、押して開く画面 */
+#gq{display:grid;gap:4px 6px;position:relative;background:#080606 radial-gradient(circle,#211b19 .6px,transparent .9px) 0 0/2.4px 2.4px;box-shadow:inset 0 2px 5px rgba(0,0,0,.8);color:#fff;padding:4px 4px 3px;font-family:inherit;text-align:center;touch-action:pan-y}#gq.hold{background:#3a3532}#gq::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.02) 42%,transparent 43%);pointer-events:none}#gq .em{font-size:15px;line-height:26px;font-weight:900;color:#9fdbe4}
+#gq .c{min-width:0;font-weight:900}#gq .c div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gq .c .a{font-size:15px;line-height:19px}#gq .c .gr{height:7px;border-radius:4px;background:#44403e}#gq .ok .gr i{background:#35c67c}#gq .c .gr i{border-radius:4px}#gq .c .v{font-size:13px;line-height:17px;color:#d0d2d6}#gq .ok .v{letter-spacing:-.4px;color:#5fdc98}
+.gb{display:grid;grid-template-columns:84px 1fr 84px;gap:8px;align-items:center;height:24px;font-size:16px;font-weight:900}.gb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gb span:last-child{text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.gr{height:12px;border-radius:6px;background:#dcdce1;overflow:hidden}.gr i{display:block;height:100%;border-radius:6px;background:#ff9500}.ok .gr i{background:#1f9d61}.ok span:last-child{color:#1a7f4e}
+#gs .w .t{display:flex;align-items:baseline;gap:8px}#gs .w .t em{margin-left:auto;font-style:normal;font-size:15px;color:#55555a;white-space:nowrap}#gs .w .gb{grid-template-columns:1fr 92px;margin-top:4px}#gs .w .gr{height:18px;border-radius:9px}#gs .w .gr i{border-radius:9px}#gs .w .gb span:last-child{font-size:18px}
+#gs .w .a{font-size:16px;line-height:23px;color:#1c1c1e;white-space:normal}#gs .f{display:block;margin-top:14px;font-size:16px;font-weight:900;color:#12606b}#gs input,#gs textarea{display:block;width:100%;height:46px;margin-top:5px;padding:0 12px;border:2px solid #c9c9ce;border-radius:10px;background:#fff;color:#1c1c1e;font-size:18px;font-weight:700;font-family:inherit;-webkit-user-select:text;user-select:text}#gs textarea{height:210px;padding:10px 12px;font-size:16px;line-height:24px}
+#gs .w .g{grid-template-columns:1fr 1fr 1fr 1fr 1.25fr;gap:6px}#gs .w .g button{font-size:16px}#gs h4.sm{background:#5b6b3a;margin-top:26px}#gs .mo{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}#gs .mo button{height:38px;border-radius:9px;background:#e8e8ed;color:#55555a;font-size:14px}#gs .mo .y{background:#1f9d61;color:#fff}#gs .mo .n{background:#d92d20;color:#fff}#gs .g.g2{grid-template-columns:1fr 1fr}#gs .sv{background:#1f9d61!important;color:#fff!important}#gs .nx{display:block;width:100%;height:46px;margin-top:12px;border-radius:12px;background:#e8e8ed;font-size:17px}
 #grid{margin-top:4px}
 .gh{font-size:14px;font-weight:700;color:#d1d1d6;margin:14px 2px 6px}
 .gg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
@@ -209,12 +217,12 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 /* 固定の所の一番下の4つ。手のひら側（右）から、よく使う物2つ、さっき使った物2つ */
 #qk{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:26px}
 #qk .b{height:54px;padding:0;min-width:0}#qk .b .n{white-space:pre;text-align:center;max-width:100%;overflow:visible}#qk .b.nil{visibility:hidden}
-#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 58px);transform:translateX(-50%);
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 108px);transform:translateX(-50%);
  background:rgba(0,0,0,.85);color:#fff;border:1px solid #8e8e93;padding:10px 18px;border-radius:20px;font-size:15px;line-height:22px;text-align:center;display:none;white-space:pre;z-index:30}
 /* やること：画面の下に固定した電光掲示板と、長押しで開く一覧 */
-#yb{position:fixed;left:0;right:0;bottom:0;z-index:6;touch-action:pan-y;background:linear-gradient(rgba(20,20,22,0),rgba(20,20,22,.82) 26%,#161618 46%);padding:56px 16px calc(env(safe-area-inset-bottom) + 6px)}
-#bd{position:relative;padding:5px 15px;background:linear-gradient(#8f9296,#5d6064 12%,#3c3e41 50%,#2a2b2d 88%,#17181a);box-shadow:0 3px 9px rgba(0,0,0,.65),inset 0 0 0 1px #1a1b1c;touch-action:none}
-#bd i{position:absolute;top:50%;left:3.5px;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8eaec,#8b8e92 45%,#3f4144)}#bd i+div+i{left:auto;right:3.5px}#bd i::after{content:'';position:absolute;left:1px;right:1px;top:3.4px;height:1.2px;background:#2a2b2d;transform:rotate(35deg)}
+#yb{position:fixed;left:0;right:0;bottom:0;z-index:6;touch-action:pan-y;background:linear-gradient(rgba(20,20,22,0),rgba(20,20,22,.82) 26%,#161618 34%);padding:24px 16px calc(env(safe-area-inset-bottom) + 6px)}
+.fr{position:relative;padding:5px 15px;background:linear-gradient(#8f9296,#5d6064 12%,#3c3e41 50%,#2a2b2d 88%,#17181a);box-shadow:0 3px 9px rgba(0,0,0,.65),inset 0 0 0 1px #1a1b1c;touch-action:pan-y}#bd{margin-bottom:4px;touch-action:none}
+.fr>i{position:absolute;top:7px;left:3.5px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8eaec,#8b8e92 45%,#3f4144)}.fr>i:nth-child(2n){left:auto;right:3.5px}.fr>i:nth-child(n+3){top:auto;bottom:7px}.fr>i::after{content:'';position:absolute;left:1px;right:1px;top:3.4px;height:1.2px;background:#2a2b2d;transform:rotate(35deg)}
 #led{position:relative;height:25.84px;background:#080606;overflow:hidden}#led canvas{position:absolute;left:0;top:0;pointer-events:none}#led::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.02) 42%,transparent 43%);box-shadow:inset 0 2px 5px rgba(0,0,0,.8);pointer-events:none}
 /* やることの追加・直し */
 #yl .hd .ad{width:96px;background:#1f9d61}
@@ -281,7 +289,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
  <button id="bkChange">本を変える</button>
 </div>
 <div id="grid"></div>
-<div id="yb"><div id="bd"><i></i><div id="led"></div><i></i></div></div><div id="yl"></div><div id="ye"></div><div id="bk"></div>
+<div id="yb"><div class="fr"><i></i><i></i><i></i><i></i><div id="bd"><div id="led"></div></div><div id="gq"></div></div></div><div id="yl"></div><div id="ye"></div><div id="bk"></div><div id="gs"></div>
 <div id="hint"><div>長押しで開始・終了（下地は、変えるまで続く）</div><div>▼ 下に今日の記録（青い名前は押すと変更）</div></div>
 <button id="alBtn" hidden></button><button id="foBtn" hidden></button>
 <div id="album"><div id="alV"></div><button id="alClose">閉じる</button></div>
@@ -342,7 +350,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v85';
+const VER='v86';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -408,6 +416,7 @@ function load(){let raw=null;try{raw=NB&&NB.load()||localStorage.getItem(KEY);co
 function fix(){
   if(!D.names||D.names.length!==DEF.length||D.namesVer!==NAMES_VER){D.names=DEF.slice();D.namesVer=NAMES_VER}
   if(!D.books)D.books=[];else D.books=D.books.filter(b=>!(b.added<+new Date(2027,0,1,6,55))); // 登録し直すため、1/1 朝の試しの2冊を外す
+  if(!D.gq)D.gq={t:'',l:[],old:[]}; // 3か月の作戦。中身はこのスマホの中だけ
   if(!D.subs)D.subs=SUB_DEF.slice();
   if(!D.kbs)D.kbs=[];      // 工番の一覧（この iPhone の中だけ）
   if(D.kb===undefined)D.kb='';  // 今の工番
@@ -739,7 +748,7 @@ function render(){
   $('phAsk').classList.toggle('show',!!D.pask);$('phWhat').textContent=D.pask?lb(D.pask.name)+' を始めました':'';
   $('askPanel').classList.toggle('show',!!(D.ask&&D.base));$('askWhat').textContent=D.base?bl(D.base.name)+' を始めました':'';$('askQ').textContent=D.base&&ASK[D.base.name]||'';
   $('askPanel').classList.toggle('go',isGo());$('askNo').textContent=isGo()?'押しまちがい（外出を取り消す）':'今回はいらない';$('askYes').classList.toggle('off',isGo()&&!D.base.sub);drawFor();
-  const gy=$('grid').offsetTop;
+  gqDraw();const gy=$('grid').offsetTop;
   scEls.forEach(([k,t,w])=>{const l=lastScore(k);t.lastChild.textContent=l?hm(l.start):'まだ';t.classList.toggle('no',!l);scDue(l,t,w);
     if(!w.classList.contains('drag'))setKnob(w,l?l.score:0)});
   kbBar.textContent=D.kb?'工番　'+D.kb:'工番を選ぶ';kbBar.classList.toggle('set',!!D.kb);showKb();
@@ -1218,6 +1227,66 @@ function bkDraw(){const K=$('bk'),mk=(t,c,x)=>{const e=document.createElement(t)
   if(Z.length){H('読み終わった本',Z.length,'z');Z.forEach(b=>{const w=mk('div','w'),g=mk('div','g');w.append(mk('div','t',b.title),mk('div','a',(b.author||'')+(b.doneAt?'　'+md(b.doneAt)+' 読了':'')),g);g.append(mk('span'),mk('span'));
     const k=mk('button','','戻す');k.onclick=()=>{b.done=false;delete b.doneAt;re('読んでいる本に戻しました')};g.append(k);off(b,g);K.append(w)})}
   K.scrollTop=s0}
+// 3か月の作戦。k：p＝割合を自分で決める、b＝読了にした本の数、n＝数字（始め s・今 c・目標 g）、m＝毎月の○×（y＝年、o＝12か月分。1＝○、2＝×）
+// h＝1 は小さい作戦（下の掲示板には出さない）。メインは5つまで
+const GQM=5,gqL=h=>D.gq.l.filter(g=>!!g.h===!!h),gqO=(g,v)=>(g.o||[]).filter(x=>x===v).length;
+const gqQ=()=>{const q=Math.floor(new Date().getMonth()/3);return(q*3+1)+'〜'+(q*3+3)+'月の作戦'};
+const gqB=g=>D.books.filter(b=>b.done&&(b.doneAt||0)>=g.id).length;
+const gqP=g=>Math.max(0,Math.min(100,g.k==='m'?gqO(g,1)/12*100:g.k==='b'?gqB(g)/g.n*100:g.k==='n'?(g.c-g.s)/(g.g-g.s)*100:g.p))||0;
+const gqN=x=>String(Math.round(x*10)/10);
+function gqV(g){if(g.at)return'完了 '+(new Date(g.at).getMonth()+1)+'/'+new Date(g.at).getDate();if(g.k==='b')return gqB(g)+'/'+g.n+'冊';if(g.k==='m')return gqO(g,1)+'/12か月';if(g.k==='n')return'あと'+gqN(Math.abs(g.g-g.c))+(g.u||'');
+  const a=Math.floor(g.p/10),b=g.p%10;return a+'割'+(b?b+'分':'')}
+// 100%になった日を覚える。下がったら外す
+function gqFix(){for(const g of D.gq.l){const p=gqP(g)>=99.99;if(p&&!g.at)g.at=Date.now();else if(!p&&g.at)delete g.at}}
+const gqE=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function gqBar(g,nm){const d=gqE('div','gb'+(g.at?' ok':'')),q=gqE('div','gr'),i=gqE('i');i.style.width=gqP(g)+'%';q.append(i);if(nm)d.append(gqE('span','',g.t));d.append(q,gqE('span','',gqV(g)));return d}
+function gqDraw(){gqFix();const L=gqL(0),n=L.length,Q=$('gq');Q.style.gridTemplateColumns='repeat('+Math.min(GQM,n||1)+',minmax(0,1fr))';
+  Q.replaceChildren(...n?L.slice(0,GQM).map(g=>{const c=gqE('div','c'+(g.at?' ok':'')),q=gqE('div','gr'),i=gqE('i');i.style.width=gqP(g)+'%';q.append(i);c.append(gqE('div','a',g.t),q,gqE('div','v',g.at?gqV(g).replace(' ',''):gqV(g)));return c}):[gqE('div','em','3か月の作戦　長押しで目標を足す')])}
+// 指が当たりやすい所なので、電光掲示板と同じく長押しで開く
+{const Q=$('gq');let h=0,x=0,y=0;const no=()=>{clearTimeout(h);h=0;Q.classList.remove('hold')};
+  Q.addEventListener('pointerdown',v=>{no();x=v.clientX;y=v.clientY;Q.classList.add('hold');h=setTimeout(()=>{no();if(document.hidden)return;lockPage();$('gs').classList.add('show');gsDraw();$('gs').scrollTop=0;bz()},400)});
+  Q.addEventListener('pointermove',v=>{if(h&&Math.hypot(v.clientX-x,v.clientY-y)>10)no()});['pointerup','pointercancel','pointerleave'].forEach(k=>Q.addEventListener(k,no))}
+const gsSave=(t,x)=>{gqFix();if(x)note('作戦',x);save();render();if(svOk){toast(t);bz()}};
+const gsTop=(t,b,fn)=>{const K=$('gs'),h=gqE('div','hd'),c=gqE('button','',b);K.replaceChildren();h.append(gqE('b','',t),c);c.onclick=fn;K.append(h);return K};
+const gsLine=g=>g.t+' '+gqV(g)+(g.k==='p'||g.at?'':'（'+Math.round(gqP(g))+'%）');
+function gsDraw(){const s0=$('gs').scrollTop,G=D.gq,K=gsTop('3か月の作戦','閉じる',()=>{$('gs').classList.remove('show');unlockPage()});
+  const B=(t,c,fn)=>{const b=gqE('button',c,t);b.onclick=fn;return b};
+  K.append(B('＋ 目標を足す','ad',()=>gsEdit(null)));
+  const H=(t,l,z,c)=>{const e=gqE('h4',z,t);e.append(gqE('em','',(c||'')+l.filter(g=>g.at).length+' / '+l.length+' 完了'));K.append(e)};
+  const mv=g=>{if(g.h&&gqL(0).length>=GQM){toast('メインは'+GQM+'つまでです。先に1つを「裏へ」で外してください',4000);return}if(g.h)delete g.h;else g.h=1;G.l=G.l.filter(x=>x!==g).concat(g);save();render();gsDraw();toast(g.h?'小さい作戦に移しました':'メインに移しました')};
+  [0,1].forEach(h=>{const L=gqL(h);if(h)H('小さい作戦（裏で進める）',L,'sm');else H(G.t||gqQ(),L,'','メイン　');
+  if(!L.length)K.append(gqE('p','',h?'ここに入れた物は、下の掲示板には出ません。':'まだありません。「目標を足す」で1つずつ入れます。'));
+  L.forEach((g,i)=>{const w=gqE('div','w'),t=gqE('div','t',g.t);t.append(gqE('em','',g.m?'めど '+g.m:''));w.append(t,gqBar(g));if(g.r&&!g.at)w.append(gqE('div','a',(g.k==='n'||g.k==='m'?'':'残り：')+g.r));
+    const q=gqE('div','g');
+    if(g.k==='p')[[-5,'－'],[5,'＋']].forEach(([v,x])=>q.append(B(x,'',()=>{g.p=Math.max(0,Math.min(100,g.p+v));gsSave(g.t+' '+gqV(g),gsLine(g));gsDraw()})));
+    else if(g.k==='m'){const M=gqE('div','mo');for(let x=0;x<12;x++){const v=(g.o||[])[x]||0,b=B((x+1)+'月'+['','○','×'][v],['','y','n'][v],()=>{g.o=g.o||[];for(let y=0;y<12;y++)g.o[y]=g.o[y]||0;g.o[x]=(v+1)%3;gsSave(g.t+' '+(x+1)+'月 '+['まだ','○','×'][g.o[x]],g.t+' '+g.y+'年'+(x+1)+'月 '+['まだ','○','×'][g.o[x]]);gsDraw()});M.append(b)}w.append(M);q.append(gqE('span'),gqE('span'))}
+    else if(g.k==='n'){const b=B('今の数字','',()=>{const v=prompt(g.t+'：今の数字',gqN(g.c));if(v===null)return;const x=parseFloat(v.normalize('NFKC'));if(!isFinite(x)){toast('数字を入れてください');return}g.c=x;gsSave(g.t+' '+gqV(g),gsLine(g));gsDraw()});b.style.gridColumn='span 2';q.append(b)}
+    else{const b=B('本の一覧','',()=>{$('gs').classList.remove('show');bkOpen('')});b.style.gridColumn='span 2';q.append(b)}
+    const u=B('上へ','',()=>{if(!i)return;const a=G.l.indexOf(g),b=G.l.indexOf(L[i-1]);G.l[a]=L[i-1];G.l[b]=g;save();render();gsDraw()});if(!i)u.style.opacity=.35;q.append(B('直す','d',()=>gsEdit(g)),u,B(h?'メインへ':'裏へ','',()=>mv(g)));w.append(q);K.append(w)})});
+  if(G.l.length)K.append(B('次の3か月へ進む','nx',()=>{const d=G.l.filter(g=>g.at),z=G.l.filter(g=>!g.at),n=prompt('次の作戦の名前を入れてください。\n完了した'+d.length+'つは「これまで」に残し、まだの'+z.length+'つは持ち越します。','');if(!n||!n.trim())return;G.old.unshift({t:G.t||gqQ(),l:d});G.t=n.trim();G.l=z;gsSave('新しい作戦にしました','次へ '+G.t);gsDraw()}));
+  K.append(B('文字でまとめて足す','nx',gsPaste));
+  G.old.forEach(o=>{H('これまで：'+o.t,o.l,'z');o.l.forEach(g=>{const b=gqBar(g,1);b.style.gridTemplateColumns='1fr 90px 90px';b.style.height='34px';K.append(b)})});K.scrollTop=s0}
+function gsEdit(g){const K=gsTop(g?'目標を直す':'目標を足す','やめる',()=>gsDraw()),n=g?Object.assign({},g):{id:Date.now(),t:'',k:'p',p:0,n:3,s:'',c:'',g:'',u:'',m:'',r:'',h:gqL(0).length>=GQM?1:0};K.scrollTop=0;
+  const I={},F=(k,t,ph,num)=>{const l=gqE('label','f',t),i=gqE('input');i.value=n[k]==null?'':n[k];i.placeholder=ph||'';if(num)i.inputMode='decimal';I[k]=i;l.append(i);return l};
+  K.append(F('t','名前','例：部屋の整理'),gqE('div','f','進み具合の測り方'));const M=gqE('div','g g2'),X=gqE('div'),P=gqE('div','g g2'),ph=()=>P.replaceChildren(...[[0,'メイン（掲示板）'],[1,'小さい作戦']].map(([v,t])=>{const b=gqE('button',!!n.h===!!v?'on':'',t);b.onclick=()=>{if(!v&&gqL(0).filter(x=>x!==g).length>=GQM){toast('メインは'+GQM+'つまでです。先に1つを「裏へ」で外してください',4000);return}n.h=v;ph()};return b}));ph();
+  const kd=()=>{M.replaceChildren(...[['p','割合'],['b','本の冊数'],['n','数字'],['m','毎月の○×']].map(([k,t])=>{const b=gqE('button',n.k===k?'on':'',t);b.onclick=()=>{n.k=k;kd()};return b}));
+    if(n.k==='p'){const v=gqE('div','gb'),d=gqE('div','g g2'),sh=()=>v.replaceChildren(...gqBar({k:'p',p:n.p}).childNodes);v.style.gridTemplateColumns='1fr 92px';v.style.marginTop='12px';[[-5,'－'],[5,'＋']].forEach(([a,x])=>{const b=gqE('button','',x);b.onclick=()=>{n.p=Math.max(0,Math.min(100,n.p+a));sh()};d.append(b)});sh();X.replaceChildren(v,d)}
+    else if(n.k==='m')X.replaceChildren(gqE('p','','1月から12月まで、月ごとに○か×を付けます。12か月全部○で完了です。'));
+    else if(n.k==='b')X.replaceChildren(F('n','何冊読み終えたら完了か','3',1));
+    else{const d=gqE('div','g g2');d.append(F('s','始めの数字','',1),F('c','今の数字','',1),F('g','目標の数字','',1),F('u','単位','例：kg'));X.replaceChildren(d)}};kd();
+  K.append(M,X,gqE('div','f','出す所'),P,F('m','めど（いつまでに）','例：1月'),F('r','残りは何か（ひと言）','例：衣類を捨てる'));
+  const sv=gqE('button','ad sv',g?'これに直す':'これを足す');sv.onclick=()=>{const f=x=>parseFloat(String(x).normalize('NFKC'));n.t=I.t.value.trim();n.m=I.m.value.trim();n.r=I.r.value.trim();if(!n.t){toast('名前を入れてください');return}
+    if(n.k==='b'){n.n=Math.round(f(I.n.value));if(!(n.n>0)){toast('冊数を入れてください');return}}
+    if(n.k==='n'){n.s=f(I.s.value);n.c=f(I.c.value);n.g=f(I.g.value);n.u=I.u.value.trim();if(![n.s,n.c,n.g].every(isFinite)||n.s===n.g){toast('始め・今・目標の数字を入れてください');return}}
+    if(n.k==='m'&&!n.o){n.o=Array(12).fill(0);n.y=new Date().getFullYear()}if(!n.h)delete n.h;
+    if(g){Object.keys(g).forEach(k=>delete g[k]);Object.assign(g,n)}else D.gq.l.push(n);gsSave(g?'直しました':'足しました',(g?'直した ':'足した ')+gsLine(n));gsDraw()};K.append(sv);
+  if(g){const x=gqE('button','nx','この目標を消す');x.style.color='#d92d20';x.onclick=()=>{if(!confirm('「'+g.t+'」を消しますか？'))return;D.gq.l=D.gq.l.filter(y=>y!==g);gsSave('消しました','消した '+g.t);gsDraw()};K.append(x)}}
+// 1行に1つ：名前｜進み（90% ・ 本3冊 ・ 始め→今→目標kg ・ 毎月）｜めど｜残り｜裏
+function gqRead(s){const o=[],bad=[];s.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach((x,i)=>{const a=x.split(/[｜|]/).map(y=>y.trim()),v=(a[1]||'').normalize('NFKC'),g={id:Date.now()+i,t:a[0],k:'p',p:0,m:a[2]||'',r:a[3]||''};let m;if(a[4]==='裏')g.h=1;
+    if(m=v.match(/^(\d+)%$/))g.p=Math.min(100,+m[1]);else if(v==='毎月'){g.k='m';g.o=Array(12).fill(0);g.y=new Date().getFullYear()}else if(m=v.match(/^本(\d+)冊$/)){g.k='b';g.n=+m[1]}else if((m=v.match(/^([\d.]+)→([\d.]+)→([\d.]+)\s*(\D*)$/))&&+m[1]!==+m[3]){g.k='n';g.s=+m[1];g.c=+m[2];g.g=+m[3];g.u=m[4]}else{bad.push(x);return}
+    if(g.t)o.push(g);else bad.push(x)});return[o,bad]}
+function gsPaste(){const K=gsTop('まとめて足す','やめる',()=>gsDraw());K.scrollTop=0;K.append(gqE('p','','下の欄を長押しして「貼り付け」を押してください。1行が1つの目標です。'));const t=gqE('textarea');t.placeholder='名前｜50%｜めど｜残り';const b=gqE('button','ad sv','これを足す');
+  b.onclick=()=>{const[o,bad]=gqRead(t.value);if(!o.length||bad.length){toast(bad.length?'読めない行があります：'+bad[0].slice(0,20):'まだ何も入っていません',4000);return}const n=o.filter(g=>!D.gq.l.some(x=>x.t===g.t));n.forEach(g=>{if(!g.h&&gqL(0).length>=GQM)g.h=1;D.gq.l.push(g)});gsSave(n.length+'つ足しました'+(n.length<o.length?'（同じ名前は飛ばしました）':''),'足した '+n.map(gsLine).join('・'));gsDraw();$('gs').scrollTop=0};K.append(t,b)}
 // 新しい本：バーコードを写す
 let reader=null;
 function openScan(){
