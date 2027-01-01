@@ -104,7 +104,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 #addPanel label{display:block;color:#d1d1d6;font-size:15px;font-weight:700;margin-top:16px}
 #addPanel select,#addPanel input{display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:10px;background:#fff;color:#000;
  font-size:18px;font-family:inherit;padding:0 12px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
-#addNote{color:#ff9f0a;font-size:15px;min-height:22px;margin-top:12px}
+#addPanel label[hidden]{display:none}#addNote{color:#ff9f0a;font-size:15px;min-height:22px;margin-top:12px}
 /* 体調・精神状態：上の固定の所。数字は2本の間に1行だけ。名前は帯の中で、丸と反対の側に出す */
 #sc{position:relative;margin:10px 80px 0 0}
 /* 記録中の帯の右にメモのボタン。スライダーと4つのボタンの間を広くとる */
@@ -303,6 +303,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="addPanel">
  <h3>あとから追加</h3>
  <label>項目<select id="addName"></select></label>
+ <label id="addBkL" hidden>本<select id="addBk"></select></label>
  <label>開始<input id="addStart" type="datetime-local"></label>
  <label>終了<input id="addEnd" type="datetime-local"></label>
  <div id="addNote"></div>
@@ -341,7 +342,7 @@ h2{font-size:17px;margin:22px 0 8px;color:#fff}
 <div id="msg"></div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const VER='v83';
+const VER='v84';
 // Pixel 専用アプリの中で動いている時だけ NB がある（ロック画面・共有・振動・記録の保存を受け持つ）
 const NB=window.NB||null;let nbShare=null,nbNew=false;
 if(NB){
@@ -1264,20 +1265,39 @@ async function addBook(isbn){
 const dtv=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
 (function(){const sel=$('addName');[['下地','',BASES.map(n=>'下地：'+n)]].concat(GROUPS).forEach(g=>{const og=document.createElement('optgroup');og.label=g[0];
   g[2].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=lb(n);og.appendChild(o)});sel.appendChild(og)});sel.value='仮眠'})();
-$('addBtn').onclick=()=>{const now=Date.now();$('addStart').value=dtv(now-30*60000);$('addEnd').value=dtv(now);$('addNote').textContent='';$('addPanel').classList.add('show')};
+$('addBtn').onclick=()=>{const now=Date.now();$('addStart').value=dtv(now-30*60000);$('addEnd').value=dtv(now);$('addNote').textContent='';addBkS();$('addPanel').classList.add('show')};
+// 読書の時だけ、本も選ぶ。はじめは、そのボタンに入っている本
+function addBkS(){const n=$('addName').value,on=isRead(n),S=$('addBk'),c=curOf(n);$('addBkL').hidden=!on;if(!on)return;
+  S.replaceChildren(...[{isbn:'',title:'（本なし）'}].concat(reading(),D.books.filter(b=>b.done)).map(b=>{const o=document.createElement('option');o.value=b.isbn;o.textContent=b.title;return o}));S.value=c?c.isbn:''}
+$('addName').onchange=addBkS;
 $('addCancel').onclick=()=>$('addPanel').classList.remove('show');
+// 新しく入れる a〜b に合わせて、前からある記録 r を縮める形を決める。k：end＝後ろを縮める、start＝前を縮める、mid＝間に入る、all＝全部重なる
+const addCut=(r,a,b,run)=>r.start>=a?(!run&&r.end<=b?'all':'start'):!run&&r.end<=b?'end':'mid';
+function addMove(r,t){D.photos.forEach(p=>{if(p.rn===r.name&&p.rs===r.start)p.rs=t});if(D.pask&&D.pask.name===r.name&&D.pask.start===r.start)D.pask.start=t;r.start=t;if(r.sent)r.sent=false}
 $('addOk').onclick=()=>{
-  const st=new Date($('addStart').value).getTime(),en=new Date($('addEnd').value).getTime(),v=$('addName').value,isB=v.startsWith('下地：'),name=isB?v.slice(3):v;
-  if(!st||!en){$('addNote').textContent='開始と終了の時刻を入れてください';return}
-  if(en<=st){$('addNote').textContent='終了は開始より後にしてください';return}
-  if(en>Date.now()+60000){$('addNote').textContent='まだ来ていない時刻は入れられません';return}
-  // 下地どうし・行動どうしが重なる時だけ確かめる
-  const cur=(isB?[D.base]:D.runs).find(r=>r&&en>r.start);
-  if(cur){$('addNote').textContent='記録中の「'+lb(cur.name)+'」と時間が重なっています';return}
-  const dup=D.recs.find(r=>!!r.b===isB&&st<r.end&&en>r.start);
-  if(dup&&!confirm('「'+lb(dup.name)+' '+hm(dup.start)+'〜'+hm(dup.end)+'」と時間が重なります。このまま追加しますか？'))return;
+  let st=new Date($('addStart').value).getTime(),en=new Date($('addEnd').value).getTime();const v=$('addName').value,isB=v.startsWith('下地：'),name=isB?v.slice(3):v,N=x=>$('addNote').textContent=x;
+  if(!st||!en)return N('開始と終了の時刻を入れてください');
+  if(en<=st)return N('終了は開始より後にしてください');
+  if(en>Date.now()+60000)return N('まだ来ていない時刻は入れられません');
+  if(isB&&D.base&&en>D.base.start)return N('記録中の下地「'+lb(D.base.name)+'」と時間が重なっています');
+  // 入れる時刻は分まで。前からある記録の始めや終わりと1分も違わない時は、秒まで合わせる
+  const L=D.recs.filter(r=>!!r.b===isB&&st<r.end&&en>r.start),R=isB?null:D.runs.find(r=>en>r.start)||null,edge=L.flatMap(r=>[r.start,r.end]).concat(R?R.start:[]),near=t=>{const e=edge.filter(x=>Math.abs(x-t)<60000).sort((x,y)=>Math.abs(x-t)-Math.abs(y-t))[0];return e||t};
+  {const a=near(st),b=near(en);if(b>a){st=a;en=b}}if(R&&en>=Date.now()-1000)return N('「'+lb(R.name)+'」を記録中です。終了は今より前にしてください');
+  const C=L.concat(R||[]).filter(r=>st<(r===R?Infinity:r.end)&&en>r.start).map(r=>({r,run:r===R,k:addCut(r,st,en,r===R)}));
+  if(C.length&&!confirm('時間が重なるので、こう直します。\n\n'+C.map(({r,run,k})=>{const e=run?'記録中':hm(r.end),n=lb(r.name)+' ',ph=phOf(r).length||r.text;
+    return n+hm(r.start)+'〜'+e+'\n→ '+(k==='all'?'全部重なるので消します'+(ph?'（写真・メモも消えます）':''):k==='end'?hm(r.start)+'〜'+hm(st):k==='start'?hm(en)+'〜'+e:hm(r.start)+'〜'+hm(st)+' と '+hm(en)+'〜'+e)}).join('\n')+'\n\n'+lb(name)+' '+hm(st)+'〜'+hm(en)+' を入れます。よいですか？'))return;
+  const nt=C.map(({r,run,k})=>{const t=r.name+' '+hm(r.start)+'〜'+(run?'記録中':hm(r.end))+' '+k;
+    if(k==='all'){phDel(phOf(r));if(D.pask&&D.pask.name===r.name&&D.pask.start===r.start)delete D.pask;D.recs=D.recs.filter(x=>x!==r)}
+    else if(k==='end'){r.end=st;r.sent=false}
+    else if(k==='start')addMove(r,en);
+    else if(run){// 記録中の物の間に入る時：前の分は終わった記録にし（写真・メモも前の分）、続きは今のまま数える
+      const a=Object.assign({},r,{end:st,sent:false,why:'あとから追加で分けた'});D.recs.push(a);r.start=en;delete r.text}
+    else{const a=Object.assign({},r,{start:en,sent:false,how:'あとから追加で分けた'});delete a.text;r.end=st;r.sent=false;D.recs.push(a)}
+    return t});
+  if(nt.length)note('あとから追加で縮めた',nt.join('・'));
   const nr={name,start:st,end:en,sent:false,added:true,how:'あとから追加',why:'あとから追加'};
   if(isB)nr.b=1;else{const q=D.recs.filter(r=>r.b).concat(D.base||[]).find(r=>r.start<=st&&(!r.end||r.end>st));if(q)nr.bs=q.name}
+  if(isRead(name)){const b=D.books.find(x=>x.isbn===$('addBk').value);if(b)nr.book=b.title}
   D.recs.push(nr);save();$('addPanel').classList.remove('show');render();
   if(svOk){toast(lb(name)+' '+hm(st)+'〜'+hm(en)+' を追加しました');bz()}};
 
